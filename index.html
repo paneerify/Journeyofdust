@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dd9954">
+  <title>Journey of Dust — Oman</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      --paper: #fff3dc;
+      --muted: #d3bfa4;
+      --glass: #20170fc9;
+      --line: #ffffff25;
+      --gold: #f1c36d;
+      --green: #94bf76;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #d99557; }
+    body { color: var(--paper); }
+    button, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    #world { position: fixed; inset: 0; }
+    #world canvas { display: block; width: 100%; height: 100%; outline: 0; }
+    .vignette { position: fixed; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(180deg, #21190f77, transparent 22%, transparent 65%, #21180e83); }
+    .hud { position: fixed; z-index: 2; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 26px 19px; pointer-events: none; }
+    .top-row, .bottom-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #fff4d366; border-radius: 14px; background: #271b159c; font-size: 1.35rem; }
+    .brand-name { font-family: Georgia, serif; font-size: 1.1rem; letter-spacing: .01em; }
+    .brand-kicker { margin-top: 3px; color: #ffe2ae; font-size: .64rem; font-weight: 850; letter-spacing: .16em; }
+    .day-panel, .panel, .bottom-tools, .target-card { border: 1px solid var(--line); background: var(--glass); box-shadow: 0 12px 35px #160e0966; backdrop-filter: blur(13px); }
+    .day-panel { min-width: 220px; padding: 12px 15px; border-radius: 15px; }
+    .day-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .day-heading strong { font-family: Georgia, serif; font-size: 1.02rem; }
+    .day-heading span { color: #f5d797; font-size: .75rem; font-weight: 750; }
+    .sun-track, .hope-track { height: 7px; margin-top: 10px; overflow: hidden; border-radius: 9px; background: #ffffff28; }
+    .sun-fill, .hope-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #efc06e, #f8e1a1); transition: width .35s ease; }
+    .day-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; color: var(--muted); font-size: .71rem; }
+    .side-stack { display: grid; align-self: flex-end; width: 234px; gap: 11px; }
+    .panel { padding: 13px 15px; border-radius: 15px; }
+    .panel-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .panel-title strong { font-family: Georgia, serif; font-size: .99rem; font-weight: 600; }
+    .panel-title span { color: #f2c578; font-size: .83rem; font-weight: 800; }
+    .hope-fill { background: linear-gradient(90deg, #d78c59, #f2bd66); }
+    .panel-caption { margin: 7px 0 0; color: var(--muted); font-size: .7rem; line-height: 1.45; }
+    .elder { background: #302319d9; }
+    .elder-label { color: #efc16e; font-size: .62rem; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .elder-quote { margin: 7px 0 0; font-family: Georgia, serif; font-size: .86rem; line-height: 1.45; }
+    .resource-row { display: flex; gap: 8px; }
+    .resource { flex: 1; min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 13px; background: var(--glass); box-shadow: 0 12px 35px #160e0966; backdrop-filter: blur(13px); }
+    .resource small { display: block; color: var(--muted); font-size: .65rem; font-weight: 700; }
+    .resource strong { display: block; margin-top: 3px; font-size: 1rem; }
+    .bottom-tools { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 15px; pointer-events: auto; }
+    .tool-label { padding: 0 5px 0 2px; color: var(--muted); font-size: .66rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .tool-button { display: grid; width: 39px; height: 39px; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: #ffffff0d; font-size: 1.25rem; transition: background .15s, transform .15s, border-color .15s; }
+    .tool-button:hover { transform: translateY(-2px); background: #ffffff1c; }
+    .tool-button.active { border-color: #f3ca79; background: #f1c36d30; box-shadow: inset 0 0 0 1px #f1c36d65; }
+    .tool-number { position: absolute; margin: -27px 0 0 27px; color: #ffe7b7; font-size: .56rem; }
+    .tech-control { display: flex; align-items: center; gap: 7px; margin-left: 4px; padding-left: 11px; border-left: 1px solid var(--line); }
+    .tech-control label { color: var(--muted); font-size: .68rem; }
+    .tech-control select { max-width: 153px; min-height: 35px; padding: 5px 25px 5px 8px; border: 1px solid var(--line); border-radius: 9px; background: #282016; color: var(--paper); font-size: .72rem; }
+    .hint-button { min-height: 36px; margin-left: auto; padding: 7px 10px; border: 1px solid #fff3dc38; border-radius: 10px; background: #fff3dc12; font-size: .7rem; font-weight: 750; white-space: nowrap; }
+    .hint-button:hover { background: #fff3dc24; }
+    .hint-button:disabled { cursor: default; opacity: .48; }
+    .help { align-self: flex-end; color: #fff2d6d9; font-size: .68rem; text-align: right; text-shadow: 0 2px 6px #000; }
+    .help strong { color: #ffdda0; }
+    .reticle { position: fixed; z-index: 2; top: 50%; left: 50%; width: 19px; height: 19px; border: 1px solid #fff9; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 1px 5px #34210b8c; }
+    .reticle::before, .reticle::after { position: absolute; content: ""; top: 8px; left: 4px; width: 9px; height: 1px; background: #fff; }
+    .reticle::after { transform: rotate(90deg); }
+    .target-card { position: fixed; z-index: 3; bottom: 116px; left: 50%; min-width: 205px; padding: 10px 14px; border-radius: 13px; pointer-events: none; text-align: center; transform: translateX(-50%); }
+    .target-card[hidden] { display: none; }
+    .target-card strong { display: block; font-size: .82rem; }
+    .target-card span { display: block; margin-top: 3px; color: #ffdf9a; font-size: .72rem; font-weight: 750; }
+    .target-actions { display: flex; justify-content: center; gap: 7px; margin-top: 8px; pointer-events: auto; }
+    .target-action { min-height: 34px; padding: 6px 10px; border: 1px solid #fff3dc38; border-radius: 9px; background: #fff3dc19; font-size: .7rem; font-weight: 750; }
+    .target-action:hover { background: #fff3dc30; }
+    .touch-pad { display: none; }
+    .toast { position: fixed; z-index: 5; top: 100px; left: 50%; max-width: min(460px, calc(100vw - 28px)); padding: 12px 16px; border: 1px solid #fff2d64a; border-radius: 13px; background: #251b13eF; box-shadow: 0 10px 30px #130a085c; font-size: .82rem; line-height: 1.45; text-align: center; pointer-events: none; opacity: 0; transform: translate(-50%, -8px); transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .overlay { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: #19130edb; backdrop-filter: blur(9px); }
+    .overlay[hidden] { display: none; }
+    .dialog { width: min(500px, 100%); padding: clamp(24px, 5vw, 39px); border: 1px solid #fff3dc36; border-radius: 22px; background: linear-gradient(155deg, #3b2a1c, #211912 75%); box-shadow: 0 25px 90px #0008; text-align: center; }
+    .dialog-icon { font-size: 2.8rem; }
+    .dialog-kicker { margin: 13px 0 0; color: #efc16e; font-size: .66rem; font-weight: 850; letter-spacing: .16em; }
+    .dialog h1 { margin: 9px 0 12px; font-family: Georgia, serif; font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 600; line-height: .98; }
+    .dialog p { color: #e4d1b6; font-size: .9rem; line-height: 1.6; }
+    .primary { min-height: 44px; margin-top: 9px; padding: 10px 19px; border: 0; border-radius: 11px; background: #cf8653; color: #24170e; font-weight: 850; box-shadow: 0 4px 15px #e5a4643d; }
+    .primary:hover { background: #e1a66b; }
+    .win .dialog-icon { filter: drop-shadow(0 0 18px #f4c975); }
+    .screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    button:focus-visible, select:focus-visible { outline: 2px solid #f1c36d; outline-offset: 3px; }
+
+    @media (max-width: 650px) {
+      .hud { padding: 13px 12px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-name { font-size: .94rem; }
+      .brand-kicker { font-size: .54rem; }
+      .day-panel { min-width: 158px; padding: 10px; }
+      .day-heading strong { font-size: .84rem; }
+      .day-heading span { font-size: .67rem; }
+      .side-stack { width: 182px; gap: 7px; }
+      .panel { padding: 10px 11px; }
+      .panel-caption { font-size: .65rem; }
+      .elder-quote { font-size: .77rem; }
+      .resource { padding: 8px; }
+      .bottom-row { align-items: flex-end; gap: 9px; }
+      .bottom-tools { max-width: min(100%, 500px); flex-wrap: wrap; gap: 5px; padding: 7px; }
+      .tool-label { display: none; }
+      .tool-button { width: 34px; height: 35px; font-size: 1.05rem; }
+      .tool-number { margin: -25px 0 0 24px; }
+      .tech-control { gap: 4px; margin-left: 0; padding-left: 6px; }
+      .tech-control label { display: none; }
+      .tech-control select { max-width: 120px; font-size: .65rem; }
+      .hint-button { padding: 6px; font-size: .64rem; }
+      .help { display: none; }
+      .target-card { bottom: 101px; }
+      .touch-pad { position: fixed; z-index: 3; right: 12px; bottom: 95px; display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px); gap: 4px; pointer-events: auto; touch-action: none; }
+      .move-button { border: 1px solid #ffffff3b; border-radius: 12px; background: #20170fc9; color: white; font-size: 1.15rem; box-shadow: 0 5px 16px #160e0966; backdrop-filter: blur(8px); touch-action: none; }
+      .move-button:active { background: #e0a45f88; }
+      .move-up { grid-column: 2; grid-row: 1; }
+      .move-left { grid-column: 1; grid-row: 2; }
+      .move-down { grid-column: 2; grid-row: 2; }
+      .move-right { grid-column: 3; grid-row: 2; }
+    }
+    @media (max-width: 420px) {
+      .brand { gap: 6px; }
+      .day-panel { min-width: 145px; }
+      .side-stack { width: 155px; }
+      .resource-row { gap: 5px; }
+      .resource small { font-size: .59rem; }
+      .resource strong { font-size: .89rem; }
+      .hint-button { max-width: 60px; line-height: 1.2; white-space: normal; }
+      .bottom-tools { flex-wrap: wrap; max-width: calc(100vw - 24px); }
+      .tool-button { width: 31px; height: 32px; }
+      .tech-control select { max-width: 107px; }
+      .touch-pad { right: 9px; bottom: 114px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="world" aria-label="Three-dimensional Omani farm"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="reticle" aria-hidden="true"></div>
+
+  <main class="hud">
+    <div class="top-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌾</div>
+        <div><div class="brand-kicker">SEEDS OF HOPE · OMAN</div><div class="brand-name">Journey of Dust</div></div>
+      </div>
+      <section class="day-panel" aria-label="Daylight">
+        <div class="day-heading"><strong id="phase">Sunrise</strong><span id="turn">DAY 1</span></div>
+        <div class="sun-track"><div class="sun-fill" id="sunFill"></div></div>
+        <div class="day-foot"><span>Sunrise</span><span id="hours">8 daylight hours</span><span>Sunset</span></div>
+      </section>
+    </div>
+
+    <aside class="side-stack">
+      <section class="panel" aria-label="Family hope">
+        <div class="panel-title"><strong>♡ Family's hope</strong><span id="hopeValue">68%</span></div>
+        <div class="hope-track"><div class="hope-fill" id="hopeFill"></div></div>
+        <p class="panel-caption">Every thoughtful choice gives the village reason to hope.</p>
+      </section>
+      <section class="panel resource-row" aria-label="Farm resources">
+        <div class="resource"><small>💧 WATER</small><strong id="water">8</strong></div>
+        <div class="resource"><small>🌱 SEEDS</small><strong id="supplies">4</strong></div>
+        <div class="resource"><small>🧺 FOOD</small><strong id="food">0 / 6</strong></div>
+      </section>
+      <section class="panel elder">
+        <div class="elder-label">The village elder</div>
+        <p class="elder-quote" id="elderQuote">“The sun's generous. Let's see whether your water jar is, too.”</p>
+      </section>
+    </aside>
+
+    <div class="bottom-row">
+      <nav class="bottom-tools" aria-label="Choose a seed">
+        <span class="tool-label">Seeds</span>
+        <button class="tool-button active" data-crop="wheat" title="Drought wheat · 1" aria-label="Select drought-resistant wheat">🌾<span class="tool-number">1</span></button>
+        <button class="tool-button" data-crop="barley" title="Salt barley · 2" aria-label="Select salt-tolerant barley">🌿<span class="tool-number">2</span></button>
+        <button class="tool-button" data-crop="tomato" title="Heat tomatoes · 3" aria-label="Select heat-resistant tomatoes">🍅<span class="tool-number">3</span></button>
+        <button class="tool-button" data-crop="millet" title="Biofortified millet · 4" aria-label="Select biofortified millet">🌱<span class="tool-number">4</span></button>
+        <button class="tool-button" data-crop="cucumber" title="Resilient cucumber · 5" aria-label="Select disease-resistant cucumber">🥒<span class="tool-number">5</span></button>
+        <button class="tool-button" data-crop="legume" title="Helpful legumes · 6" aria-label="Select soil-enriching legumes">🫘<span class="tool-number">6</span></button>
+        <button class="tool-button" data-crop="pomegranate" title="Omani pomegranate · 7" aria-label="Select Omani pomegranate">🍎<span class="tool-number">7</span></button>
+        <div class="tech-control">
+          <label for="tech">FARM TECH</label>
+          <select id="tech" aria-label="Choose a farm technology">
+            <option value="drip">💧 Drip irrigation</option>
+            <option value="sensor">📟 Soil sensor</option>
+            <option value="mulch">🍂 Mulching</option>
+            <option value="shade">⛱️ Shade net</option>
+            <option value="biofertilizer">🧪 Biofertilizer</option>
+            <option value="wastewater">♻️ Treated wastewater</option>
+            <option value="solar">☀️ Solar pump</option>
+            <option value="hydroponics">🪴 Hydroponics</option>
+          </select>
+        </div>
+        <button class="hint-button" id="hint">Ask the elder</button>
+      </nav>
+      <div class="help"><strong>W A S D</strong> walk &nbsp;·&nbsp; <strong>drag</strong> look around<br><strong>E</strong> plant / harvest &nbsp; <strong>Q</strong> tend</div>
+    </div>
+  </main>
+
+  <div class="target-card" id="target" hidden>
+    <strong id="targetName"></strong><span id="targetPrompt"></span>
+    <div class="target-actions">
+      <button class="target-action" id="interactTarget">E · Plant</button>
+      <button class="target-action" id="tendTarget">Q · Tend</button>
+    </div>
+  </div>
+  <div class="touch-pad" aria-label="Touch movement controls">
+    <button class="move-button move-up" data-move="KeyW" aria-label="Walk forward">↑</button>
+    <button class="move-button move-left" data-move="KeyA" aria-label="Walk left">←</button>
+    <button class="move-button move-down" data-move="KeyS" aria-label="Walk backward">↓</button>
+    <button class="move-button move-right" data-move="KeyD" aria-label="Walk right">→</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="screen-reader" id="announce" aria-live="polite"></p>
+
+  <section class="overlay" id="intro">
+    <div class="dialog">
+      <div class="dialog-icon" aria-hidden="true">🌅</div>
+      <p class="dialog-kicker">A DAY ON A FARM IN OMAN</p>
+      <h1>Every drop<br>carries hope.</h1>
+      <p>Your family and village are counting on you. Explore the farm, grow resilient crops, and harvest six food before the sun goes down.</p>
+      <p><strong>WASD</strong> to walk · <strong>drag</strong> to look · <strong>E</strong> to plant or harvest · <strong>Q</strong> to tend. Choose seeds with <strong>1–7</strong>.</p>
+      <button class="primary" id="start">Begin the day</button>
+    </div>
+  </section>
+
+  <section class="overlay" id="ending" hidden>
+    <div class="dialog" id="endingDialog" role="dialog" aria-modal="true" aria-labelledby="endingTitle">
+      <div class="dialog-icon" id="endingIcon">🌅</div>
+      <p class="dialog-kicker" id="endingKicker">THE VILLAGE CELEBRATES</p>
+      <h1 id="endingTitle"></h1>
+      <p id="endingText"></p>
+      <button class="primary" id="retry">Grow another day</button>
+    </div>
+  </section>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+    const $ = id => document.getElementById(id);
+    const crops = {
+      wheat: { name: "Drought-resistant wheat", short: "Wheat", growth: 3, yield: 3, water: 1, color: 0xe7bd60 },
+      barley: { name: "Salt-tolerant barley", short: "Barley", growth: 2, yield: 2, water: 1, color: 0xb5b875 },
+      tomato: { name: "Heat-resistant tomatoes", short: "Tomatoes", growth: 2, yield: 3, water: 2, color: 0xd95337 },
+      millet: { name: "Biofortified millet", short: "Millet", growth: 3, yield: 4, water: 1, color: 0x9cae50 },
+      cucumber: { name: "Disease-resistant cucumbers", short: "Cucumber", growth: 2, yield: 3, water: 2, color: 0x76a85a },
+      legume: { name: "Beneficial-bacteria legumes", short: "Legumes", growth: 3, yield: 3, water: 1, color: 0x68a15e },
+      pomegranate: { name: "Omani pomegranate", short: "Pomegranate", growth: 4, yield: 5, water: 2, color: 0x963c49 }
+    };
+    const technologyNames = {
+      drip: "Drip irrigation", sensor: "Soil-moisture sensor", mulch: "Mulching", shade: "Shade nets",
+      biofertilizer: "Biofertilizer", wastewater: "Treated wastewater", solar: "Solar water pump", hydroponics: "Hydroponics"
+    };
+    const state = {
+      turn: 0, water: 8, supplies: 4, food: 0, hope: 68, crops: [], selected: "wheat",
+      technology: "drip", hinted: false, lastEvent: 0, started: false, finished: false
+    };
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe9aa68);
+    scene.fog = new THREE.Fog(0xe9aa68, 34, 105);
+    const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 150);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    $("world").append(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffe6bf, 0x815b3a, 2.1));
+    const sun = new THREE.DirectionalLight(0xffd69a, 3.1);
+    sun.position.set(-15, 25, 14);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -24;
+    sun.shadow.camera.right = 24;
+    sun.shadow.camera.top = 24;
+    sun.shadow.camera.bottom = -24;
+    sun.shadow.bias = -0.0004;
+    scene.add(sun);
+    scene.add(sun.target);
+
+    const material = (color, roughness = 1) => new THREE.MeshStandardMaterial({ color, roughness });
+    const sandMat = material(0xc89155);
+    const farmMat = material(0x986c40);
+    const soilMat = material(0x62452f);
+    const leafMat = material(0x68884b);
+    const darkerLeafMat = material(0x486b3e);
+    const playerMat = material(0x36554a);
+    const robeMat = material(0xd0a76e);
+    const stoneMat = material(0x8c684e);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(190, 190, 1, 1), sandMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.08;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    function box(parent, width, height, depth, mat, x, y, z, cast = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+    function sphere(parent, radius, mat, x, y, z, sx = 1, sy = 1, sz = 1) {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 9), mat);
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    const mountainMat = material(0x9b694c);
+    const farMountainMat = material(0xaa7959);
+    const mountainPositions = [
+      [-39, 8, -49, 21, 17], [-18, 12, -55, 25, 24], [8, 7, -59, 23, 16],
+      [34, 10, -53, 26, 22], [58, 8, -39, 23, 17], [-59, 5, -24, 21, 12]
+    ];
+    mountainPositions.forEach(([x, h, z, r, depth]) => {
+      const mountain = new THREE.Mesh(new THREE.ConeGeometry(r, h * 2, 5), x % 2 ? mountainMat : farMountainMat);
+      mountain.position.set(x, h - 2, z);
+      mountain.rotation.y = Math.PI / 5;
+      mountain.scale.z = depth / r;
+      mountain.receiveShadow = true;
+      scene.add(mountain);
+    });
+
+    const farm = new THREE.Group();
+    farm.position.set(0, 0, -4);
+    scene.add(farm);
+    const farmBase = new THREE.Mesh(new THREE.BoxGeometry(15, 0.22, 12.5), farmMat);
+    farmBase.position.set(0, 0, 0);
+    farmBase.receiveShadow = true;
+    farm.add(farmBase);
+
+    const pathMat = material(0xcba16d);
+    const centralPath = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.035, 11.6), pathMat);
+    centralPath.position.set(0, 0.13, 0);
+    farm.add(centralPath);
+
+    const plotPositions = [
+      [-4.65, -3.55], [0, -3.55], [4.65, -3.55],
+      [-4.65, 2.25], [0, 2.25], [4.65, 2.25]
+    ];
+    const plots = [];
+    plotPositions.forEach(([x, z], index) => {
+      const group = new THREE.Group();
+      group.position.set(x, 0.17, z);
+      farm.add(group);
+      const soil = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.15, 3.15), soilMat);
+      soil.position.y = 0.02;
+      soil.receiveShadow = true;
+      group.add(soil);
+      const plot = { index, x, z, group, soil, crop: null, plant: null, rows: [] };
+      for (let row = 0; row < 3; row++) {
+        const furrow = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.025, 0.035), material(0x493729));
+        furrow.position.set(0, 0.11, -0.8 + row * 0.8);
+        group.add(furrow);
+      }
+      plots.push(plot);
+    });
+
+    function palm(x, z, scale = 1) {
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(scale);
+      scene.add(tree);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.37, 5.3, 7), material(0x785139));
+      trunk.position.y = 2.65;
+      trunk.castShadow = true;
+      tree.add(trunk);
+      for (let i = 0; i < 9; i++) {
+        const angle = i * Math.PI * 2 / 9;
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.36, 3.9, 5), i % 2 ? darkerLeafMat : leafMat);
+        leaf.position.set(Math.sin(angle) * 1.35, 5.25, Math.cos(angle) * 1.35);
+        leaf.rotation.x = -0.55 + Math.cos(angle) * 0.48;
+        leaf.rotation.z = Math.sin(angle) * 0.55;
+        leaf.scale.set(0.78, 1, 0.48);
+        leaf.castShadow = true;
+        tree.add(leaf);
+      }
+      for (let i = 0; i < 4; i++) {
+        const date = new THREE.Mesh(new THREE.SphereGeometry(0.17, 7, 6), material(0xa95336));
+        date.position.set(Math.sin(i * 1.5) * 0.53, 4.65, Math.cos(i * 1.5) * 0.53);
+        tree.add(date);
+      }
+    }
+    [[-10, -9, 1.1], [10, -12, 1.2], [-11, 4, 0.96], [11, 4, 1], [-7, 9, 0.9], [7, 10, 0.86], [14, -2, 0.9], [-14, -2, 1]].forEach(args => palm(...args));
+
+    function rock(x, z, scale) {
+      const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(scale, 0), stoneMat);
+      mesh.position.set(x, scale * 0.55, z);
+      mesh.scale.set(1.3, 0.78, 0.9);
+      mesh.rotation.y = x * 0.3;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+    }
+    for (let i = 0; i < 30; i++) {
+      const x = Math.sin(i * 21.3) * 24;
+      const z = -17 - (i * 13 % 34);
+      if (Math.abs(x) > 10 || z > -24) rock(x, z, 0.35 + (i % 4) * 0.16);
+    }
+
+    const house = new THREE.Group();
+    house.position.set(-11, 0, -6);
+    scene.add(house);
+    box(house, 5.3, 3.1, 4.5, material(0xc79a67), 0, 1.55, 0);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2, 4), material(0x8d583a));
+    roof.position.set(0, 4, 0);
+    roof.rotation.y = Math.PI / 4;
+    roof.scale.set(1, 1, 0.8);
+    roof.castShadow = true;
+    house.add(roof);
+    box(house, 0.95, 1.85, 0.12, material(0x593a29), 0.4, 0.95, 2.27, false);
+    for (const x of [-1.6, 1.8]) {
+      box(house, 0.72, 0.74, 0.12, material(0xf0cd91), x, 1.8, 2.28, false);
+      box(house, 0.1, 0.9, 0.14, material(0x876044), x, 1.8, 2.2, false);
+      box(house, 0.85, 0.1, 0.14, material(0x876044), x, 1.8, 2.2, false);
+    }
+
+    const player = new THREE.Group();
+    const playerVisual = new THREE.Group();
+    player.add(playerVisual);
+    scene.add(player);
+    const robe = new THREE.Mesh(new THREE.CapsuleGeometry(0.43, 0.72, 4, 8), playerMat);
+    robe.position.y = 1.05;
+    robe.castShadow = true;
+    playerVisual.add(robe);
+    const tunic = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.3, 0.52), robeMat);
+    tunic.position.set(0, 1.05, 0.18);
+    tunic.castShadow = true;
+    playerVisual.add(tunic);
+    const head = sphere(playerVisual, 0.33, material(0x8b5a40), 0, 1.94, 0);
+    const headcloth = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.53, 8), material(0xf0e3c3));
+    headcloth.position.set(0, 2.28, 0);
+    headcloth.castShadow = true;
+    playerVisual.add(headcloth);
+    for (const x of [-0.16, 0.16]) {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.42, 3, 6), material(0x594638));
+      leg.position.set(x, 0.35, 0);
+      playerVisual.add(leg);
+    }
+    player.position.set(0, 0, 8);
+
+    const character = new THREE.Group();
+    const elderBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.65, 4, 8), material(0x9b6947));
+    elderBody.position.y = 0.85;
+    elderBody.castShadow = true;
+    character.add(elderBody);
+    sphere(character, 0.29, material(0x86543c), 0, 1.65, 0);
+    const elderTurban = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 7), material(0xf2e5cc));
+    elderTurban.position.y = 1.91;
+    elderTurban.scale.y = 0.63;
+    character.add(elderTurban);
+    const elderStaff = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2, 6), material(0x705238));
+    elderStaff.position.set(0.62, 0.94, 0);
+    elderStaff.rotation.z = -0.12;
+    character.add(elderStaff);
+    character.position.set(7.6, 0, -4.5);
+    character.rotation.y = -0.4;
+    scene.add(character);
+
+    const well = new THREE.Group();
+    well.position.set(10, 0, 5);
+    scene.add(well);
+    const wellBase = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.55, 0.9, 12), stoneMat);
+    wellBase.position.y = 0.45;
+    wellBase.castShadow = true;
+    well.add(wellBase);
+    const wellWater = new THREE.Mesh(new THREE.CircleGeometry(1.08, 12), material(0x428b91, 0.35));
+    wellWater.rotation.x = -Math.PI / 2;
+    wellWater.position.y = 0.94;
+    well.add(wellWater);
+    for (const x of [-1.08, 1.08]) box(well, 0.18, 2.3, 0.18, material(0x705238), x, 1.65, 0);
+    box(well, 2.5, 0.18, 0.2, material(0x705238), 0, 2.85, 0);
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.36, 8), material(0x9d6943));
+    bucket.position.set(0, 1.5, 0.2);
+    well.add(bucket);
+
+    function addCrop(plot, cropId, progress = 0) {
+      if (plot.plant) plot.group.remove(plot.plant);
+      const crop = crops[cropId];
+      const plant = new THREE.Group();
+      plot.group.add(plant);
+      plant.position.y = 0.11;
+      const stage = Math.min(1, progress / crop.growth);
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 4; col++) {
+          const x = (col - 1.5) * 0.68 + (row % 2) * 0.12;
+          const z = (row - 1) * 0.77;
+          const height = 0.29 + stage * 1.18;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, height, 5), material(0x58683b));
+          stem.position.set(x, height / 2, z);
+          plant.add(stem);
+          const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22 + stage * 0.13, 0), material(crop.color));
+          leaves.position.set(x, height * 0.75, z);
+          leaves.scale.set(0.88, 0.75 + stage * 0.45, 0.78);
+          leaves.castShadow = true;
+          plant.add(leaves);
+          if (progress >= crop.growth && cropId === "tomato" && col % 2 === 0) {
+            sphere(plant, 0.13, material(0xc94e35), x + 0.12, height * 0.65, z + 0.06);
+          }
+          if (progress >= crop.growth && cropId === "pomegranate" && col % 2 === 1) {
+            sphere(plant, 0.14, material(0x9d3041), x + 0.1, height * 0.72, z);
+          }
+          if (progress >= crop.growth && (cropId === "wheat" || cropId === "barley")) {
+            const headGrain = sphere(plant, 0.11, material(0xe6bf73), x, height + 0.08, z, 0.62, 1.7, 0.62);
+          }
+        }
+      }
+      plot.plant = plant;
+      plot.crop = { id: cropId, progress, growth: growthTime(cropId) };
+    }
+
+    function growthTime(cropId) {
+      let growth = crops[cropId].growth;
+      if (state.technology === "mulch") growth--;
+      if (state.technology === "biofertilizer" && ["legume", "millet"].includes(cropId)) growth--;
+      if (state.technology === "shade" && ["tomato", "cucumber"].includes(cropId)) growth--;
+      return Math.max(1, growth);
+    }
+
+    const keys = new Set();
+    let cameraYaw = 0;
+    let cameraPitch = 0.37;
+    let drag = null;
+    let focusedPlot = null;
+    let toastTimer;
+    const clock = new THREE.Clock();
+
+    function showToast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2800);
+    }
+
+    function renderHud() {
+      const hour = Math.min(8, state.turn);
+      $("turn").textContent = "DAY 1";
+      $("hours").textContent = `${8 - hour} daylight hours left`;
+      $("sunFill").style.width = `${hour / 8 * 100}%`;
+      $("phase").textContent = hour < 3 ? "Morning light" : hour < 6 ? "Afternoon sun" : hour < 8 ? "Last light" : "Nightfall";
+      $("water").textContent = state.water;
+      $("supplies").textContent = state.supplies;
+      $("food").textContent = `${state.food} / 6`;
+      $("hopeValue").textContent = `${state.hope}%`;
+      $("hopeFill").style.width = `${state.hope}%`;
+      if (state.food >= 6) finish(true);
+      else if (state.turn >= 8) finish(false);
+    }
+
+    function selectCrop(id) {
+      if (state.finished) return;
+      state.selected = id;
+      document.querySelectorAll(".tool-button").forEach(button => button.classList.toggle("active", button.dataset.crop === id));
+      showToast(`${crops[id].name} selected · find an empty field and press E to plant.`);
+    }
+
+    function nearestPlot() {
+      let best = null;
+      let bestDistance = 3.1;
+      for (const plot of plots) {
+        const dx = player.position.x - (farm.position.x + plot.x);
+        const dz = player.position.z - (farm.position.z + plot.z);
+        const distance = Math.hypot(dx, dz);
+        if (distance < bestDistance) { bestDistance = distance; best = plot; }
+      }
+      return best;
+    }
+
+    function nearestCropPlot() {
+      let best = null;
+      let bestDistance = 3.1;
+      for (const plot of plots) {
+        if (!plot.crop) continue;
+        const dx = player.position.x - (farm.position.x + plot.x);
+        const dz = player.position.z - (farm.position.z + plot.z);
+        const distance = Math.hypot(dx, dz);
+        if (distance < bestDistance) { bestDistance = distance; best = plot; }
+      }
+      return best;
+    }
+
+    function nearestReadyPlot() {
+      let best = null;
+      let bestDistance = 3.1;
+      for (const plot of plots) {
+        if (!plot.crop || plot.crop.progress < plot.crop.growth) continue;
+        const dx = player.position.x - (farm.position.x + plot.x);
+        const dz = player.position.z - (farm.position.z + plot.z);
+        const distance = Math.hypot(dx, dz);
+        if (distance < bestDistance) { bestDistance = distance; best = plot; }
+      }
+      return best;
+    }
+
+    function nearestElder() {
+      return Math.hypot(player.position.x - character.position.x, player.position.z - character.position.z) < 3.6;
+    }
+
+    function elderHint() {
+      if (state.hinted || state.finished) return;
+      state.hinted = true;
+      state.water = Math.min(12, state.water + 2);
+      state.hope = Math.min(100, state.hope + 5);
+      $("elderQuote").textContent = `“${technologyNames[state.technology]} suits this field. Remember: ${crops[state.selected].short.toLowerCase()} needs ${growthTime(state.selected)} growing turns. And take these dates for the family.”`;
+      $("hint").disabled = true;
+      $("hint").textContent = "Advice received";
+      showToast("The elder slips you two water and a basket of dates. Hope restored!");
+      renderHud();
+    }
+
+    function tick(event = true) {
+      state.turn++;
+      for (const plot of plots) {
+        if (plot.crop && plot.crop.progress < plot.crop.growth) {
+          plot.crop.progress++;
+          addCrop(plot, plot.crop.id, plot.crop.progress);
+        }
+      }
+      if (event && state.turn % 2 === 0 && state.lastEvent !== state.turn) triggerEvent();
+      renderHud();
+    }
+
+    function triggerEvent() {
+      state.lastEvent = state.turn;
+      const outcomes = [
+        () => {
+          const growing = plots.filter(plot => plot.crop && plot.crop.progress < plot.crop.growth);
+          if (!growing.length) return "🌡️ A heat wave drifts over the farm. Empty soil is one less thing to worry about, says the elder.";
+          const plot = growing[Math.floor(Math.random() * growing.length)];
+          plot.crop.progress = Math.max(0, plot.crop.progress - 1);
+          addCrop(plot, plot.crop.id, plot.crop.progress);
+          return "🌪 A sandstorm sweeps through. A crop loses growing time. “The storm tests every field differently,” says the elder.";
+        },
+        () => {
+          state.water = Math.max(0, state.water - 2);
+          return "🪠 An irrigation pipe leaks. Two water lost. “Check your fittings before the next heat wave,” says the elder.";
+        },
+        () => {
+          state.water = Math.min(12, state.water + 2);
+          state.hope = Math.min(100, state.hope + 4);
+          return "🤝 A neighbor shares water. The village grows stronger together.";
+        },
+        () => {
+          const growing = plots.filter(plot => plot.crop && plot.crop.progress < plot.crop.growth);
+          if (!growing.length) { state.hope = Math.min(100, state.hope + 2); return "🐐 Goats rattle the gate, but your crops are safe. The elder lends a hand."; }
+          const plot = growing[Math.floor(Math.random() * growing.length)];
+          plot.crop.progress = Math.max(0, plot.crop.progress - 1);
+          addCrop(plot, plot.crop.id, plot.crop.progress);
+          return "🐐 Goats nibble at the leaves. “A fence can be worth more than a scolding,” laughs the elder.";
+        },
+        () => {
+          state.hope = Math.min(100, state.hope + 4);
+          return "🐞 You spot pests early. Careful observation protects your harvest.";
+        }
+      ];
+      const message = outcomes[Math.floor(Math.random() * outcomes.length)]();
+      if (message) showToast(message);
+    }
+
+    function useAction(action, targetPlot) {
+      if (state.finished || !state.started) return;
+      const plot = targetPlot || focusedPlot || nearestPlot();
+      if (!plot) {
+        showToast("Walk over to one of the six field plots to plant or harvest.");
+        return;
+      }
+      if (action === "plant") {
+        if (plot.crop) { showToast("That plot is occupied. Choose a ready crop to harvest."); return; }
+        if (state.supplies < 1) { showToast("You're out of seeds and supplies. Look after your planted crops."); return; }
+        const crop = crops[state.selected];
+        let waterCost = crop.water;
+        if (["drip", "wastewater", "hydroponics"].includes(state.technology)) waterCost = Math.max(0, waterCost - 1);
+        if (state.water < waterCost) { showToast(`Not enough water to plant ${crop.short.toLowerCase()}. Ask the elder for help.`); return; }
+        const supplyCost = state.technology === "hydroponics" ? 2 : 1;
+        if (state.supplies < supplyCost) { showToast("Hydroponics needs two supply bundles. Choose another innovation."); return; }
+        state.water -= waterCost;
+        state.supplies -= supplyCost;
+        if (state.technology === "solar") state.water = Math.min(12, state.water + 1);
+        state.hope = Math.min(100, state.hope + 2);
+        addCrop(plot, state.selected, 0);
+        showToast(`🌱 ${crop.name} planted with ${technologyNames[state.technology]}.`);
+        $("announce").textContent = `${crop.name} planted.`;
+        tick();
+      } else if (action === "harvest") {
+        if (!plot.crop) { showToast("This plot is empty. Press E to plant your selected seed."); return; }
+        if (plot.crop.progress < plot.crop.growth) {
+          showToast(`${crops[plot.crop.id].short} needs ${plot.crop.growth - plot.crop.progress} more growing turn${plot.crop.growth - plot.crop.progress === 1 ? "" : "s"}. Press Q to tend the field.`);
+          return;
+        }
+        const crop = crops[plot.crop.id];
+        state.food += crop.yield;
+        state.hope = Math.min(100, state.hope + 9);
+        plot.group.remove(plot.plant);
+        plot.plant = null;
+        plot.crop = null;
+        showToast(`🧺 Harvested ${crop.yield} food from ${crop.name.toLowerCase()}!`);
+        $("announce").textContent = `Harvested ${crop.yield} food.`;
+        tick();
+      }
+    }
+
+    function tendField() {
+      if (state.finished || !state.started) return;
+      if (!plots.some(plot => plot.crop)) { showToast("Plant a seed first. Walk over to an empty field plot and press E."); return; }
+      let waterCost = ["drip", "sensor", "wastewater"].includes(state.technology) ? 1 : 2;
+      if (state.water < waterCost) { showToast("Not enough water to tend the field. Ask the elder for help."); return; }
+      state.water -= waterCost;
+      const growing = plots.filter(plot => plot.crop && plot.crop.progress < plot.crop.growth);
+      if (growing.length) {
+        growing.sort((a, b) => a.crop.progress / a.crop.growth - b.crop.progress / b.crop.growth);
+        const plot = growing[0];
+        plot.crop.progress = Math.min(plot.crop.growth, plot.crop.progress + 1);
+        addCrop(plot, plot.crop.id, plot.crop.progress);
+        state.hope = Math.min(100, state.hope + 2);
+        showToast(`💧 Soil checked; ${crops[plot.crop.id].short.toLowerCase()} tended. Efficient water use matters.`);
+      } else {
+        state.hope = Math.max(0, state.hope - 1);
+        showToast("All crops are ready. Walk over to one and press E to harvest.");
+      }
+      $("announce").textContent = "Field tended.";
+      tick();
+    }
+
+    function finish(won) {
+      if (state.finished) return;
+      state.finished = true;
+      state.hope = Math.min(100, state.hope + (won ? 0 : 12));
+      $("hopeValue").textContent = `${state.hope}%`;
+      $("hopeFill").style.width = `${state.hope}%`;
+      const overlay = $("ending");
+      const dialog = $("endingDialog");
+      dialog.classList.toggle("win", won);
+      $("endingIcon").textContent = won ? "🍎" : "🌙";
+      $("endingKicker").textContent = won ? "THE VILLAGE CELEBRATES" : "TOMORROW IS ANOTHER DAY";
+      $("endingTitle").textContent = won ? "A new dawn for Oman." : "Your kids starved. You didn't make it to morning.";
+      $("endingText").textContent = won
+        ? `Your family is fed, and the sun rises over the farm. The chief brings a special Omani pomegranate to honor the farmer who balanced science, survival, and care. Hope: ${state.hope}%.`
+        : `The elder sits beside you. “${state.water === 0 ? "We ran short of water" : state.food > 0 ? "We needed a little more food before night" : "We needed to plant sooner"}—this desert gives us little room for error.” He offers dates, restores your hope, and stays beside you for another try.`;
+      overlay.hidden = false;
+      $("retry").focus();
+    }
+
+    function updateTarget() {
+      const plot = nearestReadyPlot() || nearestCropPlot() || nearestPlot();
+      const elderNear = nearestElder();
+      if (plot && !state.finished) {
+        focusedPlot = plot;
+        const worldPos = new THREE.Vector3(plot.x, 0, plot.z).add(farm.position).project(camera);
+        const x = (worldPos.x * 0.5 + 0.5) * innerWidth;
+        const y = (-worldPos.y * 0.5 + 0.5) * innerHeight;
+        const card = $("target");
+        card.style.left = `${Math.max(112, Math.min(innerWidth - 112, x))}px`;
+        card.style.top = `${Math.max(95, Math.min(innerHeight - 92, y))}px`;
+        card.style.bottom = "auto";
+        const crop = plot.crop;
+        $("targetName").textContent = crop ? crops[crop.id].name : "Empty field plot";
+        $("targetPrompt").textContent = crop
+          ? crop.progress >= crop.growth ? `Press E to harvest · ${crops[crop.id].yield} food` : `${crop.progress}/${crop.growth} growth · press Q to tend`
+          : `Press E to plant ${crops[state.selected].short}`;
+        $("interactTarget").textContent = crop
+          ? crop.progress >= crop.growth ? `🧺 Harvest ${crops[crop.id].yield}` : "🌱 Growing"
+          : `🌱 Plant ${crops[state.selected].short}`;
+        $("interactTarget").disabled = !!(crop && crop.progress < crop.growth);
+        $("tendTarget").hidden = !crop || crop.progress >= crop.growth;
+        card.hidden = false;
+      } else {
+        focusedPlot = null;
+        $("target").hidden = true;
+        if (elderNear && !state.hinted) {
+          $("elderQuote").textContent = "“Ah, there you are. Ask me for a hint—or keep these old legs company a moment.”";
+        }
+      }
+    }
+
+    function updatePlayer(dt) {
+      if (!state.started || state.finished) return;
+      const forward = Number(keys.has("KeyW") || keys.has("ArrowUp")) - Number(keys.has("KeyS") || keys.has("ArrowDown"));
+      const side = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
+      if (!forward && !side) return;
+      const length = Math.hypot(forward, side);
+      const f = forward / length;
+      const s = side / length;
+      const sin = Math.sin(cameraYaw);
+      const cos = Math.cos(cameraYaw);
+      const dx = (s * cos - f * sin) * dt * 6.1;
+      const dz = (-s * sin - f * cos) * dt * 6.1;
+      player.position.x = THREE.MathUtils.clamp(player.position.x + dx, -23, 23);
+      player.position.z = THREE.MathUtils.clamp(player.position.z + dz, -28, 19);
+      playerVisual.rotation.y = Math.atan2(dx, dz);
+      const walking = performance.now() * 0.012;
+      playerVisual.position.y = Math.sin(walking) * 0.045;
+    }
+
+    function updateCamera(dt) {
+      const horizontal = 9.1 * Math.cos(cameraPitch);
+      const desired = new THREE.Vector3(
+        player.position.x + Math.sin(cameraYaw) * horizontal,
+        player.position.y + 3.2 + 9.1 * Math.sin(cameraPitch),
+        player.position.z + Math.cos(cameraYaw) * horizontal
+      );
+      camera.position.lerp(desired, 1 - Math.exp(-5 * dt));
+      camera.lookAt(player.position.x, player.position.y + 1.05, player.position.z);
+      sun.position.set(player.position.x - 15, 25, player.position.z + 14);
+      sun.target.position.set(player.position.x, 0, player.position.z);
+      scene.fog.color.setHSL(0.085, 0.55, 0.69 - Math.min(state.turn, 8) * 0.013);
+      scene.background.copy(scene.fog.color);
+      sun.color.setHSL(0.10, 0.48, 0.68 - Math.min(state.turn, 8) * 0.03);
+      sun.intensity = Math.max(1.05, 3.1 - state.turn * 0.22);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.06);
+      updatePlayer(dt);
+      updateCamera(dt);
+      updateTarget();
+      renderer.render(scene, camera);
+    }
+
+    document.querySelectorAll(".tool-button").forEach(button => button.addEventListener("click", () => selectCrop(button.dataset.crop)));
+    $("tech").addEventListener("change", event => {
+      if (state.started || state.finished) { event.target.value = state.technology; showToast("Choose farming technology before starting your day."); return; }
+      state.technology = event.target.value;
+    });
+    $("hint").addEventListener("click", elderHint);
+    $("interactTarget").addEventListener("click", () => {
+      const readyPlot = nearestReadyPlot();
+      if (readyPlot) useAction("harvest", readyPlot);
+      else useAction("plant");
+    });
+    $("tendTarget").addEventListener("click", tendField);
+    document.querySelectorAll(".move-button").forEach(button => {
+      const start = event => { event.preventDefault(); keys.add(button.dataset.move); };
+      const stop = event => { event.preventDefault(); keys.delete(button.dataset.move); };
+      button.addEventListener("pointerdown", start);
+      button.addEventListener("pointerup", stop);
+      button.addEventListener("pointercancel", stop);
+      button.addEventListener("pointerleave", stop);
+    });
+    $("start").addEventListener("click", () => {
+      state.started = true;
+      $("intro").hidden = true;
+      renderer.domElement.focus();
+      showToast("Explore the farm. Walk to an empty field and press E to plant.");
+    });
+    $("retry").addEventListener("click", () => location.reload());
+
+    document.addEventListener("keydown", event => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) event.preventDefault();
+      if (event.repeat || !state.started || state.finished) return;
+      if (event.code === "KeyE") {
+        const readyPlot = nearestReadyPlot();
+        if (readyPlot) useAction("harvest", readyPlot);
+        else useAction("plant");
+        return;
+      }
+      if (event.code === "KeyQ") { tendField(); return; }
+      if (event.code === "KeyH") { elderHint(); return; }
+      const number = Number(event.key);
+      const ids = Object.keys(crops);
+      if (number >= 1 && number <= ids.length) selectCrop(ids[number - 1]);
+      if (event.code.startsWith("Key") || event.code.startsWith("Arrow")) keys.add(event.code);
+    });
+    document.addEventListener("keyup", event => keys.delete(event.code));
+    window.addEventListener("blur", () => keys.clear());
+    renderer.domElement.addEventListener("pointerdown", event => {
+      drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      renderer.domElement.setPointerCapture(event.pointerId);
+    });
+    renderer.domElement.addEventListener("pointermove", event => {
+      if (!drag || drag.id !== event.pointerId || !state.started) return;
+      cameraYaw -= (event.clientX - drag.x) * 0.005;
+      cameraPitch = THREE.MathUtils.clamp(cameraPitch - (event.clientY - drag.y) * 0.0032, 0.12, 0.78);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+    });
+    const endDrag = () => { drag = null; };
+    renderer.domElement.addEventListener("pointerup", endDrag);
+    renderer.domElement.addEventListener("pointercancel", endDrag);
+    window.addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    camera.position.set(0, 8, 18);
+    camera.lookAt(0, 1, 0);
+    renderHud();
+    animate();
+  </script>
+</body>
+</html>

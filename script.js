@@ -1,6 +1,7 @@
 const canvas = document.getElementById("dust-canvas");
 const context = canvas.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const titleScreen = document.querySelector(".title-screen");
 
 let particles = [];
 
@@ -58,6 +59,30 @@ resizeCanvas();
 drawDust();
 window.addEventListener("resize", resizeCanvas);
 
+if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
+  titleScreen.addEventListener("pointermove", (event) => {
+    const bounds = titleScreen.getBoundingClientRect();
+    const x = (event.clientX / bounds.width - 0.5) * 2;
+    const y = (event.clientY / bounds.height - 0.5) * 2;
+
+    titleScreen.style.setProperty("--far-x", `${-x * 5}px`);
+    titleScreen.style.setProperty("--far-y", `${-y * 2}px`);
+    titleScreen.style.setProperty("--middle-x", `${-x * 10}px`);
+    titleScreen.style.setProperty("--middle-y", `${-y * 4}px`);
+    titleScreen.style.setProperty("--near-x", `${-x * 16}px`);
+    titleScreen.style.setProperty("--near-y", `${-y * 7}px`);
+  });
+
+  titleScreen.addEventListener("pointerleave", () => {
+    titleScreen.style.setProperty("--far-x", "0px");
+    titleScreen.style.setProperty("--far-y", "0px");
+    titleScreen.style.setProperty("--middle-x", "0px");
+    titleScreen.style.setProperty("--middle-y", "0px");
+    titleScreen.style.setProperty("--near-x", "0px");
+    titleScreen.style.setProperty("--near-y", "0px");
+  });
+}
+
 const dialog = document.getElementById("menu-dialog");
 const dialogTitle = document.getElementById("dialog-title");
 const dialogMessage = document.getElementById("dialog-message");
@@ -65,7 +90,7 @@ const dialogConfirm = dialog.querySelector(".dialog-confirm");
 const dialogClose = dialog.querySelector(".dialog-close");
 
 const menuCopy = {
-  embark: ["Embark", "The first light awaits beyond the dunes.", "Begin Journey"],
+  embark: ["Begin Expedition", "In the sands of Haima, every discovery can help life take root.", "Start Journey"],
   options: ["Options", "Adjust your journey to suit the world.", "Apply"],
 };
 

@@ -3,12 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Journey of Dust</title>
+    <title>Journey Of Dust</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main class="title-screen" aria-label="Journey of Dust title screen">
       <canvas id="dust-canvas" aria-hidden="true"></canvas>
+      <div class="location">
+        <span class="location__signal" aria-hidden="true"></span>
+        <span>Haima, Oman</span>
+        <span class="location__separator" aria-hidden="true">/</span>
+        <span>Bio-frontier 01</span>
+      </div>
       <div class="sun" aria-hidden="true"></div>
       <div class="sun-rays" aria-hidden="true"></div>
       <div class="horizon-glow" aria-hidden="true"></div>
@@ -17,25 +23,34 @@
       <div class="cloud cloud--two" aria-hidden="true"></div>
       <div class="cloud cloud--three" aria-hidden="true"></div>
       <div class="dunes dunes--back" aria-hidden="true"></div>
+      <div class="dunes dunes--middle" aria-hidden="true"></div>
+      <div class="bio-dome" aria-hidden="true">
+        <div class="bio-dome__glass"></div>
+        <div class="bio-dome__base"></div>
+        <span class="bio-dome__light"></span>
+      </div>
+      <div class="desert-sprout desert-sprout--left" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="desert-sprout desert-sprout--right" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="dunes dunes--front" aria-hidden="true"></div>
       <div class="biotech-mark" aria-hidden="true">
         <span></span><span></span><span></span>
       </div>
 
       <section class="brand" aria-labelledby="game-title">
-        <p class="eyebrow">Desert biotechnology</p>
+        <p class="eyebrow">Desert biotech frontier</p>
         <h1 id="game-title">
           <span>Journey</span>
           <span class="of">of</span>
           <span>Dust</span>
         </h1>
         <div class="ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+        <p class="storyline">Where life learns to thrive beneath the dunes.</p>
       </section>
 
       <nav class="menu" aria-label="Main menu">
         <button class="menu-button menu-button--primary" type="button" data-action="embark">
-          <span>Embark on a new journey</span>
-          <small>Enter the desert</small>
+          <span>Begin expedition</span>
+          <small>Explore the frontier</small>
         </button>
         <button class="menu-button" type="button" data-action="options">
           <span>Options</span>

@@ -2,33 +2,61 @@ const canvas = document.getElementById("dust-canvas");
 const context = canvas.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const titleScreen = document.querySelector(".title-screen");
+const dustFrameInterval = 1000 / 30;
 
 let particles = [];
+let animationFrame = null;
+let lastDustFrame = 0;
+let titleBounds = null;
+let pointerFrame = null;
+let pointerX = 0;
+let pointerY = 0;
 
 function resizeCanvas() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
   canvas.width = Math.floor(window.innerWidth * ratio);
   canvas.height = Math.floor(window.innerHeight * ratio);
   canvas.style.width = `${window.innerWidth}px`;
   canvas.style.height = `${window.innerHeight}px`;
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-  const count = reduceMotion ? 18 : Math.min(90, Math.floor(window.innerWidth / 18));
+  const count = reduceMotion
+    ? 10
+    : Math.min(32, Math.max(10, Math.floor(window.innerWidth / 40)));
   particles = Array.from({ length: count }, () => createParticle(true));
 }
 
 function createParticle(randomY = false) {
+  const x = Math.random() * window.innerWidth;
+  const sunriseGlow = x / Math.max(window.innerWidth, 1);
+  const red = Math.floor(226 + 27 * (1 - sunriseGlow));
+  const green = Math.floor(211 - 23 * sunriseGlow);
+  const blue = Math.floor(169 - 38 * sunriseGlow);
+  const alpha = Math.random() * 0.38 + 0.08;
+
   return {
-    x: Math.random() * window.innerWidth,
+    x,
     y: randomY ? Math.random() * window.innerHeight : window.innerHeight + 20,
     radius: Math.random() * 1.5 + 0.3,
     speed: Math.random() * 0.18 + 0.04,
     drift: (Math.random() - 0.5) * 0.12,
-    alpha: Math.random() * 0.38 + 0.08,
+    color: `rgba(${red}, ${green}, ${blue}, ${alpha})`,
   };
 }
 
-function drawDust() {
+function drawDust(timestamp = performance.now()) {
+  animationFrame = null;
+
+  if (document.hidden) {
+    return;
+  }
+
+  if (!reduceMotion && timestamp - lastDustFrame < dustFrameInterval) {
+    animationFrame = requestAnimationFrame(drawDust);
+    return;
+  }
+
+  lastDustFrame = timestamp;
   context.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
   for (let index = 0; index < particles.length; index += 1) {
@@ -42,38 +70,64 @@ function drawDust() {
 
     context.beginPath();
     context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-    const sunriseGlow = particle.x / window.innerWidth;
-    const red = Math.floor(226 + 27 * (1 - sunriseGlow));
-    const green = Math.floor(211 - 23 * sunriseGlow);
-    const blue = Math.floor(169 - 38 * sunriseGlow);
-    context.fillStyle = `rgba(${red}, ${green}, ${blue}, ${particle.alpha})`;
+    context.fillStyle = particle.color;
     context.fill();
   }
 
   if (!reduceMotion) {
-    requestAnimationFrame(drawDust);
+    animationFrame = requestAnimationFrame(drawDust);
   }
 }
 
 resizeCanvas();
 drawDust();
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => {
+  resizeCanvas();
+  if (titleBounds !== null) {
+    titleBounds = titleScreen.getBoundingClientRect();
+  }
+  if (reduceMotion) {
+    drawDust();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && animationFrame !== null) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  } else if (!document.hidden && !reduceMotion && animationFrame === null) {
+    drawDust();
+  }
+});
 
 if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
-  titleScreen.addEventListener("pointermove", (event) => {
-    const bounds = titleScreen.getBoundingClientRect();
-    const x = (event.clientX / bounds.width - 0.5) * 2;
-    const y = (event.clientY / bounds.height - 0.5) * 2;
+  titleBounds = titleScreen.getBoundingClientRect();
 
-    titleScreen.style.setProperty("--far-x", `${-x * 5}px`);
-    titleScreen.style.setProperty("--far-y", `${-y * 2}px`);
-    titleScreen.style.setProperty("--middle-x", `${-x * 10}px`);
-    titleScreen.style.setProperty("--middle-y", `${-y * 4}px`);
-    titleScreen.style.setProperty("--near-x", `${-x * 16}px`);
-    titleScreen.style.setProperty("--near-y", `${-y * 7}px`);
+  titleScreen.addEventListener("pointermove", (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+
+    if (pointerFrame === null) {
+      pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = null;
+        const x = ((pointerX - titleBounds.left) / titleBounds.width - 0.5) * 2;
+        const y = ((pointerY - titleBounds.top) / titleBounds.height - 0.5) * 2;
+
+        titleScreen.style.setProperty("--far-x", `${-x * 5}px`);
+        titleScreen.style.setProperty("--far-y", `${-y * 2}px`);
+        titleScreen.style.setProperty("--middle-x", `${-x * 10}px`);
+        titleScreen.style.setProperty("--middle-y", `${-y * 4}px`);
+        titleScreen.style.setProperty("--near-x", `${-x * 16}px`);
+        titleScreen.style.setProperty("--near-y", `${-y * 7}px`);
+      });
+    }
   });
 
   titleScreen.addEventListener("pointerleave", () => {
+    if (pointerFrame !== null) {
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = null;
+    }
     titleScreen.style.setProperty("--far-x", "0px");
     titleScreen.style.setProperty("--far-y", "0px");
     titleScreen.style.setProperty("--middle-x", "0px");

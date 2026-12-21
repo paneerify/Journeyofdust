@@ -77,7 +77,6 @@ button {
   background:
     radial-gradient(ellipse at 22% 65%, rgba(255, 235, 196, 0.16), transparent 24%),
     radial-gradient(ellipse at 72% 45%, rgba(255, 225, 183, 0.11), transparent 30%);
-  filter: blur(13px);
   pointer-events: none;
 }
 
@@ -100,13 +99,11 @@ button {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 48%, #fffde7 0 10%, #fff1a8 24%, #ffc55c 43%, #ff9a45 58%, rgba(255, 140, 62, 0.12) 66%, transparent 68%);
-  filter: blur(1px);
   box-shadow:
-    0 0 55px rgba(255, 236, 164, 0.82),
-    0 0 150px rgba(255, 180, 82, 0.72),
-    0 0 280px rgba(255, 119, 60, 0.38);
+    0 0 36px rgba(255, 236, 164, 0.72),
+    0 0 100px rgba(255, 180, 82, 0.48);
   opacity: 1;
-  animation: sunrise 3.8s cubic-bezier(.2, .75, .25, 1) both, sun-breathe 7s ease-in-out 3.8s infinite alternate;
+  animation: sunrise 5s cubic-bezier(.2, .75, .25, 1) both, sun-breathe 7s ease-in-out 5s infinite alternate;
 }
 
 .sun-rays {
@@ -114,7 +111,7 @@ button {
   z-index: 0;
   left: 50%;
   top: 38%;
-  width: min(90vw, 1100px);
+  width: min(70vw, 820px);
   aspect-ratio: 1.7;
   transform: translate(-50%, -50%);
   opacity: 0.38;
@@ -130,7 +127,7 @@ button {
     transparent 58deg,
     transparent 360deg);
   mask-image: radial-gradient(ellipse, black 0 8%, rgba(0, 0, 0, 0.7) 20%, transparent 68%);
-  animation: rays-turn 24s linear infinite;
+  animation: rays-breathe 12s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
@@ -143,7 +140,6 @@ button {
   height: 34%;
   background:
     radial-gradient(ellipse at 50% 66%, rgba(255, 237, 173, 0.72) 0 4%, rgba(255, 174, 82, 0.38) 18%, transparent 46%);
-  filter: blur(7px);
   pointer-events: none;
   animation: horizon-pulse 6s ease-in-out infinite alternate;
 }
@@ -162,7 +158,6 @@ button {
   background:
     radial-gradient(ellipse at 20% 65%, rgba(235, 209, 169, 0.16), transparent 35%),
     radial-gradient(ellipse at 68% 58%, rgba(172, 202, 185, 0.12), transparent 38%);
-  filter: blur(15px);
   animation: mist-drift 18s ease-in-out infinite alternate;
 }
 
@@ -172,8 +167,8 @@ button {
   width: 260px;
   height: 38px;
   border-radius: 50%;
-  background: rgba(255, 220, 181, 0.12);
-  filter: blur(10px);
+  background: rgba(255, 239, 216, 0.38);
+  filter: blur(2px);
   pointer-events: none;
 }
 
@@ -202,23 +197,23 @@ button {
 .cloud--one {
   top: 20%;
   left: 8%;
-  animation: cloud-drift 28s ease-in-out infinite alternate;
+  animation: cloud-drift 34s ease-in-out infinite alternate;
 }
 
 .cloud--two {
   top: 28%;
   right: 4%;
   width: 340px;
-  opacity: 0.62;
-  animation: cloud-drift 36s ease-in-out infinite alternate-reverse;
+  opacity: 0.86;
+  animation: cloud-drift 42s ease-in-out infinite alternate-reverse;
 }
 
 .cloud--three {
   top: 12%;
   left: 55%;
   width: 180px;
-  opacity: 0.42;
-  animation: cloud-drift-small 22s ease-in-out infinite alternate;
+  opacity: 0.72;
+  animation: cloud-drift-small 29s ease-in-out infinite alternate;
 }
 
 .dunes {
@@ -230,7 +225,6 @@ button {
   pointer-events: none;
   transform-origin: bottom center;
   transition: transform 500ms cubic-bezier(.2, .7, .2, 1);
-  will-change: transform;
 }
 
 .dunes--back {
@@ -238,7 +232,6 @@ button {
   background:
     linear-gradient(180deg, rgba(213, 127, 82, 0.94), #8c4d42 82%);
   clip-path: polygon(0 48%, 8% 45%, 16% 40%, 23% 37%, 30% 37%, 37% 40%, 44% 45%, 51% 48%, 58% 49%, 66% 47%, 73% 42%, 80% 38%, 87% 37%, 94% 39%, 100% 42%, 100% 100%, 0 100%);
-  filter: drop-shadow(0 -12px 24px rgba(255, 192, 112, 0.2));
   transform: translate3d(var(--far-x), var(--far-y), -100px) scale(1.12);
 }
 
@@ -248,7 +241,6 @@ button {
   background:
     linear-gradient(165deg, rgba(255, 193, 113, 0.82), #c26c48 62%, #9a513e);
   clip-path: polygon(0 49%, 8% 45%, 16% 41%, 23% 38%, 30% 38%, 37% 41%, 44% 46%, 51% 50%, 58% 52%, 66% 51%, 73% 47%, 80% 42%, 87% 39%, 94% 39%, 100% 41%, 100% 100%, 0 100%);
-  filter: drop-shadow(0 -8px 18px rgba(255, 195, 115, 0.12));
   transform: translate3d(var(--middle-x), var(--middle-y), -20px) scale(1.04);
 }
 
@@ -258,72 +250,7 @@ button {
   background:
     linear-gradient(160deg, #a9553c 0%, #713c37 80%);
   clip-path: polygon(0 47%, 8% 43%, 16% 41%, 24% 40%, 32% 41%, 40% 44%, 48% 47%, 56% 49%, 64% 49%, 72% 47%, 80% 44%, 88% 41%, 95% 40%, 100% 41%, 100% 100%, 0 100%);
-  filter: drop-shadow(0 -14px 22px rgba(77, 39, 38, 0.2));
   transform: translate3d(var(--near-x), var(--near-y), 80px) scale(1.04);
-}
-
-.bio-dome {
-  position: absolute;
-  z-index: 3;
-  left: 13%;
-  bottom: 20%;
-  width: clamp(120px, 15vw, 210px);
-  height: clamp(78px, 10vw, 128px);
-  transform: translate3d(var(--middle-x), var(--middle-y), 20px);
-  transform-origin: center bottom;
-  filter: drop-shadow(0 0 18px rgba(113, 219, 180, 0.15));
-  pointer-events: none;
-  animation: dome-glow 8s ease-in-out infinite alternate;
-}
-
-.bio-dome__glass {
-  position: absolute;
-  right: 7%;
-  bottom: 20%;
-  left: 7%;
-  height: 76%;
-  overflow: hidden;
-  border: 1px solid rgba(185, 241, 206, 0.58);
-  border-bottom: 0;
-  border-radius: 100% 100% 0 0 / 100% 100% 0 0;
-  background:
-    linear-gradient(100deg, transparent 12%, rgba(178, 240, 199, 0.28) 50%, transparent 78%),
-    repeating-linear-gradient(90deg, transparent 0 23%, rgba(174, 237, 199, 0.38) 24%, transparent 25%),
-    linear-gradient(180deg, rgba(193, 239, 191, 0.23), rgba(21, 65, 55, 0.75));
-  box-shadow: inset 0 0 26px rgba(148, 236, 192, 0.18), 0 0 22px rgba(126, 222, 177, 0.14);
-}
-
-.bio-dome__glass::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 38%;
-  background: linear-gradient(0deg, rgba(168, 237, 173, 0.5), transparent);
-  content: "";
-}
-
-.bio-dome__base {
-  position: absolute;
-  right: 0;
-  bottom: 12%;
-  left: 0;
-  height: 11%;
-  border: 1px solid rgba(199, 232, 185, 0.36);
-  background: linear-gradient(90deg, #523e37, #a77853 48%, #4f3934);
-  box-shadow: 0 8px 14px rgba(45, 28, 27, 0.32);
-}
-
-.bio-dome__light {
-  position: absolute;
-  bottom: 27%;
-  left: 49%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #d3ffd2;
-  box-shadow: 0 0 10px 4px rgba(151, 255, 190, 0.75);
-  animation: seed-pulse 2.8s ease-in-out infinite alternate;
 }
 
 .desert-sprout {
@@ -406,6 +333,7 @@ button {
   border-radius: 50%;
   opacity: 0.68;
   box-shadow: 0 0 28px rgba(145, 203, 187, 0.08);
+  animation: mark-rotate 48s linear infinite, mark-breathe 5s ease-in-out infinite alternate;
 }
 
 .biotech-mark::before,
@@ -477,6 +405,7 @@ h1 {
   letter-spacing: 0.04em;
   line-height: 0.82;
   text-transform: uppercase;
+  animation: title-glow 5.5s ease-in-out 1.4s infinite alternate;
 }
 
 h1 .of {
@@ -535,6 +464,7 @@ h1 .of {
   align-items: center;
   width: min(420px, 82vw);
   transform: translateX(-50%);
+  animation: menu-arrive 1s cubic-bezier(.2, .75, .25, 1) 0.35s both;
 }
 
 .menu-button {
@@ -741,11 +671,9 @@ dialog > p:not(.dialog-kicker) {
 
 @keyframes sun-breathe {
   from {
-    filter: blur(1px);
     transform: translate(-50%, -50%) scale(0.98);
   }
   to {
-    filter: blur(0);
     transform: translate(-50%, -50%) scale(1.04);
   }
 }
@@ -753,7 +681,7 @@ dialog > p:not(.dialog-kicker) {
 @keyframes sunrise {
   from {
     opacity: 0;
-    transform: translate(-50%, -28%) scale(0.72);
+    transform: translate(-50%, calc(-50% + 24vh)) scale(0.72);
   }
   to {
     opacity: 1;
@@ -776,24 +704,50 @@ dialog > p:not(.dialog-kicker) {
   to { margin-left: 2px; }
 }
 
-@keyframes rays-turn {
-  from { transform: translate(-50%, -50%) rotate(-3deg); }
-  to { transform: translate(-50%, -50%) rotate(3deg); }
+@keyframes rays-breathe {
+  from { opacity: 0.24; }
+  to { opacity: 0.38; }
 }
 
 @keyframes horizon-pulse {
-  from { opacity: 0.75; transform: scaleX(0.96); }
-  to { opacity: 1; transform: scaleX(1.04); }
+  from { opacity: 0.75; }
+  to { opacity: 1; }
 }
 
 @keyframes cloud-drift {
-  from { transform: translateX(-28px) scale(0.96); }
-  to { transform: translateX(38px) scale(1.08); }
+  from { transform: translateX(-7vw) scale(0.96); }
+  to { transform: translateX(7vw) scale(1.05); }
 }
 
 @keyframes cloud-drift-small {
-  from { transform: translateX(30px); }
-  to { transform: translateX(-35px); }
+  from { transform: translateX(6vw); }
+  to { transform: translateX(-6vw); }
+}
+
+@keyframes mark-rotate {
+  from { transform: translateX(-50%) rotate(0deg); }
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+
+@keyframes mark-breathe {
+  from { opacity: 0.52; }
+  to { opacity: 0.76; }
+}
+
+@keyframes title-glow {
+  from { color: #fff2c9; }
+  to { color: #fff9e4; }
+}
+
+@keyframes menu-arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 @media (max-height: 680px) {
@@ -831,10 +785,16 @@ dialog > p:not(.dialog-kicker) {
   .brand,
   .mist--back,
   .sun,
+  .sun-rays,
+  .horizon-glow,
+  .cloud,
+  .biotech-mark,
   .bio-dome,
   .bio-dome__light,
   .desert-sprout i,
-  .location__signal {
+  .location__signal,
+  h1,
+  .menu {
     animation: none;
   }
 

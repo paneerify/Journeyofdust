@@ -9,9 +9,79 @@ const caption = document.getElementById("arrival-caption-text");
 const captionAnnouncement = document.getElementById("arrival-caption-announcement");
 const arrivalMessage = "Welcome to Haima, where every seed is full of opportunities and challenges.";
 const arrivalDuration = reduceMotion ? 500 : 10000;
+const journeyCutscene = document.getElementById("journey-cutscene");
+const storyDialogue = document.getElementById("story-dialogue");
+const storySpeaker = document.getElementById("story-speaker");
+const storyText = document.getElementById("story-text");
+const dialogueLines = [
+  { speaker: "Farmer", text: "I need to meet the Village chief today." },
+  { speaker: "Wife", text: "Why, dear?" },
+  { speaker: "Farmer", text: "He is going to assign me a new plot of land on which i should farm." },
+  { speaker: "Wife", text: "Oh dear! This could be our way of life!" },
+  { speaker: "Farmer", text: "Yes, but i need to make the right decisions in this harsh region, or i might fail." },
+  { speaker: "Wife", text: "Do well, love." },
+];
+const journeyTimings = reduceMotion
+  ? { drive: 900, arrival: 500, entering: 500, goodbye: 1600, leaving: 1400, fade: 850 }
+  : { drive: 7800, arrival: 2200, entering: 1700, goodbye: 2600, leaving: 7600, fade: 1500 };
 let arrivalComplete = false;
+let journeyStarted = false;
 let arrivalTimer;
 let typingTimer;
+
+function wait(duration) {
+  return new Promise((resolve) => window.setTimeout(resolve, duration));
+}
+
+function setJourneyStage(stage) {
+  journeyCutscene.dataset.stage = stage;
+  if (window.journeyCutscene3D !== undefined) {
+    window.journeyCutscene3D.setStage(stage);
+  }
+}
+
+async function beginJourneyCutscene() {
+  if (journeyStarted) {
+    return;
+  }
+
+  journeyStarted = true;
+  embarkButton.disabled = true;
+  titleScreen.inert = true;
+  titleScreen.setAttribute("aria-hidden", "true");
+  titleScreen.classList.add("is-story-complete");
+  journeyCutscene.setAttribute("aria-hidden", "false");
+  journeyCutscene.classList.add("is-active");
+  setJourneyStage("road");
+
+  if (animationFrame !== null) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+
+  await wait(journeyTimings.drive);
+  setJourneyStage("arrival");
+  await wait(journeyTimings.arrival);
+  setJourneyStage("entering");
+  await wait(journeyTimings.entering);
+  setJourneyStage("family");
+
+  for (const line of dialogueLines) {
+    storyDialogue.dataset.speaker = line.speaker.toLowerCase();
+    storySpeaker.textContent = line.speaker;
+    storyText.textContent = line.text;
+    const readingDuration = Math.max(3000, Math.min(6200, line.text.split(/\s+/).length * 240));
+    await wait(readingDuration);
+  }
+
+  setJourneyStage("goodbye");
+  await wait(journeyTimings.goodbye);
+  setJourneyStage("leaving");
+  await wait(journeyTimings.leaving);
+  setJourneyStage("fading");
+  await wait(journeyTimings.fade);
+  setJourneyStage("title");
+}
 
 function typeArrivalCaption(index = 0) {
   const nextIndex = index + 1;
@@ -178,42 +248,10 @@ if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
   });
 }
 
-const dialog = document.getElementById("menu-dialog");
-const dialogTitle = document.getElementById("dialog-title");
-const dialogMessage = document.getElementById("dialog-message");
-const dialogConfirm = dialog.querySelector(".dialog-confirm");
-const dialogClose = dialog.querySelector(".dialog-close");
-
-const menuCopy = {
-  embark: ["Your Journey Begins", "Welcome to Haima. The road ahead awaits.", "Start Journey"],
-};
-
-document.querySelectorAll(".menu-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    if (button.dataset.action === "embark" && !arrivalComplete) {
-      beginArrival();
-      return;
-    }
-
-    const [title, message, confirm] = menuCopy[button.dataset.action];
-    dialogTitle.textContent = title;
-    dialogMessage.textContent = message;
-    dialogConfirm.textContent = confirm;
-    dialog.showModal();
-  });
-});
-
-dialogClose.addEventListener("click", () => dialog.close());
-dialogConfirm.addEventListener("click", () => dialog.close());
-
-dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) {
-    dialog.close();
-  }
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && dialog.open) {
-    dialog.close();
+embarkButton.addEventListener("click", () => {
+  if (arrivalComplete) {
+    beginJourneyCutscene();
+  } else {
+    beginArrival();
   }
 });

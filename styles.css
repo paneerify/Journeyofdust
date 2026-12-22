@@ -1082,3 +1082,1016 @@ dialog > p:not(.dialog-kicker) {
     transform: none;
   }
 }
+
+#journey-3d-canvas {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.journey-cutscene.webgl-ready #journey-3d-canvas {
+  display: block;
+}
+
+.journey-cutscene.webgl-ready .journey-sun,
+.journey-cutscene.webgl-ready .journey-road,
+.journey-cutscene.webgl-ready .home-exterior,
+.journey-cutscene.webgl-ready .home-interior {
+  display: none;
+}
+
+.journey-cutscene.webgl-ready[data-stage="family"],
+.journey-cutscene.webgl-ready[data-stage="goodbye"] {
+  background: linear-gradient(180deg, #94704f, #624736 72%, #443631);
+}
+
+.journey-cutscene.webgl-ready[data-stage="family"] .journey-sky,
+.journey-cutscene.webgl-ready[data-stage="goodbye"] .journey-sky {
+  display: none;
+}
+
+.title-screen.is-story-complete {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.journey-cutscene {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  perspective: 1200px;
+  perspective-origin: center 54%;
+  background: #17191c;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease, visibility 700ms;
+}
+
+.journey-cutscene.is-active {
+  visibility: visible;
+  opacity: 1;
+}
+
+.journey-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 52% 56%, rgba(255, 231, 173, 0.42), transparent 44%),
+    linear-gradient(180deg, rgba(255, 218, 147, 0.12), transparent 46%),
+    linear-gradient(180deg, #edb77b 0%, #efbb83 42%, #d88659 73%, #784a43 100%);
+}
+
+.journey-sky::after {
+  position: absolute;
+  right: 0;
+  bottom: 20%;
+  left: 0;
+  height: 22%;
+  background:
+    linear-gradient(180deg, transparent, rgba(255, 215, 160, 0.18) 45%, transparent),
+    radial-gradient(ellipse at 50% 65%, rgba(255, 226, 176, 0.24), transparent 58%);
+  content: "";
+}
+
+.journey-sun {
+  position: absolute;
+  z-index: 1;
+  top: 10%;
+  right: 16%;
+  width: clamp(68px, 9vw, 126px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff4bf 0 40%, #ffd783 62%, rgba(255, 203, 121, 0) 72%);
+  box-shadow:
+    0 0 26px rgba(255, 240, 190, 0.65),
+    0 0 70px rgba(255, 217, 153, 0.55),
+    0 0 150px rgba(255, 175, 111, 0.24);
+}
+
+.journey-road,
+.home-exterior,
+.home-interior {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 900ms ease, visibility 900ms;
+  transform-style: preserve-3d;
+}
+
+.journey-road__dune,
+.home-exterior__dune {
+  position: absolute;
+  right: -10%;
+  bottom: 17%;
+  left: -10%;
+  height: 38%;
+  clip-path: polygon(0 63%, 13% 48%, 25% 52%, 39% 30%, 52% 43%, 67% 23%, 83% 42%, 100% 34%, 100% 100%, 0 100%);
+}
+
+.journey-road__dune--far {
+  background:
+    radial-gradient(ellipse at 24% 35%, rgba(255, 208, 145, 0.26), transparent 34%),
+    linear-gradient(165deg, #d28a5d 0%, #bd704f 42%, #985542 100%);
+  transform: translateZ(-90px) scale(1.08);
+}
+
+.journey-road__dune--far::after,
+.home-exterior__dune--far::after {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(169deg, transparent 0 42px, rgba(255, 226, 179, 0.07) 43px 45px, transparent 46px 76px),
+    radial-gradient(ellipse at 38% 38%, rgba(255, 224, 172, 0.12), transparent 38%);
+  content: "";
+}
+
+.journey-road__dune--near {
+  z-index: 2;
+  bottom: 8%;
+  height: 29%;
+  background:
+    radial-gradient(ellipse at 70% 42%, rgba(255, 208, 146, 0.18), transparent 28%),
+    linear-gradient(165deg, #d19761 0%, #ae6849 50%, #76463d 100%);
+  clip-path: polygon(0 48%, 17% 39%, 32% 55%, 49% 35%, 63% 45%, 82% 31%, 100% 44%, 100% 100%, 0 100%);
+  transform: translateZ(24px);
+}
+
+.journey-road__dune--near::after,
+.home-exterior__dune--near::after {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 12% 72%, rgba(63, 43, 35, 0.2) 0 2%, transparent 2.5%),
+    radial-gradient(ellipse at 86% 59%, rgba(63, 43, 35, 0.16) 0 1.8%, transparent 2.4%),
+    linear-gradient(176deg, rgba(255, 218, 164, 0.12), transparent 42%);
+  content: "";
+}
+
+.journey-road__surface {
+  position: absolute;
+  z-index: 3;
+  inset: 47% 0 -3%;
+  clip-path: polygon(47.7% 0, 52.3% 0, 92% 100%, 8% 100%);
+  background:
+    linear-gradient(90deg, rgba(20, 23, 25, 0.26), transparent 22% 78%, rgba(20, 23, 25, 0.28)),
+    linear-gradient(180deg, #87725a 0%, #645443 38%, #4b4038 73%, #353337 100%);
+  transform-origin: center top;
+  box-shadow: inset 0 12px 28px rgba(255, 213, 154, 0.12);
+}
+
+.journey-road__surface::before {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(97deg, transparent 0 11%, rgba(229, 199, 157, 0.035) 11.2% 11.35%, transparent 11.5% 19%),
+    linear-gradient(90deg, rgba(28, 29, 31, 0.2), transparent 44% 56%, rgba(28, 29, 31, 0.2));
+  content: "";
+}
+
+.journey-road__surface span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.2%;
+  background: repeating-linear-gradient(180deg, rgba(255, 237, 199, 0.82) 0 7%, transparent 7% 17%);
+}
+
+.journey-road__surface span:first-child { left: 49%; }
+.journey-road__surface span:nth-child(2) { left: 35%; transform: rotate(15deg); }
+.journey-road__surface span:last-child { right: 35%; transform: rotate(-15deg); }
+
+.vehicle {
+  position: absolute;
+  width: clamp(168px, 22vw, 292px);
+  height: clamp(72px, 10vw, 116px);
+  overflow: visible;
+  border-radius: 32% 35% 12% 12% / 45% 45% 15% 15%;
+  background:
+    radial-gradient(ellipse at 50% 4%, rgba(255, 245, 215, 0.78), transparent 31%),
+    linear-gradient(90deg, #6e5c4d 0%, #d1bb91 15%, #c1a477 51%, #d9c69e 82%, #78624d 100%);
+  box-shadow:
+    inset 0 3px 4px rgba(255, 245, 215, 0.62),
+    inset 0 -12px 14px rgba(41, 34, 30, 0.48),
+    0 20px 24px rgba(30, 25, 23, 0.36);
+  transform-style: preserve-3d;
+}
+
+.vehicle::before {
+  position: absolute;
+  z-index: 1;
+  right: -3%;
+  bottom: 8%;
+  left: -3%;
+  height: 25%;
+  border-radius: 12px 12px 7px 7px;
+  border: 1px solid rgba(228, 199, 154, 0.28);
+  background: linear-gradient(180deg, #655445, #343338 72%, #25282b);
+  box-shadow: inset 0 3px 4px rgba(255, 241, 210, 0.24), 0 4px 5px rgba(21, 20, 21, 0.3);
+  content: "";
+}
+
+.vehicle::after {
+  position: absolute;
+  z-index: 1;
+  top: 48%;
+  right: 12%;
+  left: 12%;
+  height: 20%;
+  border-radius: 50% 50% 18% 18%;
+  background: linear-gradient(180deg, rgba(255, 238, 195, 0.42), rgba(122, 91, 63, 0.04));
+  content: "";
+}
+
+.vehicle__window {
+  position: absolute;
+  z-index: 2;
+  top: 11%;
+  left: 27%;
+  width: 47%;
+  height: 39%;
+  overflow: hidden;
+  border: 3px solid rgba(71, 57, 48, 0.8);
+  border-radius: 48% 48% 7% 7%;
+  background:
+    linear-gradient(120deg, rgba(255, 248, 221, 0.72) 0 12%, transparent 13% 65%, rgba(255, 226, 173, 0.2) 66%),
+    linear-gradient(155deg, #e7c796, #9b8580 62%, #51494a);
+  box-shadow: inset 0 0 12px rgba(255, 238, 202, 0.44), 0 3px 6px rgba(48, 38, 31, 0.28);
+}
+
+.vehicle__window i {
+  position: absolute;
+  right: 19%;
+  bottom: -5%;
+  width: 25%;
+  height: 65%;
+  border-radius: 50% 50% 0 0;
+  background: #41393a;
+}
+
+.vehicle__window i::before {
+  position: absolute;
+  top: -38%;
+  left: 18%;
+  width: 65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #8d6851;
+  content: "";
+}
+
+.vehicle__wheel {
+  position: absolute;
+  z-index: 3;
+  bottom: -8%;
+  width: 21%;
+  aspect-ratio: 1;
+  border: 5px solid #25272a;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #e2d0ad 0 13%, #786b5d 15% 24%, transparent 27%),
+    repeating-conic-gradient(#4b4949 0 8deg, #252629 8deg 16deg);
+  box-shadow: 0 4px 7px rgba(17, 16, 16, 0.48), inset 0 2px 3px rgba(240, 224, 191, 0.26);
+}
+
+.vehicle__wheel--left { left: 15%; }
+.vehicle__wheel--right { right: 15%; }
+
+.journey-cutscene[data-stage="road"] .vehicle--road .vehicle__wheel,
+.journey-cutscene[data-stage="leaving"] .vehicle--home .vehicle__wheel {
+  animation: wheel-spin 900ms linear infinite;
+}
+
+.vehicle__headlight {
+  position: absolute;
+  z-index: 2;
+  bottom: 30%;
+  width: 10%;
+  height: 13%;
+  border: 1px solid rgba(255, 244, 211, 0.72);
+  border-radius: 45%;
+  background: linear-gradient(180deg, #fff4bf, #d89c57);
+  box-shadow: 0 0 10px rgba(255, 223, 150, 0.32), inset 0 1px 2px #fff8df;
+}
+
+.vehicle__headlight--left { left: 8%; }
+.vehicle__headlight--right { right: 8%; }
+
+.vehicle__grille {
+  position: absolute;
+  z-index: 2;
+  bottom: 12%;
+  left: 42%;
+  width: 16%;
+  height: 10%;
+  border: 1px solid rgba(204, 187, 157, 0.68);
+  border-radius: 2px 2px 5px 5px;
+  background: repeating-linear-gradient(90deg, #27292b 0 3px, #82745f 4px 5px);
+  box-shadow: inset 0 1px 2px rgba(255, 234, 193, 0.24);
+}
+
+.vehicle--road {
+  z-index: 4;
+  bottom: 9%;
+  left: 50%;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.home-exterior {
+  background: linear-gradient(180deg, transparent 0 55%, rgba(112, 66, 49, 0.12) 100%);
+}
+
+.home-exterior__dune--far {
+  bottom: 20%;
+  height: 40%;
+  background:
+    radial-gradient(ellipse at 32% 30%, rgba(255, 218, 164, 0.22), transparent 34%),
+    linear-gradient(160deg, #d59a68 0%, #bd7653 47%, #9a5945 100%);
+  clip-path: polygon(0 53%, 12% 39%, 27% 44%, 43% 26%, 58% 41%, 74% 30%, 87% 38%, 100% 27%, 100% 100%, 0 100%);
+  transform: translateZ(-70px) scale(1.07);
+}
+
+.home-exterior__dune--near {
+  z-index: 2;
+  bottom: -4%;
+  height: 32%;
+  background:
+    radial-gradient(ellipse at 78% 30%, rgba(244, 190, 128, 0.17), transparent 29%),
+    linear-gradient(160deg, #c88858, #835044 80%);
+  clip-path: polygon(0 45%, 15% 37%, 29% 48%, 47% 32%, 64% 42%, 82% 28%, 100% 41%, 100% 100%, 0 100%);
+  transform: translateZ(30px);
+}
+
+.home-exterior__path {
+  position: absolute;
+  z-index: 3;
+  bottom: -4%;
+  left: 20%;
+  width: 45%;
+  height: 34%;
+  clip-path: polygon(38% 0, 54% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(90deg, transparent, rgba(241, 196, 132, 0.2) 47%, transparent 52%),
+    linear-gradient(180deg, rgba(218, 173, 118, 0.42), rgba(91, 61, 48, 0.38));
+  filter: drop-shadow(0 0 12px rgba(62, 42, 33, 0.14));
+}
+
+.hut {
+  position: absolute;
+  z-index: 4;
+  bottom: 12%;
+  left: 20%;
+  width: clamp(210px, 30vw, 390px);
+  height: clamp(170px, 29vh, 270px);
+  filter: drop-shadow(0 14px 18px rgba(61, 39, 31, 0.35));
+  transform-style: preserve-3d;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: transform 1100ms ease, opacity 1100ms ease;
+}
+
+.hut::before {
+  position: absolute;
+  z-index: -1;
+  right: 2%;
+  bottom: -6%;
+  left: 2%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(52, 33, 28, 0.48), transparent 72%);
+  content: "";
+}
+
+.hut__roof {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: -6%;
+  width: 112%;
+  height: 46%;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(169deg, transparent 0 7px, rgba(57, 39, 31, 0.22) 8px 10px),
+    linear-gradient(150deg, #c08a5a 0%, #976341 53%, #684332 100%);
+  filter: drop-shadow(0 7px 5px rgba(67, 43, 31, 0.32));
+}
+
+.hut__wall {
+  position: absolute;
+  right: 8%;
+  bottom: 0;
+  left: 8%;
+  height: 67%;
+  border: 3px solid rgba(98, 61, 41, 0.35);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(104, 67, 45, 0.15) 18px 20px),
+    repeating-linear-gradient(90deg, transparent 0 35px, rgba(255, 218, 168, 0.08) 36px 38px),
+    linear-gradient(100deg, #d2a474 0%, #b8875e 42%, #946346 100%);
+  box-shadow: inset 0 5px 15px rgba(255, 224, 178, 0.18), inset 0 -12px 18px rgba(75, 48, 34, 0.24);
+}
+
+.hut__door {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 40%;
+  width: 21%;
+  height: 47%;
+  border: 4px solid #75503a;
+  border-bottom: 0;
+  border-radius: 48% 48% 0 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(35, 29, 26, 0.22) 19px 21px),
+    linear-gradient(90deg, #4b362d, #74503b 54%, #382a25);
+  box-shadow: inset 5px 0 9px rgba(24, 21, 20, 0.48), inset -3px 0 7px rgba(226, 182, 128, 0.18);
+  transform-origin: left center;
+  transition: transform 450ms ease;
+}
+
+.hut__door::after {
+  position: absolute;
+  top: 53%;
+  right: 12%;
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d7ae6e;
+  box-shadow: 0 0 4px rgba(255, 222, 155, 0.46);
+  content: "";
+}
+
+.hut__window {
+  position: absolute;
+  z-index: 2;
+  top: 57%;
+  right: 16%;
+  width: 16%;
+  aspect-ratio: 1;
+  border: 4px solid #79523b;
+  background:
+    linear-gradient(90deg, transparent 46%, #79523b 47% 53%, transparent 54%),
+    linear-gradient(180deg, transparent 46%, #79523b 47% 53%, transparent 54%),
+    linear-gradient(135deg, #ffe2a5, #c4774d);
+  box-shadow: inset 0 0 0 2px rgba(255, 221, 163, 0.3), 0 2px 6px rgba(55, 37, 28, 0.32);
+}
+
+.vehicle--home {
+  z-index: 5;
+  right: 8%;
+  bottom: 12%;
+  width: clamp(160px, 20vw, 250px);
+  transform: translateZ(50px) scale(0.78);
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.character {
+  position: absolute;
+  z-index: 5;
+  width: clamp(48px, 6vw, 78px);
+  height: clamp(118px, 21vh, 178px);
+  transform-origin: center bottom;
+}
+
+.character__head {
+  position: absolute;
+  z-index: 2;
+  top: 2%;
+  left: 34%;
+  width: 34%;
+  height: 24%;
+  border-radius: 48% 48% 45% 45%;
+  background:
+    radial-gradient(ellipse at 62% 30%, rgba(255, 220, 176, 0.55), transparent 33%),
+    linear-gradient(100deg, #86583f, #d09b70 60%, #80523e);
+  box-shadow: inset -3px -2px 4px rgba(49, 35, 31, 0.2);
+}
+
+.character__head::before {
+  position: absolute;
+  top: -12%;
+  left: -13%;
+  width: 126%;
+  height: 45%;
+  border-radius: 55% 55% 38% 38%;
+  background: #e0d0ae;
+  content: "";
+}
+
+.character__head::after {
+  position: absolute;
+  top: 46%;
+  left: 38%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #46342f;
+  box-shadow: 6px 0 0 #46342f, 3px 5px 0 -0.5px rgba(83, 49, 42, 0.75);
+  content: "";
+}
+
+.character__body {
+  position: absolute;
+  top: 22%;
+  left: 12%;
+  width: 78%;
+  height: 76%;
+  clip-path: polygon(23% 0, 77% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(82deg, transparent 25%, rgba(255, 247, 220, 0.2) 47%, transparent 68%),
+    linear-gradient(100deg, #75614e, #d5c3a0 52%, #77614d);
+  filter: drop-shadow(0 7px 8px rgba(29, 22, 19, 0.2));
+}
+
+.character__body::after {
+  position: absolute;
+  right: 12%;
+  bottom: 1%;
+  left: 12%;
+  height: 3px;
+  background: rgba(245, 225, 190, 0.36);
+  content: "";
+}
+
+.character__body::before {
+  position: absolute;
+  top: 12%;
+  bottom: 4%;
+  left: 48%;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 245, 220, 0.22), rgba(54, 42, 34, 0.18));
+  content: "";
+}
+
+.character__arm {
+  position: absolute;
+  z-index: 1;
+  top: 34%;
+  right: -9%;
+  width: 52%;
+  height: 9%;
+  border-radius: 999px;
+  background: #c18b68;
+  transform: rotate(24deg);
+  transform-origin: left center;
+}
+
+.character--outside {
+  --outside-to-door: -21vw;
+  bottom: 12%;
+  left: 68%;
+  transform: translateZ(55px) scale(0.82);
+  opacity: 0;
+}
+
+.character--wife {
+  left: 54%;
+  bottom: 20%;
+  width: clamp(60px, 8vw, 100px);
+  height: clamp(145px, 26vh, 220px);
+}
+
+.character--wife .character__head::before {
+  top: -14%;
+  left: -27%;
+  width: 154%;
+  height: 132%;
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(135deg, #4a3733, #765343);
+}
+
+.character--wife .character__body {
+  left: 4%;
+  width: 92%;
+  background:
+    linear-gradient(82deg, transparent 25%, rgba(229, 236, 190, 0.18) 47%, transparent 68%),
+    linear-gradient(100deg, #3e5a50, #8a9a7a 50%, #3c544b);
+}
+
+.character--wife .character__arm {
+  background: #b98261;
+}
+
+.character--child {
+  bottom: 19%;
+  width: clamp(38px, 4.8vw, 62px);
+  height: clamp(94px, 16vh, 138px);
+}
+
+.character--child .character__head {
+  left: 28%;
+  width: 44%;
+  height: 28%;
+  background: #c98e69;
+}
+
+.character--child .character__body {
+  top: 27%;
+  left: 7%;
+  width: 86%;
+  height: 70%;
+  clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+}
+
+.character--child .character__arm {
+  top: 39%;
+  right: -2%;
+  width: 43%;
+  height: 7%;
+  background: linear-gradient(180deg, #d29a72, #a87356);
+  transform: rotate(20deg);
+}
+
+.character--child-one { left: 19%; }
+.character--child-one .character__body { background: linear-gradient(90deg, #b76a4d, #d39461); }
+.character--child-two { left: 77%; transform: scale(0.86); transform-origin: center bottom; }
+.character--child-two .character__body { background: linear-gradient(90deg, #657d72, #a9a577); }
+
+.home-interior {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse at 51% 42%, rgba(255, 208, 135, 0.24), transparent 36%),
+    linear-gradient(180deg, #876348 0%, #9a7151 66%, #4f3d37 66%, #463632 100%);
+}
+
+.home-interior::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 34%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 58px, rgba(54, 35, 29, 0.16) 59px 62px),
+    repeating-linear-gradient(90deg, transparent 0 112px, rgba(255, 215, 164, 0.035) 113px 115px),
+    linear-gradient(90deg, rgba(49, 35, 31, 0.28), transparent 24% 76%, rgba(49, 35, 31, 0.26));
+  content: "";
+}
+
+.home-interior::after {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 34%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 35px, rgba(41, 32, 29, 0.16) 36px 39px),
+    linear-gradient(180deg, #5d4338, #3e3332);
+  box-shadow: inset 0 15px 20px rgba(37, 27, 24, 0.38);
+  content: "";
+}
+
+.interior-window {
+  position: absolute;
+  z-index: 1;
+  top: 14%;
+  right: 13%;
+  width: clamp(74px, 12vw, 150px);
+  aspect-ratio: 1.15;
+  border: 8px solid #674938;
+  background:
+    linear-gradient(90deg, transparent 47%, rgba(107, 67, 46, 0.8) 48% 52%, transparent 53%),
+    linear-gradient(180deg, transparent 47%, rgba(107, 67, 46, 0.8) 48% 52%, transparent 53%),
+    linear-gradient(135deg, #f8d08c, #cb8257);
+  box-shadow:
+    0 0 45px rgba(255, 203, 125, 0.3),
+    inset 0 0 18px rgba(255, 240, 196, 0.24),
+    0 7px 12px rgba(48, 34, 27, 0.28);
+}
+
+.interior-lamp {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 17%;
+  background: rgba(57, 39, 30, 0.8);
+}
+
+.interior-lamp::after {
+  position: absolute;
+  bottom: -13px;
+  left: -26px;
+  width: 54px;
+  height: 30px;
+  border-radius: 50% 50% 8px 8px;
+  background: linear-gradient(180deg, #d9a565, #754b38);
+  box-shadow: 0 12px 40px rgba(255, 198, 104, 0.26);
+  content: "";
+}
+
+.interior-rug {
+  position: absolute;
+  z-index: 1;
+  right: 16%;
+  bottom: 5%;
+  left: 16%;
+  height: 20%;
+  border: 2px solid rgba(225, 175, 113, 0.4);
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(90deg, rgba(136, 74, 54, 0.8) 0 22px, rgba(178, 113, 73, 0.85) 22px 44px),
+    linear-gradient(180deg, #a76549, #744437);
+  transform: perspective(280px) rotateX(28deg);
+  box-shadow: 0 18px 22px rgba(32, 24, 22, 0.32);
+}
+
+.family {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+}
+
+.family .character {
+  bottom: 34%;
+}
+
+.family .character--father {
+  left: 34%;
+  bottom: 34%;
+}
+
+.family .character--father .character__body {
+  background: linear-gradient(100deg, #80684f, #ded0b0 52%, #80684f);
+}
+
+.story-dialogue {
+  position: absolute;
+  z-index: 7;
+  right: 50%;
+  bottom: clamp(20px, 5vh, 58px);
+  width: min(760px, calc(100% - 36px));
+  min-height: 132px;
+  padding: 21px clamp(22px, 5vw, 54px) 25px;
+  border: 1px solid rgba(239, 209, 157, 0.62);
+  border-radius: 9px;
+  background:
+    linear-gradient(135deg, rgba(31, 28, 27, 0.94), rgba(56, 41, 34, 0.92)),
+    #302923;
+  box-shadow:
+    0 18px 55px rgba(26, 19, 17, 0.42),
+    inset 0 1px 0 rgba(255, 242, 211, 0.14),
+    inset 0 0 32px rgba(223, 174, 111, 0.06);
+  text-align: center;
+  transform: translateX(50%) translateY(12px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 450ms ease, transform 450ms ease, visibility 450ms;
+}
+
+.story-dialogue__speaker {
+  margin: 0 0 7px;
+  color: #e1b979;
+  font: 600 0.72rem/1.2 Arial, sans-serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.story-dialogue__text {
+  margin: 0;
+  color: #fff0d6;
+  font: 400 clamp(1rem, 2.2vw, 1.45rem)/1.5 Georgia, "Times New Roman", serif;
+  text-wrap: pretty;
+}
+
+.story-dialogue[data-speaker="wife"] .story-dialogue__speaker {
+  color: #c4c995;
+}
+
+.journey-fade {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  background: #08090b;
+  opacity: 0;
+  transition: opacity 1500ms ease;
+}
+
+.village-chief-title {
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  left: 50%;
+  width: min(1050px, calc(100% - 36px));
+  margin: 0;
+  color: #f3dfbd;
+  font: italic 400 clamp(1.7rem, 6.1vw, 4.7rem)/1.15 "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  letter-spacing: 0.035em;
+  text-align: center;
+  text-shadow: 0 3px 28px rgba(224, 172, 103, 0.3), 0 0 70px rgba(231, 189, 131, 0.16);
+  transform: translate(-50%, calc(-50% + 12px));
+  visibility: hidden;
+  opacity: 0;
+}
+
+.village-chief-continue {
+  position: absolute;
+  z-index: 10;
+  top: calc(50% + clamp(58px, 11vh, 88px));
+  left: 50%;
+  min-width: clamp(210px, 30vw, 300px);
+  min-height: 48px;
+  padding: 12px 26px;
+  border: 1px solid rgba(222, 181, 120, 0.5);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(235, 204, 157, 0.12), rgba(94, 70, 49, 0.16)),
+    rgba(26, 25, 25, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 222, 0.15),
+    0 7px 26px rgba(0, 0, 0, 0.24);
+  color: rgba(235, 221, 197, 0.62);
+  cursor: not-allowed;
+  font: 600 0.78rem/1.2 Arial, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transform: translate(-50%, 10px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 500ms ease 300ms, transform 500ms ease 300ms, visibility 500ms;
+}
+
+.journey-cutscene[data-stage="road"] .journey-road,
+.journey-cutscene[data-stage="arrival"] .home-exterior,
+.journey-cutscene[data-stage="entering"] .home-exterior,
+.journey-cutscene[data-stage="leaving"] .home-exterior,
+.journey-cutscene[data-stage="family"] .home-interior,
+.journey-cutscene[data-stage="goodbye"] .home-interior {
+  visibility: visible;
+  opacity: 1;
+}
+
+.journey-cutscene[data-stage="road"] .vehicle--road {
+  animation: desert-drive 7800ms cubic-bezier(.33, .03, .44, 1) both;
+}
+
+.journey-cutscene[data-stage="arrival"] .hut,
+.journey-cutscene[data-stage="entering"] .hut,
+.journey-cutscene[data-stage="leaving"] .hut {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.journey-cutscene[data-stage="arrival"] .vehicle--home,
+.journey-cutscene[data-stage="entering"] .vehicle--home,
+.journey-cutscene[data-stage="leaving"] .vehicle--home {
+  opacity: 1;
+}
+
+.journey-cutscene[data-stage="entering"] .hut__door {
+  transform: perspective(200px) rotateY(-55deg);
+}
+
+.journey-cutscene[data-stage="entering"] .character--outside {
+  animation: farmer-enters-home 1700ms ease-in-out both;
+  opacity: 1;
+}
+
+.journey-cutscene[data-stage="family"] .story-dialogue,
+.journey-cutscene[data-stage="goodbye"] .story-dialogue {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(50%) translateY(0);
+}
+
+.journey-cutscene[data-stage="goodbye"] .story-dialogue {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.journey-cutscene[data-stage="goodbye"] .character--father .character__arm {
+  animation: farewell-wave 450ms ease-in-out infinite alternate;
+  transform-origin: 12% 50%;
+}
+
+.journey-cutscene[data-stage="leaving"] .character--outside {
+  animation: farmer-leaves-home 5400ms ease-in-out both;
+  opacity: 1;
+}
+
+.journey-cutscene[data-stage="leaving"] .vehicle--home {
+  animation: car-pulls-away 2000ms ease-in 5600ms both;
+}
+
+.vehicle--home .vehicle__window i {
+  opacity: 0;
+}
+
+.journey-cutscene[data-stage="leaving"] .vehicle--home .vehicle__window i {
+  animation: driver-boards-car 5400ms linear both;
+}
+
+.journey-cutscene[data-stage="fading"] .journey-fade,
+.journey-cutscene[data-stage="title"] .journey-fade {
+  opacity: 1;
+}
+
+.journey-cutscene[data-stage="title"] .village-chief-title {
+  visibility: visible;
+  animation: chief-title-reveal 2400ms ease-out both;
+}
+
+.journey-cutscene[data-stage="title"] .village-chief-continue {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@keyframes desert-drive {
+  0% { transform: translate(-50%, -40vh) rotateX(7deg) scale(0.22); }
+  70% { transform: translate(-50%, -10vh) rotateX(4deg) scale(0.68); }
+  100% { transform: translate(-50%, 0) rotateX(0) scale(1); }
+}
+
+@keyframes farmer-enters-home {
+  from { transform: translateZ(55px) translateX(0) scale(0.82); }
+  to { transform: translateZ(55px) translateX(var(--outside-to-door)) scale(0.82); }
+}
+
+@keyframes farmer-leaves-home {
+  0% { opacity: 1; transform: translateZ(55px) translateX(var(--outside-to-door)) scale(0.82); }
+  80% { opacity: 1; transform: translateZ(55px) scale(0.82); }
+  90%, 100% { opacity: 0; transform: translateZ(55px) scale(0.82); }
+}
+
+@keyframes car-pulls-away {
+  0% { opacity: 1; transform: translateZ(50px) scale(0.78) translateX(0); }
+  100% { opacity: 0; transform: translateZ(50px) scale(0.62) translateX(100vw); }
+}
+
+@keyframes driver-boards-car {
+  0%, 85% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes farewell-wave {
+  from { transform: rotate(-15deg); }
+  to { transform: rotate(-105deg); }
+}
+
+@keyframes wheel-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes chief-title-reveal {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 18px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@media (max-width: 600px) {
+  .journey-sun { top: 8%; right: 12%; }
+  .hut { left: 8%; width: 57vw; height: 24vh; }
+  .vehicle--home { right: -4%; }
+  .character--outside { left: 70%; --outside-to-door: -23vw; }
+  .family .character--father { left: 27%; }
+  .character--wife { left: 52%; }
+  .character--child-one { left: 8%; }
+  .character--child-two { left: 79%; }
+  .story-dialogue { min-height: 118px; padding: 17px 18px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-cutscene *,
+  .journey-cutscene::before,
+  .journey-cutscene::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+
+  .journey-cutscene[data-stage="road"] .vehicle--road {
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  .journey-cutscene[data-stage="entering"] .character--outside {
+    transform: translateZ(55px) translateX(var(--outside-to-door)) scale(0.82);
+  }
+
+  .journey-cutscene[data-stage="leaving"] .character--outside {
+    transform: translateZ(55px) scale(0.82);
+    opacity: 0;
+  }
+
+  .journey-cutscene[data-stage="leaving"] .vehicle--home {
+    animation: none;
+    opacity: 0.72;
+    transform: translateZ(50px) scale(0.7) translateX(4vw);
+  }
+
+  .journey-cutscene[data-stage="leaving"] .vehicle--home .vehicle__window i {
+    animation: none;
+    opacity: 1;
+  }
+
+  .journey-cutscene[data-stage="title"] .village-chief-title {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}

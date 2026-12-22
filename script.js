@@ -3,6 +3,47 @@ const context = canvas.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const titleScreen = document.querySelector(".title-screen");
 const dustFrameInterval = 1000 / 30;
+const embarkButton = document.querySelector('.menu-button[data-action="embark"]');
+const embarkLabel = embarkButton.querySelector("span");
+const caption = document.getElementById("arrival-caption-text");
+const captionAnnouncement = document.getElementById("arrival-caption-announcement");
+const arrivalMessage = "Welcome to Haima, where every seed is full of opportunities and challenges.";
+const arrivalDuration = reduceMotion ? 500 : 10000;
+let arrivalComplete = false;
+let arrivalTimer;
+let typingTimer;
+
+function typeArrivalCaption(index = 0) {
+  const nextIndex = index + 1;
+  caption.textContent = arrivalMessage.slice(0, nextIndex);
+  if (nextIndex < arrivalMessage.length) {
+    typingTimer = window.setTimeout(() => typeArrivalCaption(nextIndex), 42);
+  }
+}
+
+function finishArrival() {
+  window.clearTimeout(arrivalTimer);
+  window.clearTimeout(typingTimer);
+  arrivalComplete = true;
+  embarkButton.disabled = false;
+  embarkLabel.textContent = "Continue journey";
+  titleScreen.classList.remove("is-cutscene");
+  titleScreen.classList.add("is-arrival-complete");
+}
+
+function beginArrival() {
+  embarkButton.disabled = true;
+  caption.textContent = "";
+  captionAnnouncement.textContent = arrivalMessage;
+  if (reduceMotion) {
+    caption.textContent = arrivalMessage;
+  } else {
+    typeArrivalCaption();
+  }
+  titleScreen.classList.remove("is-start-screen");
+  titleScreen.classList.add("is-cutscene");
+  arrivalTimer = window.setTimeout(finishArrival, arrivalDuration);
+}
 
 let particles = [];
 let animationFrame = null;
@@ -144,12 +185,16 @@ const dialogConfirm = dialog.querySelector(".dialog-confirm");
 const dialogClose = dialog.querySelector(".dialog-close");
 
 const menuCopy = {
-  embark: ["Begin Expedition", "In the sands of Haima, every discovery can help life take root.", "Start Journey"],
-  options: ["Options", "Adjust your journey to suit the world.", "Apply"],
+  embark: ["Your Journey Begins", "Welcome to Haima. The road ahead awaits.", "Start Journey"],
 };
 
 document.querySelectorAll(".menu-button").forEach((button) => {
   button.addEventListener("click", () => {
+    if (button.dataset.action === "embark" && !arrivalComplete) {
+      beginArrival();
+      return;
+    }
+
     const [title, message, confirm] = menuCopy[button.dataset.action];
     dialogTitle.textContent = title;
     dialogMessage.textContent = message;
@@ -171,11 +216,4 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && dialog.open) {
     dialog.close();
   }
-});
-
-const soundButton = document.getElementById("sound-button");
-soundButton.addEventListener("click", () => {
-  const muted = soundButton.getAttribute("aria-pressed") === "true";
-  soundButton.setAttribute("aria-pressed", String(!muted));
-  soundButton.setAttribute("aria-label", muted ? "Mute sound" : "Unmute sound");
 });

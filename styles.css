@@ -43,15 +43,22 @@ button {
   --middle-y: 0px;
   --near-x: 0px;
   --near-y: 0px;
-  background:
-    linear-gradient(180deg,
-      #6a6688 0%,
-      #ad7893 20%,
-      #f29a88 39%,
-      #ffb56b 51%,
-      #dd7748 67%,
-      #8d4d3e 82%,
-      #30262d 100%);
+  background: #261b24;
+}
+
+.landscape {
+  position: absolute;
+  z-index: -1;
+  inset: -2%;
+  background: url("./assets/sunset.png") center center / cover no-repeat;
+  transform-origin: center 58%;
+}
+
+.landscape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(54, 18, 22, 0.02), rgba(255, 88, 24, 0.04) 48%, rgba(19, 13, 17, 0.26));
 }
 
 .title-screen::before {
@@ -59,7 +66,7 @@ button {
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: 0.24;
+  opacity: 0.12;
   background:
     repeating-linear-gradient(82deg, transparent 0 72px, rgba(228, 213, 169, 0.025) 73px, transparent 74px),
     repeating-linear-gradient(172deg, transparent 0 118px, rgba(228, 213, 169, 0.018) 119px, transparent 120px);
@@ -91,19 +98,20 @@ button {
 
 .sun {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   left: 50%;
-  top: 38%;
-  width: min(24vw, 290px);
+  top: 58%;
+  width: clamp(64px, 9vw, 108px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
+  clip-path: ellipse(50% 50% at 50% 50%);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 48%, #fffde7 0 10%, #fff1a8 24%, #ffc55c 43%, #ff9a45 58%, rgba(255, 140, 62, 0.12) 66%, transparent 68%);
   box-shadow:
     0 0 36px rgba(255, 236, 164, 0.72),
     0 0 100px rgba(255, 180, 82, 0.48);
-  opacity: 1;
-  animation: sunrise 5s cubic-bezier(.2, .75, .25, 1) both, sun-breathe 7s ease-in-out 5s infinite alternate;
+  opacity: 0;
+  animation: none;
 }
 
 .sun-rays {
@@ -135,21 +143,16 @@ button {
   position: absolute;
   z-index: 1;
   right: -10%;
-  bottom: 20%;
+  bottom: 28%;
   left: -10%;
   height: 34%;
   background:
     radial-gradient(ellipse at 50% 66%, rgba(255, 237, 173, 0.72) 0 4%, rgba(255, 174, 82, 0.38) 18%, transparent 46%);
   pointer-events: none;
-  animation: horizon-pulse 6s ease-in-out infinite alternate;
 }
 
 .mist {
-  position: absolute;
-  z-index: 1;
-  left: -10%;
-  width: 120%;
-  pointer-events: none;
+  display: none;
 }
 
 .mist--back {
@@ -228,7 +231,7 @@ button {
 }
 
 .dunes--back {
-  height: 40%;
+  height: 34%;
   background:
     linear-gradient(180deg, rgba(213, 127, 82, 0.94), #8c4d42 82%);
   clip-path: polygon(0 48%, 8% 45%, 16% 40%, 23% 37%, 30% 37%, 37% 40%, 44% 45%, 51% 48%, 58% 49%, 66% 47%, 73% 42%, 80% 38%, 87% 37%, 94% 39%, 100% 42%, 100% 100%, 0 100%);
@@ -237,7 +240,7 @@ button {
 
 .dunes--middle {
   z-index: 3;
-  height: 31%;
+  height: 26%;
   background:
     linear-gradient(165deg, rgba(255, 193, 113, 0.82), #c26c48 62%, #9a513e);
   clip-path: polygon(0 49%, 8% 45%, 16% 41%, 23% 38%, 30% 38%, 37% 41%, 44% 46%, 51% 50%, 58% 52%, 66% 51%, 73% 47%, 80% 42%, 87% 39%, 94% 39%, 100% 41%, 100% 100%, 0 100%);
@@ -246,7 +249,7 @@ button {
 
 .dunes--front {
   z-index: 4;
-  height: 24%;
+  height: 20%;
   background:
     linear-gradient(160deg, #a9553c 0%, #713c37 80%);
   clip-path: polygon(0 47%, 8% 43%, 16% 41%, 24% 40%, 32% 41%, 40% 44%, 48% 47%, 56% 49%, 64% 49%, 72% 47%, 80% 44%, 88% 41%, 95% 40%, 100% 41%, 100% 100%, 0 100%);
@@ -261,38 +264,259 @@ button {
   height: 70px;
   transform: translate3d(var(--near-x), var(--near-y), 45px);
   pointer-events: none;
-  filter: drop-shadow(0 0 9px rgba(124, 227, 168, 0.44));
 }
 
-.desert-sprout--left { left: 7%; }
-.desert-sprout--right { right: 12%; transform: translate3d(var(--near-x), var(--near-y), 45px) scale(1.25); }
-
-.desert-sprout::before {
+.roadway {
   position: absolute;
-  bottom: 0;
-  left: 25px;
-  width: 2px;
-  height: 54px;
-  background: linear-gradient(0deg, rgba(136, 236, 176, 0.2), rgba(172, 245, 180, 0.88));
+  z-index: 5;
+  inset: 57% 0 -4%;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.roadway::before,
+.roadway__asphalt {
+  position: absolute;
+  inset: 0;
+  transform-origin: center top;
+}
+
+.roadway::before {
   content: "";
+  clip-path: polygon(48.4% 0, 51.6% 0, 94% 100%, 6% 100%);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(196, 159, 111, 0.16), transparent 48%),
+    linear-gradient(90deg, rgba(66, 52, 39, 0.5), transparent 18% 82%, rgba(66, 52, 39, 0.45)),
+    linear-gradient(180deg, #9d7e5d, #6d5943 78%, #584431);
 }
 
-.desert-sprout i {
+.roadway__asphalt {
+  clip-path: polygon(49.1% 0, 50.9% 0, 85% 100%, 15% 100%);
+  background:
+    linear-gradient(90deg, rgba(25, 27, 28, 0.48), transparent 13% 87%, rgba(25, 27, 28, 0.4)),
+    radial-gradient(ellipse at 48% 18%, rgba(255, 255, 255, 0.09), transparent 54%),
+    linear-gradient(180deg, #555656, #414344 72%, #343637);
+  filter: drop-shadow(0 0 5px rgba(24, 21, 17, 0.55));
+}
+
+.roadway__marking {
   position: absolute;
-  bottom: 29px;
-  left: 26px;
-  width: 19px;
-  height: 9px;
-  border: 1px solid rgba(183, 255, 195, 0.8);
-  border-radius: 100% 0 100% 0;
-  background: linear-gradient(135deg, rgba(190, 255, 192, 0.82), rgba(65, 158, 119, 0.35));
-  transform-origin: 0 100%;
-  animation: sprout-sway 4.5s ease-in-out infinite alternate;
+  inset: 0;
+  pointer-events: none;
 }
 
-.desert-sprout i:nth-child(1) { transform: rotate(-35deg); }
-.desert-sprout i:nth-child(2) { bottom: 43px; transform: rotate(-145deg) scale(0.82); }
-.desert-sprout i:nth-child(3) { bottom: 17px; transform: rotate(12deg) scale(0.72); }
+.roadway__marking--left {
+  clip-path: polygon(49.05% 0, 49.2% 0, 15.5% 100%, 15.2% 100%);
+  background: #e5bf63;
+}
+
+.roadway__marking--center {
+  clip-path: polygon(49.86% 0, 50.14% 0, 51.1% 100%, 48.9% 100%);
+  background: repeating-linear-gradient(180deg, #ede9de 0 12px, transparent 12px 30px);
+}
+
+.roadway__marking--right {
+  clip-path: polygon(50.8% 0, 50.95% 0, 84.8% 100%, 84.5% 100%);
+  background: rgba(240, 235, 222, 0.8);
+}
+
+.road-sign {
+  position: absolute;
+  z-index: 6;
+  top: 41%;
+  --sign-left: 72%;
+  left: var(--sign-left);
+  width: min(460px, 76vw);
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.16);
+  transform-origin: center 72%;
+  filter: drop-shadow(0 10px 24px rgba(28, 16, 13, 0.55));
+}
+
+.road-sign__board {
+  position: relative;
+  z-index: 1;
+  padding: clamp(12px, 2vw, 20px) clamp(16px, 3vw, 30px) 14px;
+  border: 3px solid rgba(244, 246, 250, 0.94);
+  border-radius: 5px;
+  background: linear-gradient(145deg, #2053a0, #123b7c 72%, #0c2d62);
+  color: #fff;
+  text-align: center;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16), 0 7px 18px rgba(17, 13, 13, 0.48);
+}
+
+.road-sign__board > p:first-child {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font: 600 clamp(0.65rem, 1.3vw, 0.82rem)/1.2 Arial, sans-serif;
+  letter-spacing: 0.32em;
+}
+
+.road-sign__board h2 {
+  margin: 5px 0 2px;
+  font: 700 clamp(2rem, 5vw, 3.35rem)/0.98 Arial, sans-serif;
+  letter-spacing: 0.13em;
+}
+
+.road-sign__arabic {
+  margin: 4px 0 13px;
+  font: 600 clamp(1.05rem, 2.4vw, 1.45rem)/1.35 Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+.road-sign__distance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding-top: 9px;
+  border-top: 1px solid rgba(248, 229, 185, 0.48);
+  color: #f5e6c6;
+  font: 600 clamp(0.65rem, 1.45vw, 0.86rem)/1.2 Arial, sans-serif;
+  letter-spacing: 0.1em;
+}
+
+.road-sign__distance strong {
+  color: #fff;
+  white-space: nowrap;
+}
+
+.road-sign__post {
+  position: absolute;
+  z-index: 0;
+  top: calc(100% - 2px);
+  width: 12px;
+  height: clamp(120px, 18vh, 175px);
+  background: linear-gradient(90deg, #565b60, #c3c6c5 38%, #777d81 70%, #44494d);
+  box-shadow: 2px 6px 8px rgba(10, 8, 8, 0.38);
+}
+
+.road-sign__post::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: -9px;
+  width: 30px;
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #8b8b83, #4f504d);
+  box-shadow: 0 3px 4px rgba(25, 18, 12, 0.55);
+}
+
+.road-sign__post--left {
+  left: 15%;
+}
+
+.road-sign__post--right {
+  right: 15%;
+}
+
+.brand,
+.menu {
+  transition: opacity 900ms ease;
+}
+
+.title-screen.is-cutscene .brand,
+.title-screen.is-cutscene .menu {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.title-screen.is-cutscene .sun,
+.title-screen.is-arrival-complete .sun {
+  opacity: 1;
+  animation: sunrise 70s linear both;
+}
+
+.title-screen.is-cutscene .landscape {
+  animation: landscape-approach 10s cubic-bezier(.35, .05, .2, 1) both;
+}
+
+.title-screen.is-cutscene .roadway {
+  visibility: visible;
+  opacity: 1;
+  animation: road-approach 10s cubic-bezier(.16, .66, .22, 1) both;
+}
+
+.title-screen.is-cutscene .road-sign {
+  visibility: visible;
+  animation: sign-approach 10s cubic-bezier(.16, .66, .22, 1) both;
+}
+
+.arrival-caption {
+  position: absolute;
+  z-index: 7;
+  top: 5%;
+  left: 50%;
+  width: min(88%, 1000px);
+  margin: 0;
+  color: #fff2d5;
+  font: 500 clamp(0.9rem, 2vw, 1.35rem)/1.5 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.035em;
+  text-align: center;
+  text-shadow: 0 2px 14px rgba(22, 13, 12, 0.9), 0 0 30px rgba(255, 135, 49, 0.55);
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.title-screen.is-cutscene .arrival-caption {
+  visibility: visible;
+  opacity: 1;
+}
+
+.arrival-caption__cursor {
+  display: inline-block;
+  height: 1.05em;
+  margin-left: 0.14em;
+  border-left: 2px solid currentColor;
+  vertical-align: text-bottom;
+  animation: cursor-blink 850ms steps(2, start) infinite;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.title-screen.is-arrival-complete .landscape {
+  transform: scale(1.12) translateY(2%);
+}
+
+.title-screen.is-arrival-complete .roadway {
+  visibility: visible;
+  opacity: 1;
+}
+
+.title-screen.is-arrival-complete .road-sign {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, -46%) scale(1.1);
+}
+
+.title-screen.is-arrival-complete .arrival-caption {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.title-screen.is-arrival-complete .brand {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.title-screen.is-arrival-complete .menu {
+  visibility: visible;
+  opacity: 1;
+}
 
 .location {
   position: absolute;
@@ -371,13 +595,12 @@ button {
 .brand {
   position: absolute;
   z-index: 3;
-  top: 12%;
+  top: 10%;
   left: 50%;
   width: min(90%, 760px);
   transform: translateX(-50%);
   text-align: center;
-  text-shadow: 0 3px 18px rgba(83, 41, 44, 0.72), 0 8px 36px rgba(0, 0, 0, 0.64);
-  animation: reveal 1.4s cubic-bezier(.2, .75, .25, 1) both;
+  text-shadow: 0 3px 18px rgba(83, 41, 44, 0.5), 0 8px 36px rgba(0, 0, 0, 0.44);
 }
 
 .eyebrow {
@@ -397,10 +620,10 @@ h1 {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: clamp(12px, 2.2vw, 28px);
+  gap: clamp(12px, 1.8vw, 22px);
   margin: 0;
   color: #fff2c9;
-  font-size: clamp(3.2rem, 7.7vw, 7.3rem);
+  font-size: clamp(3.2rem, 7vw, 6.8rem);
   font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 0.82;
@@ -458,7 +681,7 @@ h1 .of {
   position: absolute;
   z-index: 6;
   left: 50%;
-  bottom: 16.5%;
+  bottom: 10%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -493,8 +716,8 @@ h1 .of {
 }
 
 .menu-button--primary {
-  min-height: 68px;
-  margin-bottom: 4px;
+  min-height: 58px;
+  margin-bottom: 0;
   color: #fff1ca;
   border-top-color: rgba(255, 211, 151, 0.42);
   border-bottom-color: rgba(255, 211, 151, 0.42);
@@ -653,14 +876,26 @@ dialog > p:not(.dialog-kicker) {
   outline: none;
 }
 
-@keyframes reveal {
+@keyframes landscape-approach {
+  from { transform: scale(1); }
+  to { transform: scale(1.12) translateY(2%); }
+}
+
+@keyframes road-approach {
+  from { opacity: 0; transform: scaleY(0.82); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes sign-approach {
   from {
-    opacity: 0;
-    transform: translate(-50%, -14px);
+    opacity: 0.3;
+    left: calc(var(--sign-left) + 6%);
+    transform: translate(-50%, -50%) scale(0.16);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    left: var(--sign-left);
+    transform: translate(-50%, -46%) scale(1.1);
   }
 }
 
@@ -680,18 +915,21 @@ dialog > p:not(.dialog-kicker) {
 
 @keyframes sunrise {
   from {
-    opacity: 0;
-    transform: translate(-50%, calc(-50% + 24vh)) scale(0.72);
+    top: 59%;
+    opacity: 0.15;
+    transform: translate(-50%, -50%) scale(0.62);
+    clip-path: ellipse(50% 50% at 50% 0%);
   }
   to {
     opacity: 1;
+    top: 49%;
     transform: translate(-50%, -50%) scale(1);
+    clip-path: ellipse(50% 50% at 50% 50%);
   }
 }
 
-@keyframes dome-glow {
-  from { filter: drop-shadow(0 0 10px rgba(113, 219, 180, 0.1)); }
-  to { filter: drop-shadow(0 0 24px rgba(113, 219, 180, 0.3)); }
+@keyframes cursor-blink {
+  50% { opacity: 0; }
 }
 
 @keyframes seed-pulse {
@@ -771,12 +1009,11 @@ dialog > p:not(.dialog-kicker) {
   h1 .of {
     margin: 2px 0;
   }
-  .brand { top: 10%; }
-  .sun { top: 35%; width: 180px; }
+  .brand { top: 9%; }
+  .sun { left: 50%; top: 49%; width: 68px; }
+  .road-sign { --sign-left: 66%; width: 72vw; }
+  .road-sign__distance { gap: 7px; letter-spacing: 0.04em; }
   .location { top: 18px; left: 18px; gap: 7px; font-size: 0.52rem; }
-  .bio-dome { left: 2%; bottom: 24%; width: clamp(72px, 18vw, 100px); height: clamp(48px, 12vw, 70px); }
-  .desert-sprout--left { left: 2%; }
-  .desert-sprout--right { right: 4%; }
   .footer { right: 18px; bottom: 18px; left: 18px; }
   .menu { bottom: 12%; }
 }
@@ -789,8 +1026,6 @@ dialog > p:not(.dialog-kicker) {
   .horizon-glow,
   .cloud,
   .biotech-mark,
-  .bio-dome,
-  .bio-dome__light,
   .desert-sprout i,
   .location__signal,
   h1,
@@ -798,9 +1033,51 @@ dialog > p:not(.dialog-kicker) {
     animation: none;
   }
 
-  .dunes,
-  .bio-dome,
-  .desert-sprout {
+  .title-screen.is-cutscene .landscape {
+    animation: none;
+    transform: scale(1.12) translateY(2%);
+  }
+
+  .title-screen.is-cutscene .roadway {
+    animation: none;
+    opacity: 1;
+  }
+
+  .title-screen.is-cutscene .road-sign {
+    animation: none;
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, -46%) scale(1.1);
+  }
+
+  .title-screen.is-cutscene .sun,
+  .title-screen.is-arrival-complete .sun {
+    animation: none;
+    opacity: 1;
+    top: 49%;
+    transform: translate(-50%, -50%) scale(1);
+    clip-path: ellipse(50% 50% at 50% 50%);
+  }
+
+  .brand,
+  .menu {
+    transition: none;
+  }
+
+  .arrival-caption__cursor {
+    animation: none;
+  }
+
+  .title-screen.is-cutscene .sun,
+  .title-screen.is-arrival-complete .sun {
+    top: 49%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    clip-path: ellipse(50% 50% at 50% 50%);
+    animation: none;
+  }
+
+  .dunes {
     transition: none;
     transform: none;
   }

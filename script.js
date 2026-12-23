@@ -12,6 +12,9 @@ const arrivalDuration = reduceMotion ? 500 : 10000;
 const journeyCutscene = document.getElementById("journey-cutscene");
 const journeyOpening = document.getElementById("journey-opening");
 const villageChiefContinueButton = document.querySelector(".village-chief-continue");
+const unityExperience = document.getElementById("unity-experience");
+const unityCanvas = document.getElementById("unity-canvas");
+const unityStatus = document.getElementById("unity-status");
 const exploreControls = document.getElementById("explore-controls");
 const exploreTalkButton = document.getElementById("explore-talk");
 const storyDialogue = document.getElementById("story-dialogue");
@@ -36,6 +39,7 @@ const journeyTimings = reduceMotion
 let arrivalComplete = false;
 let journeyStarted = false;
 let chiefMeetingStarted = false;
+let unityRuntimeRequested = false;
 let exploreContinueResolve = null;
 let arrivalTimer;
 let typingTimer;
@@ -132,6 +136,77 @@ function waitForExploreContinue() {
   });
 }
 
+function showUnityError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  unityStatus.textContent = `The village couldn't load: ${message}`;
+  console.error("Could not start the Unity village.", error);
+}
+
+function launchUnityExperience() {
+  unityExperience.hidden = false;
+  unityExperience.setAttribute("aria-hidden", "false");
+  titleScreen.inert = true;
+  titleScreen.setAttribute("aria-hidden", "true");
+  titleScreen.classList.add("is-story-complete");
+  journeyCutscene.classList.remove("is-active");
+  journeyCutscene.setAttribute("aria-hidden", "true");
+  setJourneyStage("unity");
+
+  if (window.location.protocol === "file:") {
+    unityStatus.textContent = "Run python3 serve_preview.py from the project folder, then open http://127.0.0.1:8767/";
+    return;
+  }
+
+  if (unityRuntimeRequested) {
+    return;
+  }
+  unityRuntimeRequested = true;
+  unityStatus.textContent = "Loading the village…";
+
+  const loader = document.createElement("script");
+  loader.src = "./web-unity/Build/WebGL.loader.js";
+  loader.async = true;
+  loader.addEventListener("error", () => {
+    showUnityError(new Error("The Unity WebGL loader could not be downloaded."));
+  }, { once: true });
+  loader.addEventListener("load", () => {
+    if (typeof window.createUnityInstance !== "function") {
+      showUnityError(new Error("The Unity WebGL loader did not initialize."));
+      return;
+    }
+
+    const config = {
+      arguments: [],
+      dataUrl: "./web-unity/Build/WebGL.data.gz",
+      frameworkUrl: "./web-unity/Build/WebGL.framework.js.gz",
+      codeUrl: "./web-unity/Build/WebGL.wasm.gz",
+      streamingAssetsUrl: "./web-unity/StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "UnityDesktop",
+      productVersion: "1.0",
+      showBanner(message, type) {
+        if (type === "error") {
+          showUnityError(new Error(message));
+        } else if (type === "warning") {
+          console.warn(message);
+        }
+      },
+    };
+
+    try {
+      window.createUnityInstance(unityCanvas, config, (progress) => {
+        unityStatus.textContent = `Loading the village… ${Math.round(progress * 100)}%`;
+      }).then(() => {
+        unityStatus.textContent = "";
+        unityCanvas.focus({ preventScroll: true });
+      }).catch(showUnityError);
+    } catch (error) {
+      showUnityError(error);
+    }
+  }, { once: true });
+  document.body.appendChild(loader);
+}
+
 function continueFromExplore() {
   if (journeyCutscene.dataset.stage !== "explore" || exploreContinueResolve === null) {
     return;
@@ -218,6 +293,9 @@ async function beginVillageChiefMeeting() {
     storyText.textContent = line.text;
     await wait(dialogueDuration(line));
   }
+
+  await wait(900);
+  launchUnityExperience();
 }
 
 function typeArrivalCaption(index = 0) {

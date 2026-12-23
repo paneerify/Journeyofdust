@@ -1,6 +1,12 @@
 # Journey of Dust - Unity desktop prototype
 
-This is a separate Unity project; the existing browser version is unchanged.
+The Unity village continues the browser story as its playable world. Start with **Begin expedition** and complete the village-chief conversation; the game then transitions directly into the drivable village.
+
+## Play the combined browser game
+
+From the repository root, run `python3 serve_preview.py` and open <http://127.0.0.1:8767/>. Do not open `index.html` directly as a `file://` URL: browsers require HTTP to load the Unity WebGL player. The preview server supplies the gzip response headers required by the compressed Unity build.
+
+The story transitions into the Unity village in the same page, with no second player window or alternate game menu. Use **WASD** or the arrow keys to drive; stop near the home and press **E** to talk with the wife.
 
 ## Open and play
 
@@ -13,6 +19,6 @@ The desert environment is generated from `Assets/Scripts/JourneyOfDustScene.cs`.
 
 ## Build a desktop player
 
-Use **Journey of Dust > Build WebGL Player** to build a browser-playable preview at `Build/WebGL/index.html`, or **Journey of Dust > Build Linux Player** to build `Build/JourneyOfDust.x86_64`. For another desktop platform, open **File > Build Profiles**, select the platform, and build with `Assets/Scenes/JourneyOfDust.unity`.
+Use **Journey of Dust > Build WebGL Player** to build a browser-playable preview at `Build/WebGL/index.html`, or **Journey of Dust > Build Linux Player** to build `Build/JourneyOfDust.x86_64`. To update the integrated browser game after rebuilding, copy the contents of `Build/WebGL/Build` into the repository's `web-unity/Build` folder, and copy `Build/WebGL/StreamingAssets` too if it contains files. For another desktop platform, open **File > Build Profiles**, select the platform, and build with `Assets/Scenes/JourneyOfDust.unity`.
 
 The project uses built-in Unity rendering and does not require third-party packages.

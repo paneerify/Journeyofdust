@@ -2488,3 +2488,45 @@ dialog > p:not(.dialog-kicker) {
     transform: translate(-50%, -50%);
   }
 }
+
+.unity-experience {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  background: #101515;
+}
+
+.unity-experience[hidden] {
+  display: none;
+}
+
+.unity-experience__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #101515;
+  outline: none;
+}
+
+.unity-experience__status:empty {
+  display: none;
+}
+
+.unity-experience__status {
+  position: absolute;
+  z-index: 1;
+  bottom: clamp(16px, 4vh, 36px);
+  left: 50%;
+  width: min(600px, calc(100% - 32px));
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(226, 189, 130, 0.4);
+  border-radius: 4px;
+  background: rgba(25, 27, 25, 0.88);
+  color: #f5e6c9;
+  font: 600 0.85rem/1.4 Arial, sans-serif;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

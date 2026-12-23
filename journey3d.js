@@ -49,7 +49,7 @@
   `;
 
   const fragmentShaderSource = `
-    precision mediump float;
+    precision highp float;
     uniform vec3 uLightDirection;
     uniform vec3 uCamera;
     uniform vec3 uFogColor;
@@ -433,6 +433,9 @@
   let interiorFarmer;
   let wavingArm;
   let roadItems = [];
+  let roadMarkings = [];
+  let roadGuardrails = [];
+  let roadSign;
   let homeItems = [];
   let interiorItems = [];
 
@@ -668,7 +671,8 @@
   }
 
   function resize() {
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.35);
+    // Supersample the cutscene so highway edges stay crisp on large and Retina displays.
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.max(1, Math.floor(window.innerWidth * pixelRatio));
     const height = Math.max(1, Math.floor(window.innerHeight * pixelRatio));
     if (canvas.width !== width || canvas.height !== height) {
@@ -742,11 +746,29 @@
     let fogColor;
     if (activeStage === "road") {
       objects = roadItems;
-      eye = [0, 4.8, 18];
-      target = [0, 1.6, -11];
+      const elapsed = reduceMotion ? 7800 : now - stageStartedAt;
+      const rawProgress = Math.max(0, Math.min(1, elapsed / 7800));
+      const progress = reduceMotion ? 1 : ease(rawProgress);
+      const cruiseEase = rawProgress < 0.16
+        ? 0.72 * rawProgress * rawProgress
+        : progress;
+      const cameraProgress = reduceMotion ? 1 : ease(rawProgress);
+      eye = [
+        0.16 * Math.sin(rawProgress * Math.PI),
+        4.8 - cameraProgress * 0.42,
+        18 - cameraProgress * 2.8,
+      ];
+      target = [0.08 * Math.sin(rawProgress * Math.PI), 1.6, -11 - cameraProgress * 1.4];
       fogColor = [0.9, 0.64, 0.42];
-      const progress = reduceMotion ? 1 : ease((now - stageStartedAt) / 7800);
-      roadCar.setPosition(0, -0.05, -27 + progress * 29, progress);
+      roadCar.setPosition(0, -0.05, -27 + cruiseEase * 29, cruiseEase);
+      roadMarkings.forEach((marking) => {
+        const wrappedZ = ((marking.baseZ + cruiseEase * 96 + 102) % 136) - 102;
+        marking.object.position[2] = wrappedZ;
+      });
+      roadGuardrails.forEach((guardrail) => {
+        const wrappedZ = ((guardrail.baseZ + cruiseEase * 96 + 102) % 136) - 102;
+        guardrail.object.position[2] = wrappedZ;
+      });
     } else if (activeStage === "family" || activeStage === "goodbye") {
       objects = interiorItems;
       eye = [0, 4.2, 12.5];
@@ -819,7 +841,7 @@
     if (document.hidden || activeStage === "") {
       return;
     }
-    if (now - lastFrameAt >= 1000 / 30) {
+    if (now - lastFrameAt >= 1000 / 60) {
       lastFrameAt = now;
       render(now);
     }
@@ -896,7 +918,23 @@
     addBox(roadItems, boxMesh, [0.78, 0.67, 0.49], [-3.84, -0.048, -32], [0.09, 0.022, 140]);
     addBox(roadItems, boxMesh, [0.78, 0.67, 0.49], [3.84, -0.048, -32], [0.09, 0.022, 140]);
     for (let z = -99; z <= 34; z += 5.2) {
-      addBox(roadItems, boxMesh, [0.89, 0.82, 0.67], [0, -0.045, z], [0.18, 0.024, 1.8]);
+      const marking = addBox(roadItems, boxMesh, [0.89, 0.82, 0.67], [0, -0.045, z], [0.18, 0.024, 1.8]);
+      roadMarkings.push({ object: marking, baseZ: z });
+    }
+    [-5.35, 5.35].forEach((x) => {
+      for (let z = -98; z <= 34; z += 6) {
+        const rail = addBox(roadItems, boxMesh, [0.58, 0.55, 0.48], [x, 0.52, z], [0.09, 0.09, 5.2]);
+        roadGuardrails.push({ object: rail, baseZ: z });
+        addBox(roadItems, boxMesh, [0.44, 0.38, 0.31], [x, 0.22, z], [0.1, 0.6, 0.1]);
+      }
+    });
+    roadSign = addBox(roadItems, boxMesh, [0.18, 0.3, 0.42], [-7.2, 2.5, -18], [3.8, 1.45, 0.12]);
+    addBox(roadItems, boxMesh, [0.72, 0.68, 0.58], [-7.2, 1.2, -18], [0.12, 2.0, 0.12]);
+    for (let z = -96; z <= 30; z += 18) {
+      const reflector = addBox(roadItems, boxMesh, [0.95, 0.35, 0.16], [-5.35, 0.84, z], [0.14, 0.12, 0.8]);
+      reflector.emission = 0.12;
+      const oppositeReflector = addBox(roadItems, boxMesh, [0.95, 0.35, 0.16], [5.35, 0.84, z], [0.14, 0.12, 0.8]);
+      oppositeReflector.emission = 0.12;
     }
     addObject(roadItems, sphereMesh, [1, 0.73, 0.43], [12, 12, -32], [2.5, 2.5, 2.5], [0, 0, 0], 1, 0.5);
     [

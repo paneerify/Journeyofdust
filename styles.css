@@ -50,8 +50,9 @@ button {
   position: absolute;
   z-index: -1;
   inset: -2%;
-  background: url("./assets/sunset.png") center center / cover no-repeat;
+  background: url("./assets/sunset-clean.png") center center / cover no-repeat;
   transform-origin: center 58%;
+  transform: scale(1.12);
 }
 
 .landscape::before {
@@ -299,48 +300,145 @@ button {
   background: rgba(240, 235, 222, 0.8);
 }
 
-.arrival-location {
+.arrival-billboard {
   position: absolute;
   z-index: 6;
-  top: 40%;
-  right: clamp(24px, 7vw, 100px);
-  width: min(500px, 48vw);
-  margin: 0;
-  color: #fff4df;
-  text-align: right;
-  text-shadow: 0 2px 14px rgba(34, 21, 19, 0.82), 0 0 32px rgba(64, 34, 26, 0.42);
-  visibility: hidden;
+  top: 36%;
+  right: clamp(28px, 8vw, 110px);
+  width: min(300px, 27vw);
+  height: clamp(280px, 42vh, 360px);
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 800ms ease, transform 800ms ease, visibility 800ms;
+  transform: perspective(1000px) rotateY(-11deg) rotateZ(-0.4deg) translateY(12px);
+  transform-origin: center bottom;
+  visibility: hidden;
+  transition: opacity 1000ms ease, transform 1000ms ease, visibility 1000ms;
+}
+
+.arrival-billboard::before {
+  position: absolute;
+  z-index: 0;
+  top: 39%;
+  right: 12%;
+  left: 12%;
+  height: 8px;
+  border: 1px solid rgba(54, 60, 55, 0.82);
+  background: linear-gradient(180deg, #8e9289, #575c56 55%, #353a36);
+  box-shadow: 0 2px 5px rgba(20, 17, 15, 0.38);
+  content: "";
+}
+
+.arrival-billboard__support {
+  position: absolute;
+  z-index: 0;
+  top: 39%;
+  bottom: 0;
+  width: 7px;
+  border: 1px solid rgba(47, 53, 49, 0.82);
+  background:
+    linear-gradient(90deg, #343a35, #8f9186 32%, #4f544a 66%, #282d29);
+  box-shadow: 0 2px 4px rgba(20, 17, 15, 0.38);
+}
+
+.arrival-billboard__support::after {
+  position: absolute;
+  right: -9px;
+  bottom: 0;
+  left: -9px;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #817d70, #44443e);
+  content: "";
+}
+
+.arrival-billboard__support--left {
+  left: 18%;
+}
+
+.arrival-billboard__support--right {
+  right: 18%;
+}
+
+.arrival-location {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 13px 18px 12px;
+  border: 1px solid rgba(219, 224, 207, 0.88);
+  border-radius: 1px;
+  background:
+    linear-gradient(180deg, rgba(245, 255, 239, 0.045), transparent 25% 72%, rgba(188, 153, 111, 0.09)),
+    radial-gradient(ellipse at 40% 4%, rgba(226, 234, 213, 0.08), transparent 68%),
+    linear-gradient(180deg, #315846, #244637 62%, #203c32);
+  box-shadow:
+    inset 0 0 0 1px rgba(13, 32, 26, 0.62),
+    2px 3px 0 rgba(53, 59, 52, 0.8),
+    0 6px 13px rgba(23, 18, 15, 0.38);
+  color: #fff4df;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(8, 24, 19, 0.7);
+}
+
+.arrival-location::before {
+  position: absolute;
+  z-index: 2;
+  inset: 5px;
+  border: 1px solid rgba(220, 226, 207, 0.4);
+  content: "";
+  pointer-events: none;
+}
+
+.arrival-location__bolt {
+  position: absolute;
+  z-index: 3;
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgba(33, 40, 35, 0.85);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #d7d4c6 0 18%, #77786e 44%, #343a35 78%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.arrival-location__bolt--top-left { top: 8px; left: 8px; }
+.arrival-location__bolt--top-right { top: 8px; right: 8px; }
+.arrival-location__bolt--bottom-left { bottom: 8px; left: 8px; }
+.arrival-location__bolt--bottom-right { right: 8px; bottom: 8px; }
+
+.arrival-location > p,
+.arrival-location > h2 {
+  position: relative;
+  z-index: 1;
 }
 
 .arrival-location__eyebrow {
-  margin: 0 0 6px;
-  font: 600 clamp(0.8rem, 1.4vw, 1rem)/1.2 Arial, sans-serif;
-  letter-spacing: 0.32em;
+  margin: 0 0 4px;
+  font: 600 clamp(0.62rem, 0.9vw, 0.74rem)/1.2 Arial, sans-serif;
+  letter-spacing: 0.2em;
 }
 
 .arrival-location h2 {
   margin: 0;
-  font: 700 clamp(3rem, 8vw, 6rem)/0.95 Arial, sans-serif;
-  letter-spacing: 0.1em;
+  font: 700 clamp(1.9rem, 3.8vw, 2.7rem)/0.96 Arial, sans-serif;
+  letter-spacing: 0.08em;
 }
 
 .arrival-location__arabic {
-  margin: 7px 0 10px;
-  font: 600 clamp(1.2rem, 2.5vw, 1.65rem)/1.35 Arial, sans-serif;
+  margin: 6px 0 9px;
+  font: 600 clamp(0.95rem, 1.6vw, 1.16rem)/1.25 Arial, sans-serif;
   letter-spacing: 0;
 }
 
 .arrival-location__distance {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 18px;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0;
-  font: 600 clamp(0.85rem, 1.5vw, 1rem)/1.2 Arial, sans-serif;
-  letter-spacing: 0.16em;
+  padding: 0 5px;
+  font: 600 clamp(0.68rem, 0.95vw, 0.78rem)/1.2 Arial, sans-serif;
+  letter-spacing: 0.1em;
 }
 
 .brand,
@@ -363,26 +461,37 @@ button {
   animation: landscape-approach 10s cubic-bezier(.35, .05, .2, 1) both;
 }
 
+.title-screen.is-cutscene .landscape,
+.title-screen.is-arrival-complete .landscape {
+  background-image: url("./assets/haima-road-4x.jpg");
+  background-position: center 45%;
+}
+
 .title-screen.is-cutscene .landscape::before,
 .title-screen.is-arrival-complete .landscape::before {
-  opacity: 0.92;
+  display: none;
+}
+
+.title-screen.is-cutscene .landscape::after,
+.title-screen.is-arrival-complete .landscape::after {
+  background: linear-gradient(180deg, rgba(19, 27, 33, 0.04), transparent 52%, rgba(19, 13, 17, 0.18));
 }
 
 .title-screen.is-cutscene .roadway {
   display: none;
 }
 
-.title-screen.is-cutscene .arrival-location,
-.title-screen.is-arrival-complete .arrival-location {
+.title-screen.is-cutscene .arrival-billboard,
+.title-screen.is-arrival-complete .arrival-billboard {
   visibility: visible;
   opacity: 1;
-  transform: translateY(0);
+  transform: perspective(1000px) rotateY(-11deg) rotateZ(-0.4deg);
 }
 
 .arrival-caption {
   position: absolute;
   z-index: 7;
-  top: 5%;
+  top: clamp(84px, 12vh, 140px);
   left: 50%;
   width: min(88%, 1000px);
   margin: 0;
@@ -394,6 +503,7 @@ button {
   transform: translateX(-50%);
   visibility: hidden;
   opacity: 0;
+  transition: opacity 1400ms ease, visibility 1400ms ease;
 }
 
 .title-screen.is-cutscene .arrival-caption {
@@ -803,7 +913,7 @@ dialog > p:not(.dialog-kicker) {
 }
 
 @keyframes landscape-approach {
-  from { transform: scale(1); }
+  from { transform: scale(1.12); }
   to { transform: scale(1.12) translateY(2%); }
 }
 
@@ -924,7 +1034,16 @@ dialog > p:not(.dialog-kicker) {
   }
   .brand { top: 9%; }
   .sun { left: 50%; top: 49%; width: 68px; }
-  .arrival-location { top: 37%; right: 24px; width: min(360px, calc(100% - 48px)); }
+  .arrival-billboard {
+    top: 33%;
+    right: 24px;
+    width: min(280px, calc(100% - 48px));
+    height: min(310px, 44vh);
+  }
+  .arrival-billboard::before,
+  .arrival-billboard__support {
+    top: 40%;
+  }
   .location { top: 18px; left: 18px; gap: 7px; font-size: 0.52rem; }
   .footer { right: 18px; bottom: 18px; left: 18px; }
   .menu { bottom: 12%; }
@@ -955,8 +1074,8 @@ dialog > p:not(.dialog-kicker) {
     opacity: 1;
   }
 
-  .title-screen.is-cutscene .arrival-location,
-  .title-screen.is-arrival-complete .arrival-location {
+  .title-screen.is-cutscene .arrival-billboard,
+  .title-screen.is-arrival-complete .arrival-billboard {
     transition: none;
     visibility: visible;
     opacity: 1;
@@ -1006,16 +1125,56 @@ dialog > p:not(.dialog-kicker) {
   display: block;
 }
 
-.journey-cutscene.webgl-ready .journey-sun,
 .journey-cutscene.webgl-ready .journey-road,
 .journey-cutscene.webgl-ready .home-exterior,
 .journey-cutscene.webgl-ready .home-interior {
   display: none;
 }
 
+.journey-cutscene.webgl-ready[data-stage="family"] .journey-sun,
+.journey-cutscene.webgl-ready[data-stage="goodbye"] .journey-sun {
+  display: none;
+}
+
 .journey-cutscene.webgl-ready[data-stage="family"],
 .journey-cutscene.webgl-ready[data-stage="goodbye"] {
   background: linear-gradient(180deg, #94704f, #624736 72%, #443631);
+}
+
+.journey-cutscene.webgl-ready[data-stage="road"] {
+  background-image:
+    linear-gradient(180deg, rgba(65, 61, 93, 0.22), rgba(151, 92, 113, 0.1) 34%, rgba(238, 127, 95, 0.22) 66%, rgba(255, 179, 105, 0.18) 78%, rgba(108, 57, 48, 0.08)),
+    radial-gradient(ellipse at 70% 23%, rgba(255, 226, 174, 0.2), transparent 34%),
+    url("./assets/haima-road-4x.jpg");
+  background-position: center 57%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.journey-cutscene.webgl-ready[data-stage="road"] #journey-3d-canvas,
+.journey-cutscene.webgl-ready[data-stage="road"] .journey-sky {
+  display: none;
+}
+
+.journey-cutscene.webgl-ready[data-stage="title"],
+.journey-cutscene.webgl-ready[data-stage="chief"],
+.journey-cutscene.webgl-ready[data-stage="explore"] {
+  background: linear-gradient(180deg, #7d9ca0, #c8b18f 62%, #9a7655);
+}
+
+.journey-cutscene.webgl-ready[data-stage="title"] .journey-sky,
+.journey-cutscene.webgl-ready[data-stage="chief"] .journey-sky,
+.journey-cutscene.webgl-ready[data-stage="explore"] .journey-sky {
+  display: block;
+}
+
+.journey-cutscene.webgl-ready[data-stage="title"] .journey-sky::before,
+.journey-cutscene.webgl-ready[data-stage="title"] .journey-sky::after,
+.journey-cutscene.webgl-ready[data-stage="chief"] .journey-sky::before,
+.journey-cutscene.webgl-ready[data-stage="chief"] .journey-sky::after,
+.journey-cutscene.webgl-ready[data-stage="explore"] .journey-sky::before,
+.journey-cutscene.webgl-ready[data-stage="explore"] .journey-sky::after {
+  display: none;
 }
 
 .journey-cutscene.webgl-ready[data-stage="family"] .journey-sky,
@@ -1040,12 +1199,56 @@ dialog > p:not(.dialog-kicker) {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 700ms ease, visibility 700ms;
+  transition: opacity 1800ms ease, visibility 1800ms;
 }
 
 .journey-cutscene.is-active {
   visibility: visible;
   opacity: 1;
+  pointer-events: auto;
+}
+
+.journey-opening {
+  position: absolute;
+  z-index: 14;
+  inset: 0;
+  display: grid;
+  padding: clamp(24px, 8vw, 110px);
+  place-items: center;
+  background: #000;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 950ms ease, visibility 950ms ease;
+}
+
+.journey-opening[hidden] {
+  display: none;
+}
+
+.journey-opening.is-visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+.journey-opening__text {
+  max-width: 1040px;
+  margin: 0;
+  color: #f5ead6;
+  font: 400 clamp(1.7rem, 4.1vw, 3.4rem)/1.4 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.015em;
+  text-align: center;
+  text-wrap: pretty;
+  text-shadow: 0 2px 24px rgba(255, 222, 171, 0.16);
+  transform: translateY(14px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 1100ms ease, transform 1100ms ease, visibility 1100ms ease;
+}
+
+.journey-opening.has-text .journey-opening__text {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .journey-cutscene::before,
@@ -1067,8 +1270,26 @@ dialog > p:not(.dialog-kicker) {
 }
 
 .journey-cutscene[data-stage="road"]::before {
-  --cutscene-bloom: rgba(255, 215, 145, 0.2);
-  --cutscene-haze: rgba(255, 217, 165, 0.1);
+  background:
+    radial-gradient(ellipse at 70% 23%, rgba(255, 233, 192, 0.2), transparent 29%),
+    linear-gradient(180deg, rgba(34, 31, 51, 0.08), transparent 35% 76%, rgba(41, 22, 18, 0.16)),
+    linear-gradient(90deg, rgba(170, 127, 81, 0.05), transparent 60%);
+}
+
+.journey-cutscene[data-stage="road"]::after {
+  background: none;
+}
+
+.journey-cutscene[data-stage="title"]::before {
+  background: linear-gradient(180deg, rgba(12, 20, 26, 0.04), transparent 62%, rgba(12, 16, 18, 0.22));
+}
+
+.journey-cutscene[data-stage="title"]::after {
+  background: none;
+}
+
+.journey-cutscene[data-stage="road"] {
+  animation: road-photo-push 7800ms cubic-bezier(.33, .03, .44, 1) both;
 }
 
 .journey-cutscene::after {
@@ -1081,9 +1302,8 @@ dialog > p:not(.dialog-kicker) {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 69% 27%, rgba(255, 226, 173, 0.38), transparent 25%),
-    radial-gradient(ellipse at 50% 56%, rgba(255, 203, 151, 0.2), transparent 44%),
-    linear-gradient(180deg, #4f7390 0%, #8da5b2 23%, #d3b39a 47%, #dda06e 61%, #c47758 79%, #70444a 100%);
+    radial-gradient(ellipse at var(--sun-x, 70%) var(--sun-y, 25%), var(--sun-glow, rgba(255, 153, 99, 0.2)), transparent 30%),
+    linear-gradient(180deg, var(--sky-top, #3d3a54) 0%, var(--sky-mid, #965e70) 42%, var(--sky-horizon, #e8684c) 74%, #927052 100%);
 }
 
 .journey-sky::before {
@@ -1108,22 +1328,46 @@ dialog > p:not(.dialog-kicker) {
   background:
     linear-gradient(180deg, transparent, rgba(255, 215, 160, 0.26) 45%, transparent),
     radial-gradient(ellipse at 68% 65%, rgba(255, 226, 176, 0.3), transparent 58%);
+  opacity: 0.35;
   content: "";
 }
 
 .journey-sun {
   position: absolute;
   z-index: 1;
-  top: 10%;
-  right: 16%;
-  width: clamp(68px, 9vw, 126px);
+  top: var(--sun-y, 25%);
+  left: var(--sun-x, 70%);
+  width: clamp(82px, 10vw, 140px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff4bf 0 40%, #ffd783 62%, rgba(255, 203, 121, 0) 72%);
+  background: radial-gradient(circle, rgba(255, 188, 117, 0.22) 0 47%, rgba(255, 147, 91, 0.15) 63%, transparent 76%);
   box-shadow:
-    0 0 26px rgba(255, 240, 190, 0.65),
-    0 0 70px rgba(255, 217, 153, 0.55),
-    0 0 150px rgba(255, 175, 111, 0.24);
+    0 0 34px rgba(255, 179, 112, 0.54),
+    0 0 88px rgba(255, 141, 91, 0.34),
+    0 0 170px rgba(234, 91, 74, 0.18);
+  transform: translate(-50%, -50%) scale(var(--sun-scale, 0.74));
+}
+
+.journey-sun::before {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(255, 233, 190, 0.5);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 68% 66%, rgba(229, 143, 85, 0.2) 0 10%, transparent 28%),
+    radial-gradient(ellipse at 31% 29%, rgba(255, 255, 224, 0.92), rgba(255, 246, 211, 0.42) 36%, transparent 63%),
+    radial-gradient(circle, #fff0c7 0 48%, #ffd98e 69%, #efa06f 94%);
+  box-shadow: inset 0 -4px 9px rgba(194, 104, 67, 0.2), 0 0 16px rgba(255, 203, 139, 0.46);
+  content: "";
+}
+
+.journey-sun::after {
+  position: absolute;
+  z-index: -1;
+  inset: -18% -115%;
+  background: linear-gradient(90deg, transparent, rgba(255, 197, 138, 0.18), transparent);
+  filter: blur(9px);
+  content: "";
 }
 
 .journey-road,
@@ -1818,7 +2062,88 @@ dialog > p:not(.dialog-kicker) {
   transform: translateX(50%) translateY(12px);
   visibility: hidden;
   opacity: 0;
-  transition: opacity 450ms ease, transform 450ms ease, visibility 450ms;
+  transition: opacity 850ms ease, transform 850ms ease, visibility 850ms;
+}
+
+.explore-controls {
+  position: absolute;
+  z-index: 8;
+  bottom: clamp(20px, 5vh, 58px);
+  left: clamp(18px, 4vw, 48px);
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 14px;
+  width: min(420px, calc(100% - 36px));
+  padding: 16px 18px;
+  border: 1px solid rgba(239, 209, 157, 0.55);
+  border-radius: 8px;
+  background: linear-gradient(120deg, rgba(28, 27, 24, 0.93), rgba(54, 43, 34, 0.91));
+  box-shadow: 0 16px 42px rgba(20, 15, 12, 0.36), inset 0 1px 0 rgba(255, 242, 211, 0.11);
+  transform: none;
+  animation: explore-panel-in 900ms ease both;
+}
+
+.explore-controls[hidden] {
+  display: none;
+}
+
+.explore-controls__copy {
+  min-width: 0;
+}
+
+.explore-controls__eyebrow {
+  margin: 0 0 5px;
+  color: #e1b979;
+  font: 600 0.72rem/1.2 Arial, sans-serif;
+  letter-spacing: 0.2em;
+}
+
+.explore-controls__instruction {
+  margin: 0;
+  color: #fff0d6;
+  font: 400 clamp(1rem, 1.8vw, 1.24rem)/1.35 Georgia, "Times New Roman", serif;
+}
+
+.explore-controls__keys {
+  margin: 7px 0 0;
+  color: rgba(242, 223, 189, 0.72);
+  font: 500 0.78rem/1.3 Arial, sans-serif;
+  letter-spacing: 0.07em;
+}
+
+.explore-controls__talk {
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 11px 16px;
+  border: 1px solid rgba(222, 181, 120, 0.56);
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(174, 123, 66, 0.35), rgba(104, 71, 41, 0.34));
+  color: #fff0d6;
+  cursor: pointer;
+  font: 600 0.74rem/1.2 Arial, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.explore-controls__talk:hover,
+.explore-controls__talk:focus-visible {
+  background: linear-gradient(180deg, rgba(194, 146, 87, 0.48), rgba(128, 89, 52, 0.44));
+  outline: 2px solid rgba(255, 229, 183, 0.6);
+  outline-offset: 2px;
+}
+
+.explore-controls__talk kbd {
+  display: inline-grid;
+  min-width: 1.7em;
+  min-height: 1.7em;
+  margin-left: 8px;
+  place-items: center;
+  border: 1px solid rgba(255, 240, 214, 0.4);
+  border-radius: 3px;
+  color: #f0c98e;
+  font: inherit;
 }
 
 .story-dialogue__speaker {
@@ -1840,12 +2165,17 @@ dialog > p:not(.dialog-kicker) {
   color: #c4c995;
 }
 
+.story-dialogue[data-speaker="village chief"] .story-dialogue__speaker {
+  color: #b7cf91;
+}
+
 .journey-fade {
   position: absolute;
   z-index: 9;
   inset: 0;
   background: #08090b;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 1500ms ease;
 }
 
@@ -1857,7 +2187,7 @@ dialog > p:not(.dialog-kicker) {
   width: min(1050px, calc(100% - 36px));
   margin: 0;
   color: #f3dfbd;
-  font: italic 400 clamp(1.7rem, 6.1vw, 4.7rem)/1.15 "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font: italic 400 clamp(1.6rem, 4.2vw, 3.7rem)/1.15 "Palatino Linotype", "Book Antiqua", Georgia, serif;
   letter-spacing: 0.035em;
   text-align: center;
   text-shadow: 0 3px 28px rgba(224, 172, 103, 0.3), 0 0 70px rgba(231, 189, 131, 0.16);
@@ -1882,8 +2212,8 @@ dialog > p:not(.dialog-kicker) {
   box-shadow:
     inset 0 1px 0 rgba(255, 244, 222, 0.15),
     0 7px 26px rgba(0, 0, 0, 0.24);
-  color: rgba(235, 221, 197, 0.62);
-  cursor: not-allowed;
+  color: #f3dfbd;
+  cursor: pointer;
   font: 600 0.78rem/1.2 Arial, sans-serif;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1896,6 +2226,7 @@ dialog > p:not(.dialog-kicker) {
 .journey-cutscene[data-stage="road"] .journey-road,
 .journey-cutscene[data-stage="arrival"] .home-exterior,
 .journey-cutscene[data-stage="entering"] .home-exterior,
+.journey-cutscene[data-stage="explore"] .home-exterior,
 .journey-cutscene[data-stage="leaving"] .home-exterior,
 .journey-cutscene[data-stage="family"] .home-interior,
 .journey-cutscene[data-stage="goodbye"] .home-interior {
@@ -1940,7 +2271,8 @@ dialog > p:not(.dialog-kicker) {
 }
 
 .journey-cutscene[data-stage="family"] .story-dialogue,
-.journey-cutscene[data-stage="goodbye"] .story-dialogue {
+.journey-cutscene[data-stage="goodbye"] .story-dialogue,
+.journey-cutscene[data-stage="chief"] .story-dialogue {
   visibility: visible;
   opacity: 1;
   transform: translateX(50%) translateY(0);
@@ -1978,12 +2310,46 @@ dialog > p:not(.dialog-kicker) {
   opacity: 1;
 }
 
+.journey-cutscene[data-stage="explore"] .journey-fade {
+  opacity: 0;
+}
+
+.journey-cutscene[data-stage="explore"] .explore-controls {
+  visibility: visible;
+  opacity: 1;
+}
+
+.journey-cutscene[data-stage="explore"] .village-chief-title,
+.journey-cutscene[data-stage="explore"] .village-chief-continue {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.journey-cutscene[data-stage="title"] .journey-fade {
+  background: linear-gradient(180deg, rgba(7, 12, 16, 0.04), rgba(7, 10, 12, 0.28));
+}
+
+.journey-cutscene[data-stage="chief"] .journey-fade {
+  opacity: 0;
+}
+
+.journey-cutscene[data-stage="title"] .village-chief-continue:hover,
+.journey-cutscene[data-stage="title"] .village-chief-continue:focus-visible {
+  background:
+    linear-gradient(180deg, rgba(235, 204, 157, 0.24), rgba(94, 70, 49, 0.28)),
+    rgba(26, 25, 25, 0.88);
+  color: #fff3dc;
+}
+
 .journey-cutscene[data-stage="title"] .village-chief-title {
+  top: 12%;
   visibility: visible;
   animation: chief-title-reveal 2400ms ease-out both;
 }
 
 .journey-cutscene[data-stage="title"] .village-chief-continue {
+  top: auto;
+  bottom: clamp(36px, 7vh, 60px);
   visibility: visible;
   opacity: 1;
   transform: translate(-50%, 0);
@@ -1995,6 +2361,28 @@ dialog > p:not(.dialog-kicker) {
   58% { transform: translate(-50%, -13vh) rotateX(4deg) scale(0.62); filter: blur(0.35px); }
   82% { transform: translate(-50%, -5vh) rotateX(2deg) scale(0.82); filter: blur(0); }
   100% { transform: translate(-50%, 0) rotateX(0) scale(1); filter: blur(0); }
+}
+
+@keyframes road-photo-push {
+  from { background-size: 100% auto; background-position: center 57%; }
+  to { background-size: 112% auto; background-position: center 60%; }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .journey-cutscene[data-stage="road"] {
+    animation-name: road-photo-push-portrait;
+  }
+
+  @keyframes road-photo-push-portrait {
+    from { background-size: auto 100%; background-position: center 57%; }
+    to { background-size: auto 112%; background-position: center 60%; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-cutscene[data-stage="road"] {
+    animation: none;
+  }
 }
 
 @keyframes farmer-enters-home {
@@ -2037,8 +2425,12 @@ dialog > p:not(.dialog-kicker) {
   to { opacity: 1; transform: translate(-50%, -50%); }
 }
 
+@keyframes explore-panel-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 600px) {
-  .journey-sun { top: 8%; right: 12%; }
   .hut { left: 8%; width: 57vw; height: 24vh; }
   .vehicle--home { right: -4%; }
   .character--outside { left: 70%; --outside-to-door: -23vw; }
@@ -2047,6 +2439,14 @@ dialog > p:not(.dialog-kicker) {
   .character--child-one { left: 8%; }
   .character--child-two { left: 79%; }
   .story-dialogue { min-height: 118px; padding: 17px 18px 20px; }
+  .explore-controls {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+  }
+  .explore-controls__talk { width: 100%; }
+  .journey-opening { padding: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

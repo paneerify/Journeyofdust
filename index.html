@@ -28,12 +28,20 @@
           <span class="roadway__marking roadway__marking--right"></span>
         </div>
       </div>
-      <section class="arrival-location" aria-label="Welcome to Haima, 320 kilometres to Adam">
-        <p class="arrival-location__eyebrow">WELCOME TO</p>
-        <h2>HAIMA</h2>
-        <p class="arrival-location__arabic" lang="ar" dir="rtl">مرحباً بكم في هيما</p>
-        <p class="arrival-location__distance"><span>~320 KM</span><span>ADAM</span></p>
-      </section>
+      <div class="arrival-billboard" role="group" aria-label="Roadside sign welcoming travellers to Haima">
+        <span class="arrival-billboard__support arrival-billboard__support--left" aria-hidden="true"></span>
+        <span class="arrival-billboard__support arrival-billboard__support--right" aria-hidden="true"></span>
+        <section class="arrival-location" aria-label="Welcome to Haima, 320 kilometres to Adam">
+          <span class="arrival-location__bolt arrival-location__bolt--top-left" aria-hidden="true"></span>
+          <span class="arrival-location__bolt arrival-location__bolt--top-right" aria-hidden="true"></span>
+          <span class="arrival-location__bolt arrival-location__bolt--bottom-left" aria-hidden="true"></span>
+          <span class="arrival-location__bolt arrival-location__bolt--bottom-right" aria-hidden="true"></span>
+          <p class="arrival-location__eyebrow">WELCOME TO</p>
+          <h2>HAIMA</h2>
+          <p class="arrival-location__arabic" lang="ar" dir="rtl">مرحباً بكم في هيما</p>
+          <p class="arrival-location__distance"><span>ADAM</span><span>320 KM</span></p>
+        </section>
+      </div>
       <p class="arrival-caption" aria-hidden="true">
         <span id="arrival-caption-text"></span><span class="arrival-caption__cursor"></span>
       </p>
@@ -56,6 +64,9 @@
 
     <section class="journey-cutscene" id="journey-cutscene" aria-label="The farmer's journey home" aria-hidden="true">
       <canvas id="journey-3d-canvas" aria-hidden="true"></canvas>
+      <div class="journey-opening" id="journey-opening" hidden aria-hidden="true">
+        <p class="journey-opening__text" role="status" aria-live="polite">Can you make it out alive with harvested crops and a well fed family in 50c+ with just hope ?</p>
+      </div>
       <div class="journey-sky" aria-hidden="true"></div>
       <div class="journey-sun" aria-hidden="true"></div>
 
@@ -136,6 +147,17 @@
         </div>
       </div>
 
+      <section class="explore-controls" id="explore-controls" aria-label="Village exploration controls" hidden>
+        <div class="explore-controls__copy">
+          <p class="explore-controls__eyebrow">HAIMA VILLAGE</p>
+          <p class="explore-controls__instruction">Take a moment to look around before speaking with your family.</p>
+          <p class="explore-controls__keys">W A S D or arrow keys to walk</p>
+        </div>
+        <button class="explore-controls__talk" id="explore-talk" type="button">
+          Talk to your family <kbd>E</kbd>
+        </button>
+      </section>
+
       <div class="story-dialogue" id="story-dialogue" role="status" aria-live="polite" aria-atomic="true">
         <p class="story-dialogue__speaker" id="story-speaker"></p>
         <p class="story-dialogue__text" id="story-text"></p>
@@ -143,7 +165,7 @@
 
       <div class="journey-fade" aria-hidden="true"></div>
       <h2 class="village-chief-title" id="village-chief-title">Meeting the Village Chief</h2>
-      <button class="village-chief-continue" type="button" disabled>
+      <button class="village-chief-continue" type="button">
         Continue journey
       </button>
     </section>

@@ -10,22 +10,33 @@ const captionAnnouncement = document.getElementById("arrival-caption-announcemen
 const arrivalMessage = "Welcome to Haima, where every seed is full of opportunities and challenges.";
 const arrivalDuration = reduceMotion ? 500 : 10000;
 const journeyCutscene = document.getElementById("journey-cutscene");
+const journeyOpening = document.getElementById("journey-opening");
+const villageChiefContinueButton = document.querySelector(".village-chief-continue");
+const exploreControls = document.getElementById("explore-controls");
+const exploreTalkButton = document.getElementById("explore-talk");
 const storyDialogue = document.getElementById("story-dialogue");
 const storySpeaker = document.getElementById("story-speaker");
 const storyText = document.getElementById("story-text");
 const dialogueLines = [
   { speaker: "Farmer", text: "I need to meet the Village chief today." },
   { speaker: "Wife", text: "Why, dear?" },
-  { speaker: "Farmer", text: "He is going to assign me a new plot of land on which i should farm." },
-  { speaker: "Wife", text: "Oh dear! This could be our way of life!" },
-  { speaker: "Farmer", text: "Yes, but i need to make the right decisions in this harsh region, or i might fail." },
+  { speaker: "Farmer", text: "He is going to assign me a new plot of land where I can farm." },
+  { speaker: "Wife", text: "Oh, dear! This could be our chance to build a life here." },
+  { speaker: "Farmer", text: "I need to make careful choices in this harsh region, or we might fail." },
   { speaker: "Wife", text: "Do well, love." },
+];
+const chiefDialogueLines = [
+  { speaker: "Village Chief", text: "Welcome to Haima. Our oasis has room for a family ready to work." },
+  { speaker: "Farmer", text: "We will care for the land and be good neighbors." },
+  { speaker: "Village Chief", text: "Then the fertile plot by the palms is yours. May your first harvest be plentiful." },
 ];
 const journeyTimings = reduceMotion
   ? { drive: 900, arrival: 500, entering: 500, goodbye: 1600, leaving: 1400, fade: 850 }
   : { drive: 7800, arrival: 2200, entering: 1700, goodbye: 2600, leaving: 7600, fade: 1500 };
 let arrivalComplete = false;
 let journeyStarted = false;
+let chiefMeetingStarted = false;
+let exploreContinueResolve = null;
 let arrivalTimer;
 let typingTimer;
 
@@ -33,11 +44,103 @@ function wait(duration) {
   return new Promise((resolve) => window.setTimeout(resolve, duration));
 }
 
+function dialogueDuration(line) {
+  const minimumDuration = line === dialogueLines[0] ? 4200 : 3000;
+  return Math.max(minimumDuration, Math.min(6200, line.text.split(/\s+/).length * 240));
+}
+
+const sunriseMilestones = {
+  road: [0.18, journeyTimings.drive],
+  arrival: [0.28, journeyTimings.arrival],
+  entering: [0.38, journeyTimings.entering],
+  family: [0.62, dialogueLines.reduce((total, line) => total + dialogueDuration(line), 0)],
+  goodbye: [0.7, journeyTimings.goodbye],
+  leaving: [0.9, journeyTimings.leaving],
+  fading: [0.96, journeyTimings.fade],
+  title: [0.96, 0],
+  chief: [1, chiefDialogueLines.reduce((total, line) => total + dialogueDuration(line), 0)],
+};
+let sunriseProgress = 0;
+let sunriseFrame = null;
+
+function colorBetween(start, end, progress) {
+  const channels = start.map((value, index) => Math.round(value + (end[index] - value) * progress));
+  return `rgb(${channels.join(", ")})`;
+}
+
+function setSunriseProgress(progress) {
+  sunriseProgress = Math.max(0, Math.min(1, progress));
+  const sunY = 25 - sunriseProgress * 14;
+  const sunScale = 0.74 + sunriseProgress * 0.04;
+  journeyCutscene.style.setProperty("--sun-x", "70%");
+  journeyCutscene.style.setProperty("--sun-y", `${sunY}%`);
+  journeyCutscene.style.setProperty("--sun-scale", sunScale.toFixed(3));
+  journeyCutscene.style.setProperty("--sun-glow", `rgba(255, 153, 99, ${0.2 + sunriseProgress * 0.28})`);
+  journeyCutscene.style.setProperty("--sky-top", colorBetween([61, 58, 84], [108, 121, 158], sunriseProgress));
+  journeyCutscene.style.setProperty("--sky-mid", colorBetween([150, 94, 112], [235, 155, 132], sunriseProgress));
+  journeyCutscene.style.setProperty("--sky-horizon", colorBetween([232, 104, 76], [255, 207, 135], sunriseProgress));
+}
+
+function animateSunriseTo(target, duration) {
+  if (sunriseFrame !== null) {
+    window.cancelAnimationFrame(sunriseFrame);
+    sunriseFrame = null;
+  }
+  if (reduceMotion || duration <= 0) {
+    setSunriseProgress(target);
+    return;
+  }
+
+  const start = sunriseProgress;
+  const startedAt = performance.now();
+  const animate = (now) => {
+    const rawProgress = Math.min(1, (now - startedAt) / duration);
+    const easedProgress = 1 - Math.pow(1 - rawProgress, 3);
+    setSunriseProgress(start + (target - start) * easedProgress);
+    if (rawProgress < 1) {
+      sunriseFrame = window.requestAnimationFrame(animate);
+    } else {
+      sunriseFrame = null;
+    }
+  };
+  sunriseFrame = window.requestAnimationFrame(animate);
+}
+
+setSunriseProgress(0);
+
 function setJourneyStage(stage) {
   journeyCutscene.dataset.stage = stage;
+  const sunriseMilestone = sunriseMilestones[stage];
+  if (sunriseMilestone !== undefined) {
+    animateSunriseTo(sunriseMilestone[0], sunriseMilestone[1]);
+  }
   if (window.journeyCutscene3D !== undefined) {
     window.journeyCutscene3D.setStage(stage);
   }
+}
+
+function setJourneySpeaker(speaker) {
+  storyDialogue.dataset.speaker = speaker.toLowerCase();
+  if (window.journeyCutscene3D !== undefined) {
+    window.journeyCutscene3D.setSpeaker(speaker);
+  }
+}
+
+function waitForExploreContinue() {
+  return new Promise((resolve) => {
+    exploreContinueResolve = resolve;
+  });
+}
+
+function continueFromExplore() {
+  if (journeyCutscene.dataset.stage !== "explore" || exploreContinueResolve === null) {
+    return;
+  }
+
+  exploreControls.hidden = true;
+  const resolve = exploreContinueResolve;
+  exploreContinueResolve = null;
+  resolve();
 }
 
 async function beginJourneyCutscene() {
@@ -52,26 +155,43 @@ async function beginJourneyCutscene() {
   titleScreen.classList.add("is-story-complete");
   journeyCutscene.setAttribute("aria-hidden", "false");
   journeyCutscene.classList.add("is-active");
-  setJourneyStage("road");
 
   if (animationFrame !== null) {
     cancelAnimationFrame(animationFrame);
     animationFrame = null;
   }
 
+  journeyCutscene.dataset.stage = "opening";
+  journeyOpening.hidden = false;
+  journeyOpening.setAttribute("aria-hidden", "false");
+  journeyOpening.classList.add("is-visible");
+  await wait(reduceMotion ? 100 : 1600);
+  journeyOpening.classList.add("has-text");
+  await wait(2800);
+  journeyOpening.classList.remove("has-text");
+  await wait(reduceMotion ? 100 : 750);
+  setJourneyStage("road");
+  journeyOpening.classList.remove("is-visible");
+  await wait(reduceMotion ? 100 : 1000);
+  journeyOpening.hidden = true;
+  journeyOpening.setAttribute("aria-hidden", "true");
+
   await wait(journeyTimings.drive);
   setJourneyStage("arrival");
   await wait(journeyTimings.arrival);
   setJourneyStage("entering");
   await wait(journeyTimings.entering);
+  setJourneyStage("explore");
+  const exploreFinished = waitForExploreContinue();
+  exploreControls.hidden = false;
+  await exploreFinished;
   setJourneyStage("family");
 
   for (const line of dialogueLines) {
-    storyDialogue.dataset.speaker = line.speaker.toLowerCase();
+    setJourneySpeaker(line.speaker);
     storySpeaker.textContent = line.speaker;
     storyText.textContent = line.text;
-    const readingDuration = Math.max(3000, Math.min(6200, line.text.split(/\s+/).length * 240));
-    await wait(readingDuration);
+    await wait(dialogueDuration(line));
   }
 
   setJourneyStage("goodbye");
@@ -81,6 +201,23 @@ async function beginJourneyCutscene() {
   setJourneyStage("fading");
   await wait(journeyTimings.fade);
   setJourneyStage("title");
+}
+
+async function beginVillageChiefMeeting() {
+  if (chiefMeetingStarted) {
+    return;
+  }
+
+  chiefMeetingStarted = true;
+  villageChiefContinueButton.disabled = true;
+  setJourneyStage("chief");
+
+  for (const line of chiefDialogueLines) {
+    setJourneySpeaker(line.speaker);
+    storySpeaker.textContent = line.speaker;
+    storyText.textContent = line.text;
+    await wait(dialogueDuration(line));
+  }
 }
 
 function typeArrivalCaption(index = 0) {
@@ -124,7 +261,7 @@ let pointerX = 0;
 let pointerY = 0;
 
 function resizeCanvas() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.floor(window.innerWidth * ratio);
   canvas.height = Math.floor(window.innerHeight * ratio);
   canvas.style.width = `${window.innerWidth}px`;
@@ -255,3 +392,10 @@ embarkButton.addEventListener("click", () => {
     beginArrival();
   }
 });
+
+villageChiefContinueButton.addEventListener("click", () => {
+  beginVillageChiefMeeting();
+});
+
+exploreTalkButton.addEventListener("click", continueFromExplore);
+window.addEventListener("journey:explore-confirm", continueFromExplore);

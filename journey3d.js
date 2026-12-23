@@ -2,6 +2,8 @@
   const canvas = document.getElementById("journey-3d-canvas");
   const cutscene = document.getElementById("journey-cutscene");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const frameInterval = 1000 / 30;
+  const roadTrackLength = 138;
 
   if (canvas === null || cutscene === null) {
     return;
@@ -64,11 +66,19 @@
       vec3 lightDirection = normalize(uLightDirection);
       vec3 viewDirection = normalize(uCamera - vWorldPosition);
       float diffuse = max(dot(normal, lightDirection), 0.0);
-      float wrapLight = max(dot(normal, normalize(lightDirection + vec3(0.0, 0.25, 0.0))), 0.0);
+      float wrapLight = max((dot(normal, lightDirection) + 0.28) / 1.28, 0.0);
       vec3 halfDirection = normalize(lightDirection + viewDirection);
       float specular = pow(max(dot(normal, halfDirection), 0.0), 28.0) * 0.16;
-      vec3 litColor = vColor * (0.34 + diffuse * 0.54 + wrapLight * 0.12);
+      vec3 ambient = mix(vec3(0.39, 0.44, 0.5), vec3(0.55, 0.45, 0.34), max(normal.y, 0.0));
+      vec3 litColor = vColor * (ambient + diffuse * 0.52 + wrapLight * 0.12);
+      float rim = pow(1.0 - max(dot(normal, viewDirection), 0.0), 3.0);
       litColor += vColor * specular + vColor * uEmission;
+      litColor += vec3(1.0, 0.57, 0.31) * rim * 0.11;
+      float luminance = dot(litColor, vec3(0.2126, 0.7152, 0.0722));
+      vec3 shadowTint = vec3(0.94, 0.97, 1.04);
+      vec3 highlightTint = vec3(1.06, 0.98, 0.88);
+      litColor *= mix(shadowTint, highlightTint, smoothstep(0.12, 0.9, luminance));
+      litColor = litColor / (vec3(1.0) + max(litColor - 0.78, 0.0) * 0.45);
       float distanceToCamera = length(uCamera - vWorldPosition);
       float fog = smoothstep(24.0, 74.0, distanceToCamera) * 0.74;
       litColor = mix(litColor, uFogColor, fog);
@@ -136,6 +146,50 @@
         normals.push(face.normal[0], face.normal[1], face.normal[2]);
       });
       indices.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3);
+    });
+
+    return { positions, normals, indices };
+  }
+
+  function roundedBoxGeometry(segments = 4, radius = 0.12) {
+    const positions = [];
+    const normals = [];
+    const indices = [];
+    const faces = [
+      [[-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]],
+      [[0.5, -0.5, -0.5], [-0.5, -0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, 0.5, -0.5]],
+      [[0.5, -0.5, 0.5], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [0.5, 0.5, 0.5]],
+      [[-0.5, -0.5, -0.5], [-0.5, -0.5, 0.5], [-0.5, 0.5, 0.5], [-0.5, 0.5, -0.5]],
+      [[-0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [0.5, 0.5, -0.5], [-0.5, 0.5, -0.5]],
+      [[-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, 0.5]],
+    ];
+
+    faces.forEach((face) => {
+      const offset = positions.length / 3;
+      for (let row = 0; row <= segments; row += 1) {
+        const v = row / segments;
+        for (let column = 0; column <= segments; column += 1) {
+          const u = column / segments;
+          const point = [0, 1, 2].map((axis) => (
+            face[0][axis] * (1 - u) * (1 - v)
+            + face[1][axis] * u * (1 - v)
+            + face[2][axis] * u * v
+            + face[3][axis] * (1 - u) * v
+          ));
+          const inner = point.map((value) => Math.max(-0.5 + radius, Math.min(0.5 - radius, value)));
+          const normal = normalize(point.map((value, axis) => value - inner[axis]));
+          positions.push(...inner.map((value, axis) => value + normal[axis] * radius));
+          normals.push(...normal);
+        }
+      }
+
+      for (let row = 0; row < segments; row += 1) {
+        for (let column = 0; column < segments; column += 1) {
+          const first = offset + row * (segments + 1) + column;
+          const nextRow = first + segments + 1;
+          indices.push(first, nextRow, first + 1, nextRow, nextRow + 1, first + 1);
+        }
+      }
     });
 
     return { positions, normals, indices };
@@ -254,15 +308,21 @@
     const hills = 0.55
       + Math.sin(x * 0.13 + z * 0.08) * 1.15
       + Math.sin(x * 0.065 - z * 0.12) * 0.72
-      + Math.sin(x * 0.23 + z * 0.045) * 0.25;
+      + Math.sin(x * 0.23 + z * 0.045) * 0.25
+      + Math.sin(x * 0.38 + z * 0.22) * 0.12
+      + Math.sin(x * 0.67 - z * 0.25) * 0.07;
     return -0.25 * (1 - smoothBlend) + hills * smoothBlend;
   }
 
   function homeDuneHeight(x, z) {
     const distance = Math.max(0, Math.min(1, (-z - 7) / 20));
     const rolling = Math.sin(x * 0.11 + z * 0.045) * 1.25
-      + Math.sin(x * 0.07 - z * 0.085) * 0.72;
-    return 0.1 + distance * (1.7 + rolling);
+      + Math.sin(x * 0.07 - z * 0.085) * 0.72
+      + Math.sin(x * 0.31 + z * 0.16) * 0.14;
+    const foreground = Math.max(0, Math.min(1, (z + 7) / 30));
+    const ripples = Math.sin(x * 0.17 + z * 0.11) * 0.12
+      + Math.sin(x * 0.31 - z * 0.14) * 0.06;
+    return -0.05 + distance * (1.7 + rolling) + foreground * ripples;
   }
 
   function terrainGeometry(heightAt, minZ, maxZ, rows = 100) {
@@ -270,7 +330,7 @@
     const normals = [];
     const colors = [];
     const indices = [];
-    const columns = 76;
+    const columns = 88;
     const minX = -58;
     const maxX = 58;
     const stepX = (maxX - minX) / columns;
@@ -284,10 +344,15 @@
         const slopeX = heightAt(x + 0.1, z) - heightAt(x - 0.1, z);
         const slopeZ = heightAt(x, z + 0.1) - heightAt(x, z - 0.1);
         const normal = normalize([-slopeX, 0.2, -slopeZ]);
-        const shade = Math.max(0.74, Math.min(1.16, 0.93 + y * 0.045 + Math.sin(x * 0.35 + z * 0.18) * 0.035));
+        const shade = Math.max(0.72, Math.min(1.18,
+          0.92 + y * 0.055
+          + Math.sin(x * 0.35 + z * 0.18) * 0.045
+          + Math.sin(x * 0.72 - z * 0.31) * 0.025
+          + Math.sin(x * 0.095 + z * 0.24) * 0.03,
+        ));
         positions.push(x, y, z);
         normals.push(normal[0], normal[1], normal[2]);
-        colors.push(shade, shade * 0.79, shade * 0.63);
+            colors.push(shade, shade * 0.87, shade * 0.72);
       }
     }
 
@@ -431,13 +496,13 @@
   let homeCar;
   let outsideFarmer;
   let interiorFarmer;
-  let wavingArm;
   let roadItems = [];
-  let roadMarkings = [];
-  let roadGuardrails = [];
   let roadSign;
+  let homeDoor;
+  let homeDoorKnob;
   let homeItems = [];
   let interiorItems = [];
+  let familyMembers = [];
 
   function addObject(list, mesh, color, position, scale, rotation = [0, 0, 0], alpha = 1, emission = 0) {
     const object = {
@@ -477,9 +542,9 @@
       return object;
     };
 
-    part(meshes.box, [0.63, 0.48, 0.32], [0, 0.68, 0], [2.25, 0.72, 4.4]);
-    part(meshes.box, [0.78, 0.63, 0.43], [0, 1.02, 1.05], [2.08, 0.34, 1.75]);
-    part(meshes.box, [0.48, 0.36, 0.27], [0, 1.58, -0.28], [1.72, 1.0, 2.12]);
+    part(meshes.body, [0.63, 0.48, 0.32], [0, 0.68, 0], [2.25, 0.72, 4.4]);
+    part(meshes.body, [0.72, 0.56, 0.38], [0, 1.03, 1.04], [2.03, 0.34, 1.8]);
+    part(meshes.body, [0.48, 0.36, 0.27], [0, 1.56, -0.28], [1.72, 0.94, 2.12]);
     const windshield = part(meshes.box, [0.2, 0.32, 0.39], [0, 1.62, 0.81], [1.46, 0.65, 0.08], [-0.14, 0, 0]);
     windshield.alpha = 0.72;
     windshield.baseAlpha = 0.72;
@@ -489,20 +554,41 @@
     const rightWindow = part(meshes.box, [0.2, 0.31, 0.37], [0.87, 1.64, -0.28], [0.06, 0.6, 1.24]);
     rightWindow.alpha = 0.72;
     rightWindow.baseAlpha = 0.72;
-    part(meshes.box, [0.74, 0.58, 0.39], [0, 2.1, -0.28], [1.75, 0.11, 2]);
-    part(meshes.box, [0.25, 0.25, 0.23], [0, 0.42, 2.23], [2.36, 0.2, 0.18]);
-    part(meshes.box, [0.2, 0.2, 0.19], [0, 0.78, 2.25], [0.68, 0.3, 0.07]);
-    part(meshes.box, [1, 0.75, 0.37], [-0.84, 0.96, 2.24], [0.34, 0.2, 0.07]);
-    part(meshes.box, [1, 0.75, 0.37], [0.84, 0.96, 2.24], [0.34, 0.2, 0.07]);
+    const rearWindow = part(meshes.box, [0.18, 0.27, 0.31], [0, 1.58, -1.35], [1.28, 0.55, 0.07]);
+    rearWindow.alpha = 0.68;
+    rearWindow.baseAlpha = 0.68;
+    part(meshes.box, [0.74, 0.58, 0.39], [0, 2.04, -0.28], [1.75, 0.12, 2]);
+    part(meshes.box, [0.22, 0.23, 0.22], [0, 0.43, 2.28], [2.18, 0.2, 0.18]);
+    part(meshes.box, [0.22, 0.23, 0.22], [0, 0.43, -2.28], [2.12, 0.2, 0.18]);
+    part(meshes.box, [0.12, 0.13, 0.14], [0, 0.79, 2.27], [0.78, 0.34, 0.08]);
+    const leftHeadlight = part(meshes.box, [1, 0.82, 0.52], [-0.86, 0.91, 2.22], [0.34, 0.22, 0.09]);
+    const rightHeadlight = part(meshes.box, [1, 0.82, 0.52], [0.86, 0.91, 2.22], [0.34, 0.22, 0.09]);
+    leftHeadlight.emission = 0.3;
+    rightHeadlight.emission = 0.3;
+    for (let index = -2; index <= 2; index += 1) {
+      part(meshes.box, [0.58, 0.55, 0.49], [index * 0.13, 0.79, 2.325], [0.025, 0.23, 0.025]);
+    }
+    part(meshes.box, [0.76, 0.73, 0.63], [0, 0.47, 2.39], [0.42, 0.12, 0.035]);
+    part(meshes.box, [0.12, 0.1, 0.08], [-0.46, 1.36, 0.9], [0.42, 0.025, 0.035], [0, 0, -0.07]);
+    part(meshes.box, [0.12, 0.1, 0.08], [0.46, 1.36, 0.9], [0.42, 0.025, 0.035], [0, 0, 0.07]);
     part(meshes.box, [0.27, 0.34, 0.38], [-0.78, 0.59, 2.25], [0.48, 0.16, 0.1]);
     part(meshes.box, [0.27, 0.34, 0.38], [0.78, 0.59, 2.25], [0.48, 0.16, 0.1]);
-    part(meshes.box, [0.78, 0.66, 0.49], [0, 0.4, -2.22], [2.3, 0.18, 0.14]);
+    part(meshes.box, [0.62, 0.12, 0.1], [-0.84, 0.91, -2.25], [0.26, 0.22, 0.08]);
+    part(meshes.box, [0.62, 0.12, 0.1], [0.84, 0.91, -2.25], [0.26, 0.22, 0.08]);
     part(meshes.box, [0.72, 0.55, 0.37], [-1.15, 0.97, -0.28], [0.05, 0.42, 1.28]);
     part(meshes.box, [0.72, 0.55, 0.37], [1.15, 0.97, -0.28], [0.05, 0.42, 1.28]);
     part(meshes.box, [0.92, 0.8, 0.61], [-1.19, 1.2, -0.36], [0.08, 0.07, 0.28]);
     part(meshes.box, [0.92, 0.8, 0.61], [1.19, 1.2, -0.36], [0.08, 0.07, 0.28]);
     part(meshes.box, [0.12, 0.14, 0.12], [-1.16, 1.45, 0.68], [0.3, 0.12, 0.23]);
     part(meshes.box, [0.12, 0.14, 0.12], [1.16, 1.45, 0.68], [0.3, 0.12, 0.23]);
+    [-1, 1].forEach((side) => {
+      part(meshes.box, [0.36, 0.3, 0.23], [side * 1.14, 0.58, 0], [0.06, 0.08, 1.72]);
+      part(meshes.box, [0.78, 0.64, 0.45], [side * 1.19, 1.24, 0.35], [0.09, 0.07, 0.24]);
+      part(meshes.box, [0.18, 0.2, 0.21], [side * 0.58, 2.14, -0.28], [0.07, 0.08, 1.55]);
+    });
+    [-1, 1].forEach((front) => {
+      part(meshes.box, [0.18, 0.2, 0.21], [0, 2.14, -0.28 + front * 0.82], [1.2, 0.08, 0.07]);
+    });
     const driverHead = part(meshes.sphere, [0.72, 0.48, 0.33], [0.35, 1.66, 0.5], [0.23, 0.27, 0.23]);
     const driverHeadwear = part(meshes.sphere, [0.1, 0.08, 0.06], [0.35, 1.88, 0.48], [0.23, 0.07, 0.23]);
     driverParts.push({ object: driverHead }, { object: driverHeadwear });
@@ -526,7 +612,23 @@
           [0.17, 0.08, 0.17],
           [0, 0, Math.PI / 2],
         );
-        wheels.push({ tire: wheel, hub });
+        const spokes = [];
+        for (let spokeIndex = 0; spokeIndex < 4; spokeIndex += 1) {
+          const angle = spokeIndex * Math.PI / 2;
+          const spoke = part(
+            meshes.box,
+            [0.74, 0.69, 0.55],
+            [
+              side * 1.3,
+              0.43 + Math.cos(angle) * 0.1,
+              front * 1.38 + Math.sin(angle) * 0.1,
+            ],
+            [0.045, 0.16, 0.05],
+            [angle, 0, 0],
+          );
+          spokes.push({ object: spoke, baseAngle: angle, side, front });
+        }
+        wheels.push({ tire: wheel, hub, spokes });
       });
     });
 
@@ -556,9 +658,15 @@
           object.position[2] = z + offset[2];
         });
         const rollAngle = -progress * travelDistance / 0.43;
-        wheels.forEach(({ tire, hub }) => {
+        wheels.forEach(({ tire, hub, spokes }) => {
           tire.rotation[1] = rollAngle;
           hub.rotation[1] = rollAngle;
+          spokes.forEach(({ object, baseAngle, side, front }) => {
+            const angle = baseAngle + rollAngle;
+            object.position[1] = y + 0.43 + Math.cos(angle) * 0.1;
+            object.position[2] = z + front * 1.38 + Math.sin(angle) * 0.1;
+            object.rotation[0] = angle;
+          });
         });
       },
     };
@@ -575,10 +683,20 @@
       headwear = [0.75, 0.68, 0.55],
       trim = [0.54, 0.37, 0.22],
       skin = [0.72, 0.48, 0.33],
-      beard = false,
+      expression = style === "child" ? "happy" : "calm",
       groundY = 0,
     } = options;
     const parts = [];
+    let leftArm;
+    let rightArm;
+    let leftHand;
+    let rightHand;
+    let leftLeg;
+    let rightLeg;
+    let leftFoot;
+    let rightFoot;
+    let robeObject;
+    const eyes = [];
     const part = (mesh, color, offset, size, rotation = [0, 0, 0]) => {
       const object = addObject(
         list,
@@ -588,25 +706,42 @@
         size.map((value) => value * scale),
         rotation,
       );
-      parts.push({ object, offset });
+      parts.push({ object, offset, baseRotation: [...rotation] });
       return object;
     };
 
-    part(meshes.cone, robe, [0, 0.92, 0], [0.96, 1.72, 0.74]);
+    leftLeg = part(meshes.cylinder, [0.32, 0.25, 0.2], [-0.17, 0.23, 0.02], [0.15, 0.4, 0.16]);
+    rightLeg = part(meshes.cylinder, [0.32, 0.25, 0.2], [0.17, 0.23, 0.02], [0.15, 0.4, 0.16]);
+    leftFoot = part(meshes.box, [0.16, 0.13, 0.11], [-0.17, 0.045, 0.2], [0.2, 0.09, 0.34]);
+    rightFoot = part(meshes.box, [0.16, 0.13, 0.11], [0.17, 0.045, 0.2], [0.2, 0.09, 0.34]);
+    robeObject = part(meshes.cone, robe, [0, 0.87, 0], [0.96, 1.62, 0.74]);
+    const robeHeight = robeObject.scale[1];
     const shadow = part(meshes.sphere, [0.13, 0.09, 0.07], [0, 0.02, 0.04], [0.44, 0.025, 0.52]);
     shadow.alpha = 0.16;
+    shadow.baseAlpha = 0.16;
+    part(meshes.cylinder, skin, [0, 1.67, -0.015], [0.15, 0.19, 0.15]);
     part(meshes.sphere, skin, [0, 1.92, 0], [0.33, 0.39, 0.31]);
-    part(meshes.sphere, skin, [-0.32, 1.92, 0], [0.07, 0.11, 0.08]);
-    part(meshes.sphere, skin, [0.32, 1.92, 0], [0.07, 0.11, 0.08]);
-    part(meshes.sphere, [0.08, 0.055, 0.04], [-0.09, 1.99, 0.284], [0.032, 0.038, 0.024]);
-    part(meshes.sphere, [0.08, 0.055, 0.04], [0.09, 1.99, 0.284], [0.032, 0.038, 0.024]);
-    part(meshes.box, [0.28, 0.19, 0.14], [-0.09, 2.045, 0.274], [0.08, 0.018, 0.02]);
-    part(meshes.box, [0.28, 0.19, 0.14], [0.09, 2.045, 0.274], [0.08, 0.018, 0.02]);
-    part(meshes.sphere, skin, [0, 1.91, 0.32], [0.05, 0.06, 0.05]);
-    part(meshes.box, [0.25, 0.12, 0.09], [0, 1.81, 0.38], [0.09, 0.025, 0.025]);
-    if (beard) {
-      part(meshes.sphere, [0.28, 0.2, 0.14], [0, 1.78, 0.235], [0.21, 0.14, 0.12]);
-    }
+    part(meshes.sphere, skin, [-0.3, 1.92, 0], [0.07, 0.11, 0.08]);
+    part(meshes.sphere, skin, [0.3, 1.92, 0], [0.07, 0.11, 0.08]);
+    [-1, 1].forEach((side) => {
+      const eye = part(meshes.sphere, [0.91, 0.78, 0.63], [side * 0.075, 1.99, 0.29], [0.075, 0.055, 0.028]);
+      const iris = part(meshes.sphere, [0.25, 0.14, 0.09], [side * 0.075, 1.99, 0.318], [0.034, 0.042, 0.022]);
+      const pupil = part(meshes.sphere, [0.035, 0.025, 0.02], [side * 0.075, 1.99, 0.34], [0.017, 0.027, 0.012]);
+      part(meshes.sphere, [1, 0.92, 0.78], [side * 0.075 - 0.005, 2.002, 0.352], [0.009, 0.01, 0.006]);
+      const brow = part(
+        meshes.box,
+        [0.24, 0.15, 0.11],
+        [side * 0.078, 2.065, 0.27],
+        [0.095, 0.022, 0.02],
+        [0, 0, (expression === "serious" ? -side : side) * 0.12],
+      );
+      eyes.push({ eye, iris, pupil, brow, eyeHeight: eye.scale[1], irisHeight: iris.scale[1], pupilHeight: pupil.scale[1] });
+    });
+    part(meshes.sphere, skin, [0, 1.91, 0.3], [0.06, 0.075, 0.05]);
+    const smile = expression === "happy" || expression === "warm" ? 1 : expression === "serious" ? -1 : 0;
+    part(meshes.sphere, [0.19, 0.085, 0.065], [-0.045, 1.81 + smile * 0.012, 0.29], [0.036, 0.021, 0.018]);
+    part(meshes.sphere, [0.19, 0.085, 0.065], [0, 1.798 - smile * 0.012, 0.305], [0.041, 0.019, 0.019]);
+    part(meshes.sphere, [0.19, 0.085, 0.065], [0.045, 1.81 + smile * 0.012, 0.29], [0.036, 0.021, 0.018]);
 
     if (style === "woman") {
       part(meshes.sphere, scarf, [0, 2.08, -0.12], [0.43, 0.33, 0.23]);
@@ -622,16 +757,15 @@
       part(meshes.sphere, headwear, [0, 2.27, 0.02], [0.34, 0.09, 0.32]);
     }
 
-    part(meshes.sphere, trim, [0, 1.69, 0.31], [0.19, 0.075, 0.08]);
     part(meshes.box, trim, [0, 1.14, 0.39], [0.075, 0.72, 0.035]);
     [1.36, 1.14, 0.92].forEach((y) => {
       part(meshes.sphere, [0.82, 0.68, 0.43], [0, y, 0.415], [0.028, 0.028, 0.024]);
     });
 
-    const leftArm = part(meshes.cylinder, robe, [-0.44, 1.34, 0.04], [0.16, 0.62, 0.16], [0, 0, -0.63]);
-    const rightArm = part(meshes.cylinder, robe, [0.44, 1.34, 0.04], [0.16, 0.62, 0.16], [0, 0, 0.63]);
-    part(meshes.sphere, skin, [-0.64, 1.07, 0.04], [0.13, 0.14, 0.13]);
-    part(meshes.sphere, skin, [0.64, 1.07, 0.04], [0.13, 0.14, 0.13]);
+    leftArm = part(meshes.cylinder, robe, [-0.44, 1.34, 0.04], [0.16, 0.62, 0.16], [0, 0, -0.16]);
+    rightArm = part(meshes.cylinder, robe, [0.44, 1.34, 0.04], [0.16, 0.62, 0.16], [0, 0, 0.16]);
+    leftHand = part(meshes.sphere, skin, [-0.54, 1.04, 0.04], [0.13, 0.14, 0.13]);
+    rightHand = part(meshes.sphere, skin, [0.54, 1.04, 0.04], [0.13, 0.14, 0.13]);
     part(meshes.box, [0.19, 0.13, 0.1], [-0.15, 0.045, 0.08], [0.18, 0.09, 0.28]);
     part(meshes.box, [0.19, 0.13, 0.1], [0.15, 0.045, 0.08], [0.18, 0.09, 0.28]);
 
@@ -640,14 +774,82 @@
       x,
       z,
       scale,
-      wavingArm: rightArm,
-      setPosition(nextX, nextZ) {
+      facing: 0,
+      setPosition(nextX, nextZ, facing = this.facing) {
         this.x = nextX;
         this.z = nextZ;
-        parts.forEach(({ object, offset }) => {
-          object.position[0] = nextX + offset[0] * scale;
-          object.position[2] = nextZ + offset[2] * scale;
+        this.facing = facing;
+        this.setPose();
+      },
+      setPose(walkPhase = 0, wavePhase = null, idlePhase = 0) {
+        const idleSway = Math.sin(idlePhase);
+        const leftArmAngle = wavePhase === null
+          ? -0.16 - Math.sin(walkPhase) * 0.38 + idleSway * 0.075
+          : -0.16;
+        const rightArmAngle = wavePhase === null
+          ? 0.16 + Math.sin(walkPhase) * 0.38 + Math.sin(idlePhase + 1.2) * 0.075
+          : 2.1 + Math.sin(wavePhase) * 0.24;
+        leftArm.rotation[2] = leftArmAngle;
+        rightArm.rotation[2] = rightArmAngle;
+        robeObject.scale[1] = robeHeight * (1 + idleSway * 0.009);
+        const blink = Math.pow(Math.max(0, Math.cos(idlePhase * 0.8)), 24);
+        eyes.forEach(({ eye, iris, pupil, eyeHeight, irisHeight, pupilHeight }) => {
+          eye.scale[1] = eyeHeight * (1 - blink * 0.9);
+          iris.scale[1] = irisHeight * (1 - blink * 0.9);
+          pupil.scale[1] = pupilHeight * (1 - blink * 0.9);
         });
+
+        const cosFacing = Math.cos(this.facing);
+        const sinFacing = Math.sin(this.facing);
+        const bob = Math.sin(idlePhase) * 0.018 + Math.abs(Math.sin(walkPhase * 2)) * 0.018;
+        const positionLocal = (object, localX, localY, localZ) => {
+          const scaledX = localX * scale;
+          const scaledZ = localZ * scale;
+          object.position[0] = this.x + scaledX * cosFacing + scaledZ * sinFacing;
+          object.position[1] = groundY + localY * scale + bob;
+          object.position[2] = this.z - scaledX * sinFacing + scaledZ * cosFacing;
+          object.rotation[1] = this.facing;
+        };
+        parts.forEach(({ object, offset, baseRotation }) => {
+          const localX = offset[0] * scale;
+          const localZ = offset[2] * scale;
+          object.position[0] = this.x + localX * cosFacing + localZ * sinFacing;
+          object.position[1] = groundY + offset[1] * scale + bob;
+          object.position[2] = this.z - localX * sinFacing + localZ * cosFacing;
+          object.rotation[1] = baseRotation[1] + this.facing;
+        });
+
+        const placeArm = (arm, hand, side, angle) => {
+          const shoulderX = side * 0.44;
+          const shoulderY = 1.63;
+          const halfLength = 0.31;
+          positionLocal(
+            arm,
+            shoulderX + Math.sin(angle) * halfLength,
+            shoulderY - Math.cos(angle) * halfLength,
+            0.04,
+          );
+          arm.rotation[2] = angle;
+          positionLocal(
+            hand,
+            shoulderX + Math.sin(angle) * 0.62,
+            shoulderY - Math.cos(angle) * 0.62,
+            0.04,
+          );
+        };
+        const placeLeg = (leg, foot, side, angle) => {
+          const hipX = side * 0.17;
+          const hipY = 0.43;
+          const legLength = 0.4;
+          positionLocal(leg, hipX, hipY - Math.cos(angle) * legLength / 2, 0.02 - Math.sin(angle) * legLength / 2);
+          leg.rotation[0] = angle;
+          positionLocal(foot, hipX, hipY - Math.cos(angle) * legLength + 0.045, 0.22 - Math.sin(angle) * legLength);
+          foot.rotation[0] = angle * 0.35;
+        };
+        placeArm(leftArm, leftHand, -1, leftArmAngle);
+        placeArm(rightArm, rightHand, 1, rightArmAngle);
+        placeLeg(leftLeg, leftFoot, -1, Math.sin(walkPhase) * 0.34);
+        placeLeg(rightLeg, rightFoot, 1, -Math.sin(walkPhase) * 0.34);
       },
     };
   }
@@ -670,9 +872,21 @@
     });
   }
 
+  function setHomeDoor(openAmount) {
+    const angle = -openAmount * 1.05;
+    const hingeX = -3.44;
+    const hingeZ = -0.55;
+    homeDoor.rotation[1] = angle;
+    homeDoor.position[0] = hingeX + 0.44 * Math.cos(angle);
+    homeDoor.position[2] = hingeZ - 0.44 * Math.sin(angle);
+    homeDoorKnob.position[0] = hingeX + 0.74 * Math.cos(angle) + 0.07 * Math.sin(angle);
+    homeDoorKnob.position[1] = 0.82;
+    homeDoorKnob.position[2] = hingeZ - 0.74 * Math.sin(angle) + 0.07 * Math.cos(angle);
+  }
+
   function resize() {
-    // Supersample the cutscene so highway edges stay crisp on large and Retina displays.
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    // Keep the 3D scene sharp without the heavy fill-rate cost of full Retina resolution.
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
     const width = Math.max(1, Math.floor(window.innerWidth * pixelRatio));
     const height = Math.max(1, Math.floor(window.innerHeight * pixelRatio));
     if (canvas.width !== width || canvas.height !== height) {
@@ -749,74 +963,83 @@
       const elapsed = reduceMotion ? 7800 : now - stageStartedAt;
       const rawProgress = Math.max(0, Math.min(1, elapsed / 7800));
       const progress = reduceMotion ? 1 : ease(rawProgress);
-      const cruiseEase = rawProgress < 0.16
-        ? 0.72 * rawProgress * rawProgress
-        : progress;
-      const cameraProgress = reduceMotion ? 1 : ease(rawProgress);
-      eye = [
-        0.16 * Math.sin(rawProgress * Math.PI),
-        4.8 - cameraProgress * 0.42,
-        18 - cameraProgress * 2.8,
-      ];
-      target = [0.08 * Math.sin(rawProgress * Math.PI), 1.6, -11 - cameraProgress * 1.4];
-      fogColor = [0.9, 0.64, 0.42];
-      roadCar.setPosition(0, -0.05, -27 + cruiseEase * 29, cruiseEase);
-      roadMarkings.forEach((marking) => {
-        const wrappedZ = ((marking.baseZ + cruiseEase * 96 + 102) % 136) - 102;
-        marking.object.position[2] = wrappedZ;
-      });
-      roadGuardrails.forEach((guardrail) => {
-        const wrappedZ = ((guardrail.baseZ + cruiseEase * 96 + 102) % 136) - 102;
-        guardrail.object.position[2] = wrappedZ;
-      });
+      eye = [0, 4.8, 18];
+      target = [0, 1.6, -11];
+      fogColor = [0.84, 0.69, 0.55];
+      roadCar.setPosition(0, -0.05, -27 + progress * 29, progress);
     } else if (activeStage === "family" || activeStage === "goodbye") {
       objects = interiorItems;
       eye = [0, 4.2, 12.5];
       target = [0, 1.6, -1.1];
       fogColor = [0.46, 0.32, 0.23];
-      if (activeStage === "goodbye" && !reduceMotion) {
-        wavingArm.rotation[2] = 1.25 + Math.sin(now * 0.012) * 0.38;
-      }
+      familyMembers.forEach((person, index) => {
+        const wavePhase = activeStage === "goodbye" && person === interiorFarmer
+          ? now * 0.01
+          : null;
+        person.setPose(0, wavePhase, now * 0.0018 + index * 1.4);
+      });
     } else {
       objects = homeItems;
       eye = [7.5, 5.2, 14.5];
       target = [0, 1.4, -1.5];
-      fogColor = [0.9, 0.64, 0.42];
+      fogColor = [0.84, 0.69, 0.55];
       if (activeStage === "entering") {
-        const progress = reduceMotion ? 1 : ease((now - stageStartedAt) / 1700);
-        outsideFarmer.setPosition(1.5 - progress * 4.3, 0.6);
+        const elapsed = now - stageStartedAt;
+        const crossing = reduceMotion ? 1 : ease(elapsed / 1050);
+        const doorway = reduceMotion ? 1 : ease((elapsed - 1050) / 650);
+        const farmerX = 1.5 - crossing * 4.3;
+        const farmerZ = 0.6 - doorway * 1.25;
+        const doorOpening = reduceMotion ? 1 : ease(elapsed / 700);
+        setHomeDoor(doorOpening);
+        const facing = -Math.PI / 2 - doorway * Math.PI / 2;
+        outsideFarmer.setPosition(farmerX, farmerZ, facing);
+        outsideFarmer.setPose(elapsed < 1650 && !reduceMotion ? elapsed * 0.012 : 0, null, now * 0.0018);
       } else if (activeStage === "leaving") {
         if (reduceMotion) {
-          outsideFarmer.setPosition(4.7, 0.6);
+          setHomeDoor(0);
+          outsideFarmer.setPosition(4.7, 0.8, -Math.PI / 2);
+          outsideFarmer.setPose();
           setGroupOpacity(outsideFarmer, 0);
           homeCar.setPosition(4.5, -0.05, 3.8, 0.6, 5);
           setGroupOpacity(homeCar, 1);
           setGroupOpacity(homeCar.driver, 1);
         } else {
           const elapsed = now - stageStartedAt;
+          setHomeDoor(1 - ease(elapsed / 1000));
           let farmerX;
           let farmerZ;
-          if (elapsed < 2500) {
-            const progress = ease(elapsed / 2500);
-            farmerX = -2.8 + progress * 5.8;
-            farmerZ = 0.6 + progress * 3.1;
-          } else if (elapsed < 3500) {
-            const progress = ease((elapsed - 2500) / 1000);
-            farmerX = 3 + progress * 2.65;
-            farmerZ = 3.7;
-          } else if (elapsed < 4500) {
-            const progress = ease((elapsed - 3500) / 1000);
+          let facing;
+          if (elapsed < 900) {
+            const progress = ease(elapsed / 900);
+            farmerX = -2.8;
+            farmerZ = -0.65 + progress * 1.25;
+            facing = 0;
+          } else if (elapsed < 2600) {
+            const progress = ease((elapsed - 900) / 1700);
+            farmerX = -2.8 + progress * 5.6;
+            farmerZ = 0.6 + progress * 2.7;
+            facing = progress * Math.PI / 4;
+          } else if (elapsed < 3400) {
+            const progress = ease((elapsed - 2600) / 800);
+            farmerX = 2.8 + progress * 2.85;
+            farmerZ = 3.3;
+            facing = Math.PI / 4 + progress * Math.PI / 4;
+          } else if (elapsed < 4300) {
+            const progress = ease((elapsed - 3400) / 900);
             farmerX = 5.65;
-            farmerZ = 3.7 - progress * 2.9;
+            farmerZ = 3.3 - progress * 2.5;
+            facing = Math.PI / 2 + progress * Math.PI / 2;
           } else {
-            const progress = ease((elapsed - 4500) / 700);
+            const progress = ease((elapsed - 4300) / 500);
             farmerX = 5.65 - progress * 0.95;
             farmerZ = 0.8;
+            facing = Math.PI + progress * Math.PI / 2;
           }
           const boardFade = ease((elapsed - 4800) / 600);
           const occupantProgress = ease((elapsed - 4800) / 600);
           const driveProgress = ease((elapsed - 5600) / 2000);
-          outsideFarmer.setPosition(farmerX, farmerZ);
+          outsideFarmer.setPosition(farmerX, farmerZ, facing);
+          outsideFarmer.setPose(elapsed < 4800 ? elapsed * 0.011 : 0, null, now * 0.0018);
           setGroupOpacity(outsideFarmer, 1 - boardFade);
           homeCar.setPosition(4.5, -0.05, 0.8 + driveProgress * 5, driveProgress, 5);
           setGroupOpacity(homeCar, 1 - driveProgress);
@@ -841,11 +1064,11 @@
     if (document.hidden || activeStage === "") {
       return;
     }
-    if (now - lastFrameAt >= 1000 / 60) {
+    if (now - lastFrameAt >= frameInterval) {
       lastFrameAt = now;
       render(now);
     }
-    if (!reduceMotion && ["road", "entering", "goodbye", "leaving"].includes(activeStage)) {
+    if (!reduceMotion && ["road", "entering", "family", "goodbye", "leaving"].includes(activeStage)) {
       frameHandle = window.requestAnimationFrame(animate);
     }
   }
@@ -854,13 +1077,15 @@
     activeStage = stage;
     stageStartedAt = performance.now();
     if (stage === "arrival" || stage === "entering") {
+      setHomeDoor(0);
       outsideFarmer.setPosition(1.5, 0.6);
       homeCar.setPosition(4.5, -0.05, 0.8, 0, 5);
       setGroupOpacity(homeCar, 1);
       setGroupOpacity(homeCar.driver, 0);
     }
     if (stage === "leaving") {
-      outsideFarmer.setPosition(-2.8, 0.6);
+      setHomeDoor(1);
+      outsideFarmer.setPosition(-2.8, -0.65, 0);
       setGroupOpacity(outsideFarmer, 1);
       homeCar.setPosition(4.5, -0.05, 0.8, 0, 5);
       setGroupOpacity(homeCar, 1);
@@ -871,7 +1096,7 @@
       frameHandle = null;
     }
     render(stageStartedAt);
-    if (!reduceMotion && ["road", "entering", "goodbye", "leaving"].includes(stage) && !document.hidden) {
+    if (!reduceMotion && ["road", "entering", "family", "goodbye", "leaving"].includes(stage) && !document.hidden) {
       frameHandle = window.requestAnimationFrame(animate);
     }
   }
@@ -905,27 +1130,39 @@
     gl.clearColor(0, 0, 0, 0);
 
     const boxMesh = createMesh(boxGeometry());
-    const sphereMesh = createMesh(sphereGeometry());
+    const bodyMesh = createMesh(roundedBoxGeometry(4, 0.08));
+    const sphereMesh = createMesh(sphereGeometry(18, 12));
     const cylinderMesh = createMesh(coneGeometry(20, 1, 1));
-    const coneMesh = createMesh(coneGeometry(14, 0.28, 0.5));
+    const coneMesh = createMesh(coneGeometry(18, 0.28, 0.5));
     const roofMesh = createMesh(pyramidGeometry());
     const roadTerrainMesh = createMesh(terrainGeometry(terrainHeight, -102, 38));
-    const homeDunesMesh = createMesh(terrainGeometry(homeDuneHeight, -102, -7, 36));
-    const meshes = { box: boxMesh, sphere: sphereMesh, cylinder: cylinderMesh, cone: coneMesh };
+    const homeDunesMesh = createMesh(terrainGeometry(homeDuneHeight, -102, 38, 100));
+    const meshes = { box: boxMesh, body: bodyMesh, sphere: sphereMesh, cylinder: cylinderMesh, cone: coneMesh };
 
     createTerrain(roadTerrainMesh, roadItems, true);
     addBox(roadItems, boxMesh, [0.25, 0.25, 0.25], [0, -0.15, -32], [8, 0.18, 140]);
     addBox(roadItems, boxMesh, [0.78, 0.67, 0.49], [-3.84, -0.048, -32], [0.09, 0.022, 140]);
     addBox(roadItems, boxMesh, [0.78, 0.67, 0.49], [3.84, -0.048, -32], [0.09, 0.022, 140]);
-    for (let z = -99; z <= 34; z += 5.2) {
+    for (let index = 0; index < 27; index += 1) {
+      const z = -99 + index * (roadTrackLength / 27);
       const marking = addBox(roadItems, boxMesh, [0.89, 0.82, 0.67], [0, -0.045, z], [0.18, 0.024, 1.8]);
-      roadMarkings.push({ object: marking, baseZ: z });
     }
     [-5.35, 5.35].forEach((x) => {
-      for (let z = -98; z <= 34; z += 6) {
-        const rail = addBox(roadItems, boxMesh, [0.58, 0.55, 0.48], [x, 0.52, z], [0.09, 0.09, 5.2]);
-        roadGuardrails.push({ object: rail, baseZ: z });
-        addBox(roadItems, boxMesh, [0.44, 0.38, 0.31], [x, 0.22, z], [0.1, 0.6, 0.1]);
+      for (let index = 0; index < 23; index += 1) {
+        const z = -99 + index * 6;
+        const rail = addObject(
+          roadItems,
+          meshes.cylinder,
+          [0.6, 0.58, 0.52],
+          [x, 0.52, z],
+          [0.065, 6.08, 0.065],
+          [Math.PI / 2, 0, 0],
+        );
+        const post = addBox(roadItems, boxMesh, [0.43, 0.39, 0.32], [x, 0.25, z], [0.11, 0.54, 0.13]);
+        if (index % 2 === 0) {
+          const reflector = addBox(roadItems, boxMesh, [0.95, 0.58, 0.27], [x, 0.83, z], [0.12, 0.2, 0.09]);
+          reflector.emission = 0.16;
+        }
       }
     });
     roadSign = addBox(roadItems, boxMesh, [0.18, 0.3, 0.42], [-7.2, 2.5, -18], [3.8, 1.45, 0.12]);
@@ -941,31 +1178,49 @@
       [-12, 0.15, -9, 0.55], [14, 0.1, -15, 0.7], [-18, 0.1, 5, 0.85],
       [19, 0.1, 8, 0.6], [-8, 0.05, 7, 0.7], [10, 0.05, 6, 0.8],
     ].forEach(([x, y, z, size]) => {
-      addObject(roadItems, sphereMesh, [0.64, 0.37, 0.24], [x, y, z], [size * 1.5, size * 0.7, size * 1.1]);
+      const groundY = terrainHeight(x, z);
+      addObject(roadItems, sphereMesh, [0.64, 0.37, 0.24], [x, groundY + y, z], [size * 1.5, size * 0.7, size * 1.1]);
     });
     roadCar = addCar(roadItems, meshes, [0, -0.05, -27], true);
 
-    createTerrain(homeDunesMesh, homeItems, false, boxMesh);
+    createTerrain(homeDunesMesh, homeItems, true);
 
     addBox(homeItems, boxMesh, [0.78, 0.58, 0.4], [0.55, -0.026, 0.1], [1.45, 0.045, 8], [0, 1.35, 0]);
     addBox(homeItems, boxMesh, [0.72, 0.53, 0.37], [-3, 1.25, -2.2], [4.1, 2.5, 3.2]);
     addObject(homeItems, roofMesh, [0.39, 0.22, 0.14], [-3, 3.0, -2.2], [5.1, 2.1, 4.1]);
-    addBox(homeItems, boxMesh, [0.23, 0.15, 0.11], [-3, 0.78, -0.55], [0.88, 1.55, 0.12]);
-    addBox(homeItems, boxMesh, [0.92, 0.61, 0.3], [-4.25, 1.65, -0.54], [0.72, 0.68, 0.1]);
-    addBox(homeItems, boxMesh, [0.92, 0.61, 0.3], [-1.75, 1.65, -0.54], [0.72, 0.68, 0.1]);
+    homeDoor = addBox(homeItems, boxMesh, [0.23, 0.15, 0.11], [-3, 0.78, -0.55], [0.88, 1.55, 0.12]);
+    const leftWindow = addBox(homeItems, boxMesh, [0.92, 0.61, 0.3], [-4.25, 1.65, -0.54], [0.72, 0.68, 0.1]);
+    const rightWindow = addBox(homeItems, boxMesh, [0.92, 0.61, 0.3], [-1.75, 1.65, -0.54], [0.72, 0.68, 0.1]);
+    leftWindow.emission = 0.2;
+    rightWindow.emission = 0.2;
     addBox(homeItems, boxMesh, [0.25, 0.18, 0.12], [-4.25, 1.65, -0.46], [0.07, 0.75, 0.08]);
     addBox(homeItems, boxMesh, [0.25, 0.18, 0.12], [-1.75, 1.65, -0.46], [0.07, 0.75, 0.08]);
     addBox(homeItems, boxMesh, [0.25, 0.18, 0.12], [-4.25, 1.65, -0.46], [0.76, 0.07, 0.08]);
     addBox(homeItems, boxMesh, [0.25, 0.18, 0.12], [-1.75, 1.65, -0.46], [0.76, 0.07, 0.08]);
+    [-4.25, -1.75].forEach((x) => {
+      [-0.4, 0.4].forEach((side) => {
+        addBox(homeItems, boxMesh, [0.37, 0.25, 0.17], [x + side, 1.65, -0.64], [0.08, 0.86, 0.12]);
+      });
+      [-0.39, 0.39].forEach((vertical) => {
+        addBox(homeItems, boxMesh, [0.37, 0.25, 0.17], [x, 1.65 + vertical, -0.64], [0.86, 0.08, 0.12]);
+      });
+    });
+    addBox(homeItems, boxMesh, [0.4, 0.28, 0.19], [-3, 0.08, -0.65], [1.55, 0.12, 0.22]);
+    addBox(homeItems, boxMesh, [0.4, 0.28, 0.19], [-3.95, 0.16, -0.62], [1.65, 0.22, 0.16]);
+    addBox(homeItems, boxMesh, [0.4, 0.28, 0.19], [-2.05, 0.16, -0.62], [1.65, 0.22, 0.16]);
+    addBox(homeItems, boxMesh, [0.42, 0.28, 0.19], [-3.48, 0.82, -0.66], [0.12, 1.7, 0.16]);
+    addBox(homeItems, boxMesh, [0.42, 0.28, 0.19], [-2.52, 0.82, -0.66], [0.12, 1.7, 0.16]);
+    addBox(homeItems, boxMesh, [0.42, 0.28, 0.19], [-3, 1.67, -0.66], [1.08, 0.14, 0.16]);
+    addBox(homeItems, boxMesh, [0.51, 0.35, 0.23], [-3, 2.46, -0.62], [4.1, 0.12, 0.18]);
     addBox(homeItems, boxMesh, [0.35, 0.22, 0.14], [-1.7, 3.6, -2.7], [0.56, 1.4, 0.6]);
-    addBox(homeItems, boxMesh, [0.24, 0.16, 0.12], [-2.27, 1.74, -0.47], [0.24, 0.42, 0.14]);
-    addObject(homeItems, sphereMesh, [1, 0.63, 0.29], [-2.27, 1.74, -0.34], [0.11, 0.11, 0.04], [0, 0, 0], 1, 0.35);
+    homeDoorKnob = addObject(homeItems, sphereMesh, [1, 0.72, 0.36], [-2.7, 0.82, -0.63], [0.08, 0.08, 0.05], [0, 0, 0], 1, 0.18);
 
     [
       [-8, 0.1, -3], [7, 0.1, -5], [-12, 0.1, -12], [12, 0.1, -14],
     ].forEach(([x, y, z]) => {
-      addObject(homeItems, coneMesh, [0.28, 0.3, 0.2], [x, y + 0.8, z], [0.38, 1.7, 0.38]);
-      addObject(homeItems, sphereMesh, [0.27, 0.35, 0.23], [x, y + 1.65, z], [0.95, 0.55, 0.85]);
+      const groundY = homeDuneHeight(x, z) + y;
+      addObject(homeItems, coneMesh, [0.28, 0.3, 0.2], [x, groundY + 0.8, z], [0.38, 1.7, 0.38]);
+      addObject(homeItems, sphereMesh, [0.27, 0.35, 0.23], [x, groundY + 1.65, z], [0.95, 0.55, 0.85]);
     });
     outsideFarmer = addPerson(homeItems, meshes, {
       x: 1.5,
@@ -975,7 +1230,7 @@
       scarf: [0.83, 0.77, 0.63],
       headwear: [0.1, 0.08, 0.06],
       trim: [0.59, 0.49, 0.34],
-      beard: true,
+      expression: "serious",
       groundY: -0.05,
     });
     homeCar = addCar(homeItems, meshes, [4.5, -0.05, 0.8]);
@@ -1009,7 +1264,7 @@
       scarf: [0.83, 0.77, 0.63],
       headwear: [0.1, 0.08, 0.06],
       trim: [0.59, 0.49, 0.34],
-      beard: true,
+      expression: "serious",
     });
     const wife = addPerson(interiorItems, meshes, {
       x: 1.2,
@@ -1020,8 +1275,9 @@
       style: "woman",
       trim: [0.75, 0.6, 0.4],
       skin: [0.83, 0.61, 0.46],
+      expression: "warm",
     });
-    addPerson(interiorItems, meshes, {
+    const firstChild = addPerson(interiorItems, meshes, {
       x: -4,
       z: 0.25,
       scale: 0.64,
@@ -1031,7 +1287,7 @@
       style: "child",
       trim: [0.76, 0.56, 0.31],
     });
-    addPerson(interiorItems, meshes, {
+    const secondChild = addPerson(interiorItems, meshes, {
       x: 4.05,
       z: 0.35,
       scale: 0.7,
@@ -1042,7 +1298,7 @@
       trim: [0.72, 0.55, 0.34],
     });
     interiorFarmer = familyFarmer;
-    wavingArm = familyFarmer.wavingArm;
+    familyMembers = [familyFarmer, wife, firstChild, secondChild];
     wife.setPosition(1.2, -0.4);
     setGroupOpacity(interiorFarmer, 1);
 
@@ -1053,7 +1309,7 @@
       if (document.hidden && frameHandle !== null) {
         window.cancelAnimationFrame(frameHandle);
         frameHandle = null;
-      } else if (!document.hidden && !reduceMotion && ["road", "entering", "goodbye", "leaving"].includes(activeStage)) {
+      } else if (!document.hidden && !reduceMotion && ["road", "entering", "family", "goodbye", "leaving"].includes(activeStage)) {
         frameHandle = window.requestAnimationFrame(animate);
       } else if (!document.hidden && activeStage !== "") {
         render(performance.now());

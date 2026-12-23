@@ -1048,13 +1048,55 @@ dialog > p:not(.dialog-kicker) {
   opacity: 1;
 }
 
+.journey-cutscene::before,
+.journey-cutscene::after {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.journey-cutscene::before {
+  background:
+    radial-gradient(ellipse at 69% 26%, var(--cutscene-bloom, transparent), transparent 18%),
+    linear-gradient(180deg, transparent 31%, var(--cutscene-haze, transparent) 43%, transparent 56%),
+    radial-gradient(ellipse at 50% 44%, transparent 34%, rgba(26, 18, 22, 0.12) 70%, rgba(12, 13, 18, 0.58) 100%),
+    linear-gradient(180deg, rgba(24, 28, 40, 0.18), transparent 29% 68%, rgba(20, 14, 16, 0.26)),
+    linear-gradient(110deg, rgba(255, 176, 107, 0.07), transparent 45%, rgba(128, 173, 201, 0.06));
+}
+
+.journey-cutscene[data-stage="road"]::before {
+  --cutscene-bloom: rgba(255, 215, 145, 0.2);
+  --cutscene-haze: rgba(255, 217, 165, 0.1);
+}
+
+.journey-cutscene::after {
+  background:
+    linear-gradient(180deg, #100f13, rgba(16, 15, 19, 0.88)) top / 100% clamp(16px, 4vh, 44px) no-repeat,
+    linear-gradient(0deg, #100f13, rgba(16, 15, 19, 0.88)) bottom / 100% clamp(16px, 4vh, 44px) no-repeat;
+}
+
 .journey-sky {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 52% 56%, rgba(255, 231, 173, 0.42), transparent 44%),
-    linear-gradient(180deg, rgba(255, 218, 147, 0.12), transparent 46%),
-    linear-gradient(180deg, #edb77b 0%, #efbb83 42%, #d88659 73%, #784a43 100%);
+    radial-gradient(ellipse at 69% 27%, rgba(255, 226, 173, 0.38), transparent 25%),
+    radial-gradient(ellipse at 50% 56%, rgba(255, 203, 151, 0.2), transparent 44%),
+    linear-gradient(180deg, #4f7390 0%, #8da5b2 23%, #d3b39a 47%, #dda06e 61%, #c47758 79%, #70444a 100%);
+}
+
+.journey-sky::before {
+  position: absolute;
+  inset: 0;
+  opacity: 0.48;
+  background:
+    radial-gradient(ellipse 19% 4% at 18% 23%, rgba(244, 241, 228, 0.34), transparent 76%),
+    radial-gradient(ellipse 13% 3% at 25% 21%, rgba(240, 237, 224, 0.22), transparent 78%),
+    radial-gradient(ellipse 17% 3.5% at 73% 17%, rgba(244, 239, 222, 0.28), transparent 77%),
+    radial-gradient(ellipse 12% 2.5% at 80% 18%, rgba(238, 236, 224, 0.2), transparent 78%),
+    linear-gradient(180deg, rgba(127, 163, 183, 0.12), transparent 44%);
+  content: "";
 }
 
 .journey-sky::after {
@@ -1064,8 +1106,8 @@ dialog > p:not(.dialog-kicker) {
   left: 0;
   height: 22%;
   background:
-    linear-gradient(180deg, transparent, rgba(255, 215, 160, 0.18) 45%, transparent),
-    radial-gradient(ellipse at 50% 65%, rgba(255, 226, 176, 0.24), transparent 58%);
+    linear-gradient(180deg, transparent, rgba(255, 215, 160, 0.26) 45%, transparent),
+    radial-gradient(ellipse at 68% 65%, rgba(255, 226, 176, 0.3), transparent 58%);
   content: "";
 }
 
@@ -1275,7 +1317,7 @@ dialog > p:not(.dialog-kicker) {
 
 .journey-cutscene[data-stage="road"] .vehicle--road .vehicle__wheel,
 .journey-cutscene[data-stage="leaving"] .vehicle--home .vehicle__wheel {
-  animation: wheel-spin 900ms linear infinite;
+  animation: wheel-spin 1450ms linear infinite;
 }
 
 .vehicle__headlight {
@@ -1538,6 +1580,31 @@ dialog > p:not(.dialog-kicker) {
   background: linear-gradient(180deg, rgba(255, 245, 220, 0.22), rgba(54, 42, 34, 0.18));
   content: "";
 }
+
+.character__leg {
+  position: absolute;
+  z-index: 1;
+  top: 85%;
+  width: 13%;
+  height: 17%;
+  border-radius: 0 0 42% 42%;
+  background: linear-gradient(90deg, #39312d, #635044 55%, #332d2b);
+  transform-origin: 50% 10%;
+}
+
+.character__leg::after {
+  position: absolute;
+  right: -24%;
+  bottom: -3%;
+  left: -24%;
+  height: 22%;
+  border-radius: 50% 50% 30% 30%;
+  background: #302b2a;
+  content: "";
+}
+
+.character__leg--left { left: 34%; }
+.character__leg--right { left: 53%; }
 
 .character__arm {
   position: absolute;
@@ -1862,6 +1929,16 @@ dialog > p:not(.dialog-kicker) {
   opacity: 1;
 }
 
+.journey-cutscene[data-stage="entering"] .character--outside .character__leg,
+.journey-cutscene[data-stage="leaving"] .character--outside .character__leg {
+  animation: walk-cycle 280ms ease-in-out infinite alternate;
+}
+
+.journey-cutscene[data-stage="entering"] .character__leg--right,
+.journey-cutscene[data-stage="leaving"] .character__leg--right {
+  animation-delay: -140ms;
+}
+
 .journey-cutscene[data-stage="family"] .story-dialogue,
 .journey-cutscene[data-stage="goodbye"] .story-dialogue {
   visibility: visible;
@@ -1944,6 +2021,11 @@ dialog > p:not(.dialog-kicker) {
 @keyframes farewell-wave {
   from { transform: rotate(-15deg); }
   to { transform: rotate(-105deg); }
+}
+
+@keyframes walk-cycle {
+  from { transform: rotate(-17deg); }
+  to { transform: rotate(17deg); }
 }
 
 @keyframes wheel-spin {

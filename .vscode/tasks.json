@@ -2,15 +2,11 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Serve Journey of Dust",
+      "label": "Serve Journey of Dust with Unity WebGL",
       "type": "process",
       "command": "py",
       "args": [
-        "-m",
-        "http.server",
-        "8080",
-        "--bind",
-        "127.0.0.1"
+        "serve_preview.py"
       ],
       "isBackground": true,
       "problemMatcher": {
@@ -21,8 +17,8 @@
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "^Serving HTTP on .* port 8080",
-          "endsPattern": "^Serving HTTP on .* port 8080"
+          "beginsPattern": "^Journey of Dust preview: http://127\\.0\\.0\\.1:8767/",
+          "endsPattern": "^Preview server stopped\\."
         }
       }
     }

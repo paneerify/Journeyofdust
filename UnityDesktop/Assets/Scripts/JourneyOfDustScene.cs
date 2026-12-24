@@ -8,6 +8,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float HomeX = 14f;
     private const float HomeZ = 62f;
     private const float WifeInteractionDistance = 6.5f;
+    private const float ObjectiveCompletionDuration = 2.4f;
+    private const float ObjectiveFadeDuration = 0.75f;
     private static readonly string[] WifeDialogue =
     {
         "You made it home. I kept some tea warm for you.",
@@ -16,21 +18,97 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     };
 
     private Transform vehicle;
+    private Rigidbody vehicleBody;
+    private Transform driverDoorPivot;
     private VillagerRig wife;
+    private VillagerRig farmer;
+    private CharacterController farmerController;
     private Camera sceneCamera;
     private Vector3 cameraVelocity;
+    private Renderer[] farmerRenderers;
+    private AudioSource musicAudioSource;
+    private AudioSource engineAudioSource;
     private float driveSpeed;
+    private float throttleInput;
+    private float steeringInput;
+    private float cameraYaw;
+    private float cameraPitch = 14f;
+    private float musicVolume = 0.28f;
+    private float farmerGaitPhase;
+    private VehicleMode vehicleMode;
+    private float vehicleModeTimer;
     private int wifeDialogueLine = -1;
     private readonly List<Transform> wheels = new List<Transform>();
     private static Mesh roundedBoxMesh;
     private static Mesh palmCanopyMesh;
     private GUIStyle titleStyle;
+    private GUIStyle brandStyle;
     private GUIStyle hintStyle;
     private GUIStyle dialogueStyle;
+    private GUIStyle controlsStyle;
+    private GUIStyle objectiveTickStyle;
     private GUIStyle panelStyle;
+    private GUIStyle inventorySlotStyle;
+    private GUIStyle selectedInventorySlotStyle;
+    private GUIStyle movingInventorySlotStyle;
     private readonly List<AnimalRig> animals = new List<AnimalRig>();
     private readonly List<VillagerRig> villagers = new List<VillagerRig>();
     private readonly List<CatRig> cats = new List<CatRig>();
+    private readonly List<FarmPickup> farmPickups = new List<FarmPickup>();
+    private readonly FarmItemType[] inventory = new FarmItemType[10];
+    private readonly Collider[] collisionBuffer = new Collider[512];
+    private readonly RaycastHit[] sweepBuffer = new RaycastHit[512];
+    private int selectedInventorySlot;
+    private int inventoryMoveSlot = -1;
+    private bool inventoryOpen;
+    private bool controlsOpen;
+    private bool firstPersonView;
+    private bool cropInfoOpen;
+    private bool cropInfoAvailable;
+    private FarmItemType cropInfoType;
+    private Transform cameraFollowTarget;
+    private float lastCameraTargetYaw;
+    private int nearestPickup = -1;
+    private bool foundPlot;
+    private bool plotObjectiveCompleted;
+    private bool suppliesObjectiveCompleted;
+    private string objectiveCompletionText;
+    private float objectiveCompletionUntil;
+    private float notificationUntil;
+    private string notification;
+    private GameObject heldItem;
+    private GameObject[] heldItemModels;
+
+    private enum VehicleMode
+    {
+        Driving,
+        OpeningDriverDoor,
+        SteppingOut,
+        ClosingDriverDoor,
+        OnFoot,
+        OpeningForEntry,
+        SteppingIn,
+        ClosingAfterEntry
+    }
+
+    private enum FarmItemType
+    {
+        None,
+        WheatSeeds,
+        BarleySeeds,
+        TomatoSeeds,
+        CucumberSeeds,
+        PomegranateSeeds,
+        WateringCan
+    }
+
+    private sealed class FarmPickup
+    {
+        public FarmItemType Type;
+        public string DisplayName;
+        public GameObject Root;
+        public Vector3 Position;
+    }
 
     private sealed class AnimalRig
     {
@@ -89,61 +167,583 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void Update()
     {
-        if (vehicle == null)
+        UpdateAudio();
+        if (vehicle == null || farmer == null)
         {
             return;
         }
 
-        bool wifeNearby = IsWifeInRange();
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.Tab))
         {
-            if (wifeDialogueLine >= 0)
+            controlsOpen = !controlsOpen;
+        }
+
+        if (vehicleMode == VehicleMode.OnFoot && !controlsOpen)
+        {
+            if (Input.GetKeyDown(KeyCode.C))
             {
-                wifeDialogueLine = wifeDialogueLine + 1 < WifeDialogue.Length ? wifeDialogueLine + 1 : -1;
+                firstPersonView = !firstPersonView;
+                cameraVelocity = Vector3.zero;
+                UpdateFarmerVisibility();
             }
-            else if (wifeNearby)
+
+            if (Input.GetKeyDown(KeyCode.I))
             {
-                wifeDialogueLine = 0;
-                driveSpeed = 0f;
+                inventoryOpen = !inventoryOpen;
             }
+
+            for (int slot = 0; slot < 5; slot++)
+            {
+                if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + slot))
+                    || Input.GetKeyDown((KeyCode)((int)KeyCode.Keypad1 + slot)))
+                {
+                    selectedInventorySlot = slot;
+                    inventoryMoveSlot = -1;
+                    UpdateCropInfoSelection();
+                    UpdateHeldItem();
+                }
+            }
+        }
+
+        if (controlsOpen || cropInfoOpen || inventoryOpen)
+        {
+            driveSpeed = 0f;
+            throttleInput = 0f;
+            steeringInput = 0f;
+            UpdateVillageLife();
+            return;
+        }
+
+        if (wifeDialogueLine >= 0 && Input.GetKeyDown(KeyCode.E))
+        {
+            wifeDialogueLine = wifeDialogueLine + 1 < WifeDialogue.Length ? wifeDialogueLine + 1 : -1;
         }
 
         if (wifeDialogueLine >= 0)
         {
             driveSpeed = 0f;
+            throttleInput = 0f;
+            steeringInput = 0f;
             UpdateVillageLife();
             return;
         }
 
-        float throttle = 0f;
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
+        if (vehicleMode != VehicleMode.Driving && vehicleMode != VehicleMode.OnFoot)
         {
-            throttle += 1f;
-        }
-        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
-        {
-            throttle -= 1f;
+            UpdateVehicleTransition(Time.deltaTime);
+            UpdateVillageLife();
+            return;
         }
 
-        float steering = 0f;
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+        if (vehicleMode == VehicleMode.Driving)
         {
-            steering -= 1f;
+            if (Input.GetKeyDown(KeyCode.Q))
+            {
+                driveSpeed = 0f;
+                throttleInput = 0f;
+                vehicleMode = VehicleMode.OpeningDriverDoor;
+                vehicleModeTimer = 0f;
+                UpdateVillageLife();
+                return;
+            }
+
+            throttleInput = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
+                - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
+            steeringInput = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f)
+                - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
         }
-        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+        else
         {
-            steering += 1f;
+            throttleInput = 0f;
+            steeringInput = 0f;
+            UpdateOnFoot(Time.deltaTime);
+
+            if (Input.GetKeyDown(KeyCode.Q) && IsFarmerNearVehicle())
+            {
+                vehicleMode = VehicleMode.OpeningForEntry;
+                vehicleModeTimer = 0f;
+            }
+
+            nearestPickup = FindNearestPickup();
+            if (Input.GetKeyDown(KeyCode.E) && wifeDialogueLine < 0)
+            {
+                if (nearestPickup >= 0)
+                {
+                    CollectPickup(nearestPickup);
+                }
+                else if (IsWifeInRange())
+                {
+                    wifeDialogueLine = 0;
+                }
+            }
         }
 
-        driveSpeed = Mathf.MoveTowards(driveSpeed, throttle * 12f, Time.deltaTime * 5f);
-        vehicle.Rotate(Vector3.up, steering * Mathf.Clamp01(Mathf.Abs(driveSpeed) / 4f) * 45f * Time.deltaTime);
-        vehicle.position += vehicle.forward * (driveSpeed * Time.deltaTime);
+        if (Time.time >= notificationUntil)
+        {
+            notification = null;
+        }
+
+        UpdateObjectiveProgress();
+        UpdateVillageLife();
+    }
+
+    private void FixedUpdate()
+    {
+        if (vehicleMode != VehicleMode.Driving || vehicleBody == null)
+        {
+            return;
+        }
+
+        float targetSpeed = throttleInput * 10f;
+        float acceleration = Mathf.Abs(throttleInput) > 0.01f ? 6f : 10f;
+        driveSpeed = Mathf.MoveTowards(driveSpeed, targetSpeed, Time.fixedDeltaTime * acceleration);
+
+        Quaternion nextRotation = vehicleBody.rotation * Quaternion.Euler(
+            0f,
+            steeringInput * Mathf.Clamp01(Mathf.Abs(driveSpeed) / 3f) * 36f * Time.fixedDeltaTime,
+            0f);
+        Vector3 nextPosition = vehicleBody.position + nextRotation * Vector3.forward * (driveSpeed * Time.fixedDeltaTime);
+        float groundHeight = GetTerrainHeight(nextPosition.x, nextPosition.z) + 0.15f;
+        nextPosition.y = Mathf.MoveTowards(vehicleBody.position.y, groundHeight, Time.fixedDeltaTime * 1.5f);
+
+        if (CanMoveVehicle(nextPosition, nextRotation))
+        {
+            vehicleBody.MoveRotation(nextRotation);
+            vehicleBody.MovePosition(nextPosition);
+        }
+        else
+        {
+            driveSpeed = 0f;
+        }
+
         foreach (Transform wheel in wheels)
         {
-            wheel.Rotate(Vector3.up, driveSpeed * 45f * Time.deltaTime, Space.Self);
+            wheel.Rotate(Vector3.up, driveSpeed * 45f * Time.fixedDeltaTime, Space.Self);
+        }
+    }
+
+    private void UpdateOnFoot(float deltaTime)
+    {
+        Vector3 forward = sceneCamera.transform.forward;
+        forward.y = 0f;
+        forward.Normalize();
+        Vector3 right = sceneCamera.transform.right;
+        right.y = 0f;
+        right.Normalize();
+
+        float forwardInput = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
+            - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
+        float sideInput = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f)
+            - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
+        Vector3 movement = forward * forwardInput + right * sideInput;
+        if (movement.sqrMagnitude > 1f)
+        {
+            movement.Normalize();
         }
 
-        UpdateVillageLife();
+        if (movement.sqrMagnitude > 0.001f)
+        {
+            farmer.Root.rotation = Quaternion.LookRotation(movement, Vector3.up);
+        }
+
+        bool sprinting = forwardInput > 0f
+            && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+        float moveSpeed = sprinting ? 6.4f : 4f;
+        farmerController.Move(movement * moveSpeed * deltaTime + Vector3.down * 2f * deltaTime);
+        Vector3 position = farmer.Root.position;
+        foundPlot |= Vector2.Distance(new Vector2(position.x, position.z), new Vector2(24f, 99f)) < 12f
+            || Vector2.Distance(new Vector2(position.x, position.z), new Vector2(34f, 99f)) < 12f;
+        float stride = 0f;
+        if (movement.sqrMagnitude > 0.001f)
+        {
+            farmerGaitPhase += deltaTime * (sprinting ? 12f : 8.5f);
+            stride = Mathf.Sin(farmerGaitPhase) * (sprinting ? 36f : 27f);
+        }
+        farmer.LeftLeg.localRotation = Quaternion.Euler(stride, 0f, 0f);
+        farmer.RightLeg.localRotation = Quaternion.Euler(-stride, 0f, 0f);
+        farmer.LeftArm.localRotation = Quaternion.Euler(-stride * 0.72f, 0f, 0f);
+        if (heldItem == null || !heldItem.activeSelf)
+        {
+            farmer.RightArm.localRotation = Quaternion.Euler(stride * 0.72f, 0f, 0f);
+        }
+    }
+
+    private void UpdateVehicleTransition(float deltaTime)
+    {
+        vehicleModeTimer += deltaTime;
+        float progress = Mathf.Clamp01(vehicleModeTimer / 0.5f);
+
+        switch (vehicleMode)
+        {
+            case VehicleMode.OpeningDriverDoor:
+                SetDriverDoorAngle(progress * -68f);
+                if (progress >= 1f)
+                {
+                    PlaceFarmerBesideVehicle();
+                    vehicleMode = VehicleMode.SteppingOut;
+                    vehicleModeTimer = 0f;
+                }
+                break;
+            case VehicleMode.SteppingOut:
+                farmer.Root.rotation = vehicle.rotation;
+                farmerController.Move(-vehicle.right * 2f * deltaTime + Vector3.down * 2f * deltaTime);
+                if (vehicleModeTimer >= 0.55f)
+                {
+                    vehicleMode = VehicleMode.ClosingDriverDoor;
+                    vehicleModeTimer = 0f;
+                }
+                break;
+            case VehicleMode.ClosingDriverDoor:
+                SetDriverDoorAngle(Mathf.Lerp(-68f, 0f, progress));
+                if (progress >= 1f)
+                {
+                    vehicleMode = VehicleMode.OnFoot;
+                    vehicleModeTimer = 0f;
+                }
+                break;
+            case VehicleMode.OpeningForEntry:
+                SetDriverDoorAngle(progress * -68f);
+                if (progress >= 1f)
+                {
+                    vehicleMode = VehicleMode.SteppingIn;
+                    vehicleModeTimer = 0f;
+                }
+                break;
+            case VehicleMode.SteppingIn:
+                farmerController.Move(vehicle.right * 2f * deltaTime + Vector3.down * 2f * deltaTime);
+                if (vehicleModeTimer >= 0.55f)
+                {
+                    farmer.Root.gameObject.SetActive(false);
+                    UpdateHeldItem();
+                    vehicleMode = VehicleMode.ClosingAfterEntry;
+                    vehicleModeTimer = 0f;
+                }
+                break;
+            case VehicleMode.ClosingAfterEntry:
+                SetDriverDoorAngle(Mathf.Lerp(-68f, 0f, progress));
+                if (progress >= 1f)
+                {
+                    vehicleMode = VehicleMode.Driving;
+                    vehicleModeTimer = 0f;
+                }
+                break;
+        }
+    }
+
+    private void PlaceFarmerBesideVehicle()
+    {
+        farmer.Root.gameObject.SetActive(true);
+        farmerController.enabled = false;
+        Vector3 exitPosition = vehicle.TransformPoint(new Vector3(-1.62f, 0f, 0.1f));
+        exitPosition.y = GetTerrainHeight(exitPosition.x, exitPosition.z) + 0.03f;
+        farmer.Root.position = exitPosition;
+        farmer.Root.rotation = vehicle.rotation;
+        farmerController.enabled = true;
+        UpdateHeldItem();
+    }
+
+    private void SetDriverDoorAngle(float angle)
+    {
+        if (driverDoorPivot != null)
+        {
+            driverDoorPivot.localRotation = Quaternion.Euler(0f, angle, 0f);
+        }
+    }
+
+    private bool IsFarmerNearVehicle()
+    {
+        Vector3 offset = farmer.Root.position - vehicle.position;
+        offset.y = 0f;
+        return offset.sqrMagnitude <= 3.2f * 3.2f;
+    }
+
+    private int FindNearestPickup()
+    {
+        int nearest = -1;
+        float nearestDistance = 2.4f * 2.4f;
+        Vector3 playerPosition = farmer.Root.position;
+        foreach (FarmPickup pickup in farmPickups)
+        {
+            Vector3 offset = pickup.Position - playerPosition;
+            offset.y = 0f;
+            float distance = offset.sqrMagnitude;
+            if (distance <= nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = farmPickups.IndexOf(pickup);
+            }
+        }
+
+        return nearest;
+    }
+
+    private void CollectPickup(int pickupIndex)
+    {
+        if (pickupIndex < 0 || pickupIndex >= farmPickups.Count)
+        {
+            return;
+        }
+
+        int emptySlot = Array.IndexOf(inventory, FarmItemType.None);
+        FarmPickup pickup = farmPickups[pickupIndex];
+        if (emptySlot < 0)
+        {
+            ShowNotification("Inventory full. Press I to move items.");
+            return;
+        }
+
+        inventory[emptySlot] = pickup.Type;
+        if (pickup.Root != null)
+        {
+            DestroyObject(pickup.Root);
+        }
+        farmPickups.RemoveAt(pickupIndex);
+        nearestPickup = -1;
+        selectedInventorySlot = emptySlot < 5 ? emptySlot : selectedInventorySlot;
+        if (IsSeedItem(pickup.Type))
+        {
+            cropInfoType = pickup.Type;
+        }
+        UpdateCropInfoSelection();
+        if (!cropInfoAvailable && HasCollectedSeedPacket() && HasCollected(FarmItemType.WateringCan))
+        {
+            cropInfoAvailable = true;
+            cropInfoOpen = true;
+        }
+        UpdateHeldItem();
+        ShowNotification($"Collected {pickup.DisplayName}.");
+    }
+
+    private bool HasCollected(FarmItemType item)
+    {
+        return Array.IndexOf(inventory, item) >= 0;
+    }
+
+    private bool HasCollectedSeedPacket()
+    {
+        for (int i = 0; i < inventory.Length; i++)
+        {
+            if (IsSeedItem(inventory[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void UpdateObjectiveProgress()
+    {
+        if (!string.IsNullOrEmpty(objectiveCompletionText))
+        {
+            if (Time.time < objectiveCompletionUntil)
+            {
+                return;
+            }
+
+            objectiveCompletionText = null;
+        }
+
+        if (foundPlot && !plotObjectiveCompleted)
+        {
+            plotObjectiveCompleted = true;
+            ShowObjectiveCompletion("Objective : Find the plot");
+            return;
+        }
+
+        if (plotObjectiveCompleted
+            && !suppliesObjectiveCompleted
+            && HasCollectedSeedPacket()
+            && HasCollected(FarmItemType.WateringCan))
+        {
+            suppliesObjectiveCompleted = true;
+            ShowObjectiveCompletion("Objective : Collect Watering Can and a seed packet");
+        }
+    }
+
+    private void ShowObjectiveCompletion(string completedObjective)
+    {
+        objectiveCompletionText = completedObjective;
+        objectiveCompletionUntil = Time.time + ObjectiveCompletionDuration;
+    }
+
+    private static bool IsSeedItem(FarmItemType item)
+    {
+        return item >= FarmItemType.WheatSeeds && item <= FarmItemType.PomegranateSeeds;
+    }
+
+    private void UpdateCropInfoSelection()
+    {
+        FarmItemType selectedItem = inventory[selectedInventorySlot];
+        if (IsSeedItem(selectedItem))
+        {
+            cropInfoType = selectedItem;
+        }
+    }
+
+    private void UpdateFarmerVisibility()
+    {
+        if (farmerRenderers == null)
+        {
+            return;
+        }
+
+        foreach (Renderer renderer in farmerRenderers)
+        {
+            if (renderer != null)
+            {
+                renderer.enabled = !firstPersonView;
+            }
+        }
+    }
+
+    private void ShowNotification(string message)
+    {
+        notification = message;
+        notificationUntil = Time.time + 2.5f;
+    }
+
+    private void UpdateAudio()
+    {
+        if (musicAudioSource != null)
+        {
+            musicAudioSource.volume = musicVolume;
+        }
+
+        if (engineAudioSource == null)
+        {
+            return;
+        }
+
+        bool engineShouldRun = vehicleMode == VehicleMode.Driving && Mathf.Abs(driveSpeed) > 0.15f;
+        if (!engineShouldRun)
+        {
+            engineAudioSource.volume = 0f;
+            if (engineAudioSource.isPlaying)
+            {
+                engineAudioSource.Stop();
+            }
+            return;
+        }
+
+        if (!engineAudioSource.isPlaying)
+        {
+            engineAudioSource.Play();
+        }
+
+        float speed = Mathf.Clamp01(Mathf.Abs(driveSpeed) / 10f);
+        engineAudioSource.volume = Mathf.Lerp(0.055f, 0.32f, speed);
+        engineAudioSource.pitch = Mathf.Lerp(0.78f, 1.65f, speed);
+    }
+
+    private static string GetItemDisplayName(FarmItemType item)
+    {
+        switch (item)
+        {
+            case FarmItemType.WheatSeeds: return "Wheat Seeds";
+            case FarmItemType.BarleySeeds: return "Barley Seeds";
+            case FarmItemType.TomatoSeeds: return "Tomato Seeds";
+            case FarmItemType.CucumberSeeds: return "Cucumber Seeds";
+            case FarmItemType.PomegranateSeeds: return "Pomegranate Seeds";
+            case FarmItemType.WateringCan: return "Watering Can";
+            default: return string.Empty;
+        }
+    }
+
+    private bool CanMoveVehicle(Vector3 position, Quaternion rotation)
+    {
+        Vector3 center = position + Vector3.up * 1.25f;
+        int overlapCount = Physics.OverlapBoxNonAlloc(
+            center,
+            new Vector3(1.28f, 1.08f, 2.5f),
+            collisionBuffer,
+            rotation,
+            ~0,
+            QueryTriggerInteraction.Ignore);
+
+        if (overlapCount >= collisionBuffer.Length)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < overlapCount; i++)
+        {
+            if (IsVehicleSafeCollider(collisionBuffer[i]))
+            {
+                continue;
+            }
+
+            return false;
+        }
+
+        Vector3 from = vehicleBody.position + Vector3.up * 1.25f;
+        Vector3 movement = position - vehicleBody.position;
+        float distance = movement.magnitude;
+        if (distance > 0f)
+        {
+            int sweepCount = Physics.BoxCastNonAlloc(
+                from,
+                new Vector3(1.28f, 1.08f, 2.5f),
+                movement / distance,
+                sweepBuffer,
+                rotation,
+                distance,
+                ~0,
+                QueryTriggerInteraction.Ignore);
+            if (sweepCount >= sweepBuffer.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < sweepCount; i++)
+            {
+                if (!IsVehicleSafeCollider(sweepBuffer[i].collider))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private bool IsVehicleSafeCollider(Collider hit)
+    {
+        if (hit == null)
+        {
+            return true;
+        }
+
+        if (hit.transform == vehicle || hit.transform.IsChildOf(vehicle))
+        {
+            return true;
+        }
+
+        if (hit.name == "Rolling desert terrain"
+            || hit.name == "Desert road"
+            || hit.name == "Left road edge"
+            || hit.name == "Right road edge"
+            || hit.name == "Road center dash")
+        {
+            return true;
+        }
+
+        return IsPassThroughPlantName(hit.name);
+    }
+
+    private static bool IsPassThroughPlantName(string objectName)
+    {
+        string lowerName = objectName.ToLowerInvariant();
+        return lowerName.Contains("scrub")
+            || lowerName.Contains("foliage")
+            || lowerName.Contains("plant")
+            || lowerName.Contains("herb")
+            || lowerName.Contains("crop")
+            || lowerName.Contains("vegetable")
+            || lowerName.Contains("leaf")
+            || lowerName.Contains("frond")
+            || lowerName.Contains("palm")
+            || lowerName.Contains("bush");
     }
 
     private bool IsWifeInRange()
@@ -153,7 +753,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             return false;
         }
 
-        Vector3 offset = wife.Root.position - vehicle.position;
+        Transform player = farmer != null && farmer.Root.gameObject.activeSelf ? farmer.Root : vehicle;
+        Vector3 offset = wife.Root.position - player.position;
         offset.y = 0f;
         return offset.sqrMagnitude <= WifeInteractionDistance * WifeInteractionDistance;
     }
@@ -165,13 +766,42 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             return;
         }
 
-        Vector3 targetPosition = vehicle.position - vehicle.forward * 10f + Vector3.up * 5f;
+        Transform followTarget = vehicleMode == VehicleMode.Driving || !farmer.Root.gameObject.activeSelf
+            ? vehicle
+            : farmer.Root;
+        if (followTarget == vehicle)
+        {
+            float targetYaw = followTarget.eulerAngles.y;
+            cameraYaw = cameraFollowTarget == vehicle
+                ? cameraYaw + Mathf.DeltaAngle(lastCameraTargetYaw, targetYaw)
+                : targetYaw;
+            lastCameraTargetYaw = targetYaw;
+        }
+        cameraFollowTarget = followTarget;
+
+        if (Input.GetMouseButton(1) && !controlsOpen && !cropInfoOpen && !inventoryOpen && wifeDialogueLine < 0)
+        {
+            cameraYaw += Input.GetAxis("Mouse X") * 3f;
+            cameraPitch = Mathf.Clamp(cameraPitch - Input.GetAxis("Mouse Y") * 2f, -15f, 70f);
+        }
+
+        if (followTarget == farmer.Root && firstPersonView)
+        {
+            sceneCamera.transform.position = followTarget.position + Vector3.up * 1.67f;
+            sceneCamera.transform.rotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
+            return;
+        }
+
+        Vector3 focus = followTarget.position + Vector3.up * (followTarget == vehicle ? 1.3f : 1.35f);
+        float distance = followTarget == vehicle ? 10f : 7f;
+        Quaternion orbit = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
+        Vector3 targetPosition = focus + orbit * Vector3.back * distance;
         sceneCamera.transform.position = Vector3.SmoothDamp(
             sceneCamera.transform.position,
             targetPosition,
             ref cameraVelocity,
             0.3f);
-        sceneCamera.transform.LookAt(vehicle.position + vehicle.forward * 12f + Vector3.up * 1.3f);
+        sceneCamera.transform.LookAt(focus);
     }
 
     private void OnGUI()
@@ -184,6 +814,17 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = new Color(1f, 0.91f, 0.72f) }
             };
+            brandStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 17,
+                alignment = TextAnchor.MiddleLeft,
+                normal = { textColor = new Color(1f, 0.91f, 0.72f) }
+            };
+            Font prataFont = Resources.Load<Font>("Fonts/Prata-Regular");
+            if (prataFont != null)
+            {
+                brandStyle.font = prataFont;
+            }
             hintStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 13,
@@ -195,16 +836,51 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 wordWrap = true,
                 normal = { textColor = new Color(1f, 0.94f, 0.83f) }
             };
+            controlsStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                wordWrap = true,
+                normal = { textColor = new Color(1f, 0.91f, 0.78f) }
+            };
             panelStyle = new GUIStyle(GUI.skin.box)
             {
                 normal = { background = CreatePanelTexture() }
             };
+            inventorySlotStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 11,
+                wordWrap = true,
+                alignment = TextAnchor.MiddleCenter
+            };
+            selectedInventorySlotStyle = new GUIStyle(inventorySlotStyle)
+            {
+                fontStyle = FontStyle.Bold
+            };
+            movingInventorySlotStyle = new GUIStyle(inventorySlotStyle)
+            {
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = new Color(1f, 0.82f, 0.35f) }
+            };
+            objectiveTickStyle = new GUIStyle(hintStyle)
+            {
+                fontSize = 26,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = new Color(0.35f, 1f, 0.48f) }
+            };
         }
 
-        GUI.Box(new Rect(22f, 20f, 280f, 58f), GUIContent.none, panelStyle);
-        GUI.Label(new Rect(38f, 28f, 250f, 38f), "JOURNEY OF DUST", titleStyle);
-        GUI.Box(new Rect(22f, Screen.height - 62f, 420f, 42f), GUIContent.none, panelStyle);
-        GUI.Label(new Rect(38f, Screen.height - 51f, 396f, 24f), "WASD / ARROWS - DRIVE   E - TALK NEAR HOME   ESC - QUIT", hintStyle);
+        float brandWidth = Mathf.Min(260f, Screen.width - 44f);
+        Rect brand = new Rect(22f, 20f, brandWidth, 48f);
+        GUI.Box(brand, GUIContent.none, panelStyle);
+        GUI.Label(new Rect(brand.x + 12f, brand.y + 8f, brand.width - 24f, 32f), "JOURNEY OF DUST", brandStyle);
+        GUI.Label(new Rect(38f, 73f, 220f, 20f), "TAB - CONTROLS", hintStyle);
+
+        if (controlsOpen)
+        {
+            DrawControlsMenu();
+            return;
+        }
 
         if (wifeDialogueLine >= 0)
         {
@@ -216,17 +892,236 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             GUI.Label(new Rect(panelX + 20f, panelY + 47f, panelWidth - 40f, 48f), WifeDialogue[wifeDialogueLine], dialogueStyle);
             GUI.Label(new Rect(panelX + 20f, panelY + 103f, panelWidth - 40f, 22f), "E  -  CONTINUE", hintStyle);
         }
-        else if (IsWifeInRange())
+        else if (vehicleMode == VehicleMode.OnFoot && nearestPickup >= 0)
         {
-            const float promptWidth = 320f;
-            float promptX = (Screen.width - promptWidth) * 0.5f;
-            GUI.Box(new Rect(promptX, Screen.height - 122f, promptWidth, 42f), GUIContent.none, panelStyle);
-            GUI.Label(new Rect(promptX + 18f, Screen.height - 111f, promptWidth - 36f, 24f), "E  -  TALK TO YOUR WIFE", hintStyle);
+            FarmPickup pickup = farmPickups[nearestPickup];
+            string prompt = pickup.Type == FarmItemType.WateringCan
+                ? "Press 'E' to collect the watering can."
+                : "Press 'E' to collect the seeds.";
+            DrawPrompt(prompt);
+        }
+        else if (vehicleMode == VehicleMode.OnFoot && IsWifeInRange())
+        {
+            DrawPrompt("Press 'E' to talk to your wife.");
+        }
+        else if (vehicleMode == VehicleMode.OnFoot && IsFarmerNearVehicle())
+        {
+            DrawPrompt("Press 'Q' to get back in the car.");
+        }
+
+        bool showingObjectiveCompletion = !string.IsNullOrEmpty(objectiveCompletionText)
+            && Time.time < objectiveCompletionUntil;
+        if (vehicleMode == VehicleMode.OnFoot)
+        {
+            if (showingObjectiveCompletion || !suppliesObjectiveCompleted)
+            {
+                float objectiveWidth = Mathf.Min(460f, Screen.width - 44f);
+                Rect objective = new Rect(Screen.width - objectiveWidth - 22f, 22f, objectiveWidth, 56f);
+                Color previousGuiColor = GUI.color;
+                if (showingObjectiveCompletion)
+                {
+                    float remaining = objectiveCompletionUntil - Time.time;
+                    float alpha = Mathf.Clamp01(remaining / ObjectiveFadeDuration);
+                    GUI.color = new Color(previousGuiColor.r, previousGuiColor.g, previousGuiColor.b, previousGuiColor.a * alpha);
+                }
+                GUI.Box(objective, GUIContent.none, panelStyle);
+                if (showingObjectiveCompletion)
+                {
+                    GUI.Label(new Rect(objective.x + 6f, objective.y + 4f, 44f, 48f), "\u2713", objectiveTickStyle);
+                }
+                string objectiveText = showingObjectiveCompletion
+                    ? objectiveCompletionText
+                    : !foundPlot
+                        ? "Objective : Find the plot"
+                        : "Objective : Collect Watering Can and a seed packet";
+                float labelOffset = showingObjectiveCompletion ? 48f : 14f;
+                GUI.Label(
+                    new Rect(objective.x + labelOffset, objective.y + 13f, objective.width - labelOffset - 14f, 30f),
+                    objectiveText,
+                    hintStyle);
+                GUI.color = previousGuiColor;
+            }
+            DrawHotbar();
+            if (inventoryOpen)
+            {
+                DrawBackpack();
+            }
+        }
+
+        if (vehicleMode == VehicleMode.OnFoot && cropInfoAvailable && !cropInfoOpen)
+        {
+            Rect infoButton = new Rect(Screen.width - 116f, Screen.height * 0.5f - 22f, 94f, 44f);
+            if (GUI.Button(infoButton, "SEED INFO", inventorySlotStyle))
+            {
+                cropInfoOpen = true;
+            }
+        }
+
+        if (cropInfoOpen)
+        {
+            DrawCropInfoMenu();
+        }
+
+        if (!string.IsNullOrEmpty(notification) && Time.time < notificationUntil)
+        {
+            float noticeWidth = Mathf.Min(440f, Screen.width - 40f);
+            Rect notice = new Rect((Screen.width - noticeWidth) * 0.5f, 82f, noticeWidth, 40f);
+            GUI.Box(notice, GUIContent.none, panelStyle);
+            GUI.Label(new Rect(notice.x + 12f, notice.y + 9f, notice.width - 24f, 24f), notification, hintStyle);
         }
 
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
         {
             Application.Quit();
+        }
+    }
+
+    private void DrawControlsMenu()
+    {
+        float width = Mathf.Min(560f, Screen.width - 40f);
+        float height = 410f;
+        Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+        GUI.Box(panel, GUIContent.none, panelStyle);
+        GUI.Label(new Rect(panel.x + 24f, panel.y + 20f, panel.width - 48f, 38f), "CONTROLS", titleStyle);
+        string controls = vehicleMode == VehicleMode.Driving
+            ? "WASD / Arrow keys  -  Drive\nQ  -  Get out of the car\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view on foot\nTAB  -  Close this menu"
+            : "WASD / Arrow keys  -  Walk\nW + Shift  -  Sprint\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view\nQ  -  Enter the car when nearby\nE  -  Collect nearby seeds or tools\n1-5  -  Select a hotbar item\nI  -  Open or close your bag\nTAB  -  Close this menu";
+        GUI.Label(new Rect(panel.x + 24f, panel.y + 72f, panel.width - 48f, 202f), controls, controlsStyle);
+        GUI.Label(new Rect(panel.x + 24f, panel.y + 280f, 100f, 24f), "MUSIC", hintStyle);
+        float adjustedMusicVolume = GUI.HorizontalSlider(
+            new Rect(panel.x + 112f, panel.y + 281f, panel.width - 184f, 24f),
+            musicVolume,
+            0f,
+            1f);
+        if (!Mathf.Approximately(adjustedMusicVolume, musicVolume))
+        {
+            musicVolume = adjustedMusicVolume;
+            if (musicAudioSource != null)
+            {
+                musicAudioSource.volume = musicVolume;
+            }
+        }
+        GUI.Label(
+            new Rect(panel.x + panel.width - 64f, panel.y + 280f, 40f, 24f),
+            $"{Mathf.RoundToInt(musicVolume * 100f)}%",
+            hintStyle);
+        if (GUI.Button(new Rect(panel.x + panel.width - 134f, panel.y + panel.height - 56f, 110f, 36f), "RESUME"))
+        {
+            controlsOpen = false;
+        }
+    }
+
+    private void DrawCropInfoMenu()
+    {
+        float width = Mathf.Min(500f, Screen.width - 40f);
+        float height = 218f;
+        Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+        GUI.Box(panel, GUIContent.none, panelStyle);
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 20f, panel.width - 100f, 36f), GetItemDisplayName(cropInfoType), titleStyle);
+        if (GUI.Button(new Rect(panel.x + panel.width - 62f, panel.y + 16f, 42f, 36f), "X", inventorySlotStyle))
+        {
+            cropInfoOpen = false;
+        }
+        GUI.Label(
+            new Rect(panel.x + 24f, panel.y + 76f, panel.width - 48f, 112f),
+            GetCropInformation(cropInfoType),
+            dialogueStyle);
+    }
+
+    private static string GetCropInformation(FarmItemType item)
+    {
+        switch (item)
+        {
+            case FarmItemType.WheatSeeds: return "Wheat - Drought-resistant, Needs little water, Grows slowly.";
+            case FarmItemType.BarleySeeds: return "Barley - Salt-tolerant, survives poorer in soil, produces smaller harvest.";
+            case FarmItemType.TomatoSeeds: return "Tomato - heat-resistant, offers high value but require careful watering.";
+            case FarmItemType.CucumberSeeds: return "Cucumber - reduces risk of crop loss, needs shade.";
+            case FarmItemType.PomegranateSeeds: return "Omani Pomegranate - valuable special crop, high reward.";
+            default: return "Choose a seed packet to view its crop information.";
+        }
+    }
+
+    private void DrawPrompt(string text)
+    {
+        const float promptWidth = 390f;
+        float promptX = (Screen.width - promptWidth) * 0.5f;
+        GUI.Box(new Rect(promptX, Screen.height - 122f, promptWidth, 42f), GUIContent.none, panelStyle);
+        GUI.Label(new Rect(promptX + 14f, Screen.height - 111f, promptWidth - 28f, 24f), text, hintStyle);
+    }
+
+    private void DrawHotbar()
+    {
+        const float slotSize = 66f;
+        const float gap = 7f;
+        float totalWidth = slotSize * 5f + gap * 4f;
+        float startX = (Screen.width - totalWidth) * 0.5f;
+        float y = Screen.height - slotSize - 16f;
+        for (int i = 0; i < 5; i++)
+        {
+            DrawInventorySlot(i, new Rect(startX + i * (slotSize + gap), y, slotSize, slotSize), i + 1);
+        }
+    }
+
+    private void DrawBackpack()
+    {
+        const float slotSize = 66f;
+        const float gap = 7f;
+        float totalWidth = slotSize * 5f + gap * 4f;
+        float startX = (Screen.width - totalWidth) * 0.5f;
+        float y = Screen.height - slotSize * 2f - 28f;
+        GUI.Box(new Rect(startX - 10f, y - 28f, totalWidth + 20f, slotSize + 38f), GUIContent.none, panelStyle);
+        GUI.Label(new Rect(startX, y - 24f, totalWidth, 20f), "BAG - CLICK A SLOT, THEN ANOTHER TO MOVE OR SWAP", hintStyle);
+        for (int i = 5; i < 10; i++)
+        {
+            DrawInventorySlot(i, new Rect(startX + (i - 5) * (slotSize + gap), y, slotSize, slotSize), i + 1);
+        }
+    }
+
+    private void DrawInventorySlot(int slot, Rect rect, int labelNumber)
+    {
+        bool selected = slot == selectedInventorySlot;
+        string itemName = GetItemDisplayName(inventory[slot]);
+        string label = $"{labelNumber}\n{itemName}";
+        if (inventoryOpen && inventoryMoveSlot == slot)
+        {
+            label = $"MOVE\n{labelNumber}\n{itemName}";
+        }
+
+        GUIStyle style = inventoryOpen && inventoryMoveSlot == slot
+            ? movingInventorySlotStyle
+            : selected ? selectedInventorySlotStyle : inventorySlotStyle;
+        if (GUI.Button(rect, label, style))
+        {
+            if (inventoryOpen)
+            {
+                if (inventoryMoveSlot < 0)
+                {
+                    inventoryMoveSlot = slot;
+                }
+                else if (inventoryMoveSlot == slot)
+                {
+                    inventoryMoveSlot = -1;
+                }
+                else
+                {
+                    FarmItemType item = inventory[slot];
+                    inventory[slot] = inventory[inventoryMoveSlot];
+                    inventory[inventoryMoveSlot] = item;
+                    if (slot < 5)
+                    {
+                        selectedInventorySlot = slot;
+                        UpdateCropInfoSelection();
+                    }
+                    inventoryMoveSlot = -1;
+                    UpdateHeldItem();
+                }
+            }
+            else if (slot < 5)
+            {
+                selectedInventorySlot = slot;
+                UpdateCropInfoSelection();
+                UpdateHeldItem();
+            }
         }
     }
 
@@ -246,7 +1141,34 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         animals.Clear();
         villagers.Clear();
         cats.Clear();
+        farmPickups.Clear();
+        Array.Clear(inventory, 0, inventory.Length);
         wife = null;
+        farmer = null;
+        farmerController = null;
+        vehicleBody = null;
+        driverDoorPivot = null;
+        heldItem = null;
+        heldItemModels = null;
+        farmerRenderers = null;
+        vehicleMode = VehicleMode.Driving;
+        vehicleModeTimer = 0f;
+        cameraYaw = 0f;
+        cameraPitch = 14f;
+        cameraFollowTarget = null;
+        lastCameraTargetYaw = 0f;
+        firstPersonView = false;
+        controlsOpen = false;
+        cropInfoOpen = false;
+        cropInfoAvailable = false;
+        cropInfoType = FarmItemType.None;
+        inventoryOpen = false;
+        foundPlot = false;
+        plotObjectiveCompleted = false;
+        suppliesObjectiveCompleted = false;
+        objectiveCompletionText = null;
+        objectiveCompletionUntil = 0f;
+        nearestPickup = -1;
         wifeDialogueLine = -1;
         Transform existing = transform.Find(GeneratedRootName);
         if (existing != null)
@@ -292,6 +1214,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Material robeBlue = LoadMaterial("RobeBlue");
         Material scarfGold = LoadMaterial("ScarfGold");
         Material cheek = LoadMaterial("Cheek");
+        Material fruitRed = LoadMaterial("FruitRed");
 
         SetupLighting();
         CreateBackdrop(world);
@@ -301,6 +1224,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         cats.Add(CreateHomeCat(world));
         wheels.Clear();
         vehicle = CreateVehicle(world, body, dark, glass, warmMetal, lamp, tailLamp, tire, wheels);
+        vehicleBody = vehicle.GetComponent<Rigidbody>();
+        driverDoorPivot = vehicle.Find("Driver door hinge");
         CreateRoadsideDetails(world, rock, scrub, stem, signFace, signBorder, galvanizedSteel);
         CreateVillagePalms(world, palmTrunk, palmLeaf, stem);
         CreateVillageLife(
@@ -320,7 +1245,44 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             scarfGold,
             cheek);
         CreateVillageCenter(world);
+        farmer = CreateVillager(
+            world,
+            "Player Farmer",
+            new Vector3(0f, 0f, -8f),
+            robeCream,
+            scarfGold,
+            skin,
+            animalEye,
+            eyeWhite,
+            cheek,
+            false,
+            false,
+            false,
+            0f,
+            0f);
+        farmer.Root.localRotation = Quaternion.identity;
+        farmerController = farmer.Root.gameObject.AddComponent<CharacterController>();
+        farmerController.height = 1.8f;
+        farmerController.radius = 0.32f;
+        farmerController.center = new Vector3(0f, 0.9f, 0f);
+        farmerController.stepOffset = 0.35f;
+        farmerController.slopeLimit = 50f;
+        foreach (Collider collider in farmer.Root.GetComponentsInChildren<Collider>(true))
+        {
+            if (collider != farmerController)
+            {
+                collider.enabled = false;
+            }
+        }
+        farmerRenderers = farmer.Root.GetComponentsInChildren<Renderer>(true);
+        CreateHeldItemModels(robeCream, robeRust, robeTeal, robeBlue, warmMetal, fruitRed);
+        farmer.Root.gameObject.SetActive(false);
         sceneCamera = CreateCamera(world);
+        cameraYaw = vehicle.eulerAngles.y;
+        if (Application.isPlaying)
+        {
+            SetupAudio(world);
+        }
         Debug.Log($"Journey of Dust environment ready: {world.GetComponentsInChildren<Renderer>().Length} renderers.");
     }
 
@@ -453,6 +1415,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GameObject terrainObject = new GameObject("Rolling desert terrain");
         terrainObject.transform.SetParent(parent, false);
         terrainObject.AddComponent<MeshFilter>().sharedMesh = terrain;
+        terrainObject.AddComponent<MeshCollider>().sharedMesh = terrain;
         MeshRenderer renderer = terrainObject.AddComponent<MeshRenderer>();
         renderer.sharedMaterial = sand;
     }
@@ -928,7 +1891,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     {
         Material dirt = LoadMaterial("VillageDirt");
         Material cropSoil = LoadMaterial("CropSoil");
-        Material cropLeaf = LoadMaterial("CropLeaf");
         Material irrigationWater = LoadMaterial("IrrigationWater");
         Material fruitRed = LoadMaterial("FruitRed");
         Material fruitOrange = LoadMaterial("FruitOrange");
@@ -963,8 +1925,14 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateFruitStall(parent, "West fruit stall", new Vector3(6f, 0f, 85f), wood, dirt, cream, rust, teal, sign, fruitMaterials);
         CreateFruitStall(parent, "East fruit stall", new Vector3(12f, 0f, 85f), wood, dirt, cream, teal, rust, sign, fruitMaterials);
         CreatePublicWashrooms(parent, new Vector3(23f, 0f, 86f), wall, roof, dark, teal, sign);
-        CreateCropPlot(parent, "West vegetable plot", new Vector3(24f, 0f, 99f), cropSoil, cropLeaf, irrigationWater, wood, sign);
-        CreateCropPlot(parent, "East vegetable plot", new Vector3(34f, 0f, 99f), cropSoil, cropLeaf, irrigationWater, wood, sign);
+        CreateCropPlot(parent, "West vegetable plot", new Vector3(24f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
+        CreateCropPlot(parent, "East vegetable plot", new Vector3(34f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
+        CreateSeedPickup(parent, "Wheat Seeds", FarmItemType.WheatSeeds, new Vector3(17f, 0f, 90f), wood, cream, fruitYellow);
+        CreateSeedPickup(parent, "Barley Seeds", FarmItemType.BarleySeeds, new Vector3(20.3f, 0f, 90f), wood, cream, fruitGreen);
+        CreateSeedPickup(parent, "Tomato Seeds", FarmItemType.TomatoSeeds, new Vector3(23.6f, 0f, 90f), wood, rust, fruitRed);
+        CreateSeedPickup(parent, "Cucumber Seeds", FarmItemType.CucumberSeeds, new Vector3(26.9f, 0f, 90f), wood, teal, fruitGreen);
+        CreateSeedPickup(parent, "Omani Pomegranate Seeds", FarmItemType.PomegranateSeeds, new Vector3(30.2f, 0f, 90f), wood, rust, fruitRed);
+        CreateWateringCanPickup(parent, new Vector3(33.5f, 0f, 90f), wood, metal, dark);
 
         villagers.Add(CreateVillager(
             parent, "Fruit vendor one", new Vector3(6f, 0f, 87f),
@@ -993,6 +1961,132 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         villagers.Add(CreateVillager(
             parent, "Fuel attendant", new Vector3(-10f, 0f, 80f),
             blue, scarf, skin, eyes, eyeWhite, cheeks, false, false, false, 0.9f, 0f));
+    }
+
+    private void CreateSeedPickup(
+        Transform parent,
+        string displayName,
+        FarmItemType item,
+        Vector3 position,
+        Material wood,
+        Material packetMaterial,
+        Material packetAccent)
+    {
+        float ground = GetTerrainHeight(position.x, position.z);
+        Transform tray = new GameObject($"{displayName} seed tray").transform;
+        tray.SetParent(parent, false);
+        tray.localPosition = new Vector3(position.x, ground, position.z);
+
+        CreateBox("Seed tray base", tray, wood, new Vector3(0f, 0.18f, 0f), new Vector3(2f, 0.28f, 1.25f));
+        CreateBox("Seed tray front lip", tray, wood, new Vector3(0f, 0.38f, -0.56f), new Vector3(2f, 0.18f, 0.12f));
+        CreateBox("Seed tray back lip", tray, wood, new Vector3(0f, 0.38f, 0.56f), new Vector3(2f, 0.18f, 0.12f));
+        CreateBox("Seed tray left lip", tray, wood, new Vector3(-0.94f, 0.38f, 0f), new Vector3(0.12f, 0.18f, 1.05f));
+        CreateBox("Seed tray right lip", tray, wood, new Vector3(0.94f, 0.38f, 0f), new Vector3(0.12f, 0.18f, 1.05f));
+        CreateBox("Seed tray label board", tray, wood, new Vector3(0f, 1.02f, -0.72f), new Vector3(2.15f, 0.56f, 0.12f));
+        CreateSignText(tray, $"{displayName} tray label", displayName.ToUpperInvariant(), new Vector3(0f, 1.02f, -0.79f), 18, 0.05f);
+
+        GameObject packet = CreateBox(
+            $"{displayName} seed packet",
+            tray,
+            packetMaterial,
+            new Vector3(0f, 0.58f, 0.04f),
+            new Vector3(0.46f, 0.48f, 0.12f));
+        CreateBox(
+            "Seed packet color panel",
+            packet.transform,
+            packetAccent,
+            new Vector3(0f, 0.08f, -0.54f),
+            new Vector3(0.34f, 0.14f, 0.035f));
+
+        farmPickups.Add(new FarmPickup
+        {
+            Type = item,
+            DisplayName = displayName,
+            Root = packet,
+            Position = new Vector3(position.x, ground, position.z)
+        });
+    }
+
+    private void CreateWateringCanPickup(Transform parent, Vector3 position, Material wood, Material warmMetal, Material dark)
+    {
+        float ground = GetTerrainHeight(position.x, position.z);
+        GameObject can = new GameObject("Watering can pickup");
+        can.transform.SetParent(parent, false);
+        can.transform.localPosition = new Vector3(position.x, ground, position.z);
+        CreateBox("Watering can wooden stand", can.transform, wood, new Vector3(0f, 0.12f, 0f), new Vector3(1.25f, 0.22f, 0.8f));
+        CreateShape("Watering can body", can.transform, warmMetal, PrimitiveType.Cylinder, new Vector3(0f, 0.62f, 0f), new Vector3(0.72f, 0.42f, 0.56f), new Vector3(0f, 0f, 90f));
+        CreateShape("Watering can top", can.transform, warmMetal, PrimitiveType.Cylinder, new Vector3(0f, 1.02f, 0f), new Vector3(0.24f, 0.08f, 0.24f));
+        CreateShape("Watering can handle", can.transform, dark, PrimitiveType.Capsule, new Vector3(0f, 1.12f, -0.08f), new Vector3(0.08f, 0.34f, 0.08f), new Vector3(0f, 0f, 90f));
+        CreateShape("Watering can spout", can.transform, warmMetal, PrimitiveType.Capsule, new Vector3(0.48f, 0.72f, 0f), new Vector3(0.12f, 0.34f, 0.12f), new Vector3(0f, 0f, -60f));
+        farmPickups.Add(new FarmPickup
+        {
+            Type = FarmItemType.WateringCan,
+            DisplayName = "Watering Can",
+            Root = can,
+            Position = new Vector3(position.x, ground, position.z)
+        });
+    }
+
+    private void CreateHeldItemModels(
+        Material packetCream,
+        Material packetRust,
+        Material packetTeal,
+        Material packetBlue,
+        Material metal,
+        Material fruitRed)
+    {
+        Material[] packetMaterials = { null, packetCream, packetCream, packetRust, packetTeal, fruitRed };
+        heldItemModels = new GameObject[7];
+        for (int item = 1; item < heldItemModels.Length; item++)
+        {
+            GameObject model = new GameObject($"{GetItemDisplayName((FarmItemType)item)} held model");
+            model.transform.SetParent(farmer.RightArm, false);
+            model.transform.localPosition = new Vector3(0f, -0.49f, 0.12f);
+            if ((FarmItemType)item == FarmItemType.WateringCan)
+            {
+                CreateShape("Held watering can body", model.transform, metal, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.28f, 0.19f, 0.22f), new Vector3(0f, 0f, 90f));
+                CreateShape("Held watering can handle", model.transform, packetBlue, PrimitiveType.Capsule, new Vector3(0f, 0.18f, -0.05f), new Vector3(0.05f, 0.16f, 0.05f), new Vector3(0f, 0f, 90f));
+                CreateShape("Held watering can spout", model.transform, metal, PrimitiveType.Capsule, new Vector3(0.25f, 0.03f, 0f), new Vector3(0.05f, 0.18f, 0.05f), new Vector3(0f, 0f, -60f));
+            }
+            else
+            {
+                CreateBox("Held seed packet", model.transform, packetMaterials[item], new Vector3(0f, 0.03f, 0f), new Vector3(0.22f, 0.28f, 0.07f));
+                CreateBox("Held seed packet label", model.transform, packetCream, new Vector3(0f, 0.02f, 0.039f), new Vector3(0.14f, 0.08f, 0.008f));
+            }
+
+            foreach (Collider collider in model.GetComponentsInChildren<Collider>(true))
+            {
+                collider.enabled = false;
+            }
+
+            model.SetActive(false);
+            heldItemModels[item] = model;
+        }
+
+        UpdateHeldItem();
+    }
+
+    private void UpdateHeldItem()
+    {
+        if (heldItemModels == null)
+        {
+            return;
+        }
+
+        foreach (GameObject model in heldItemModels)
+        {
+            if (model != null)
+            {
+                model.SetActive(false);
+            }
+        }
+
+        int item = (int)inventory[selectedInventorySlot];
+        heldItem = item > 0 && item < heldItemModels.Length ? heldItemModels[item] : null;
+        if (heldItem != null && farmer != null && farmer.Root.gameObject.activeSelf)
+        {
+            heldItem.SetActive(true);
+        }
     }
 
     private static void CreateDirtPath(
@@ -1199,7 +2293,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         string name,
         Vector3 center,
         Material soil,
-        Material leaves,
         Material water,
         Material wood,
         Material sign)
@@ -1208,17 +2301,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         plot.SetParent(parent, false);
         plot.localPosition = Vector3.zero;
         CreateGroundPatch(plot, "Cultivated soil bed", soil, center, 8.5f, 9.2f, 0.07f, 6);
-        for (int row = -1; row <= 1; row++)
-        {
-            float rowX = center.x + row * 2.25f;
-            for (int plant = 0; plant < 5; plant++)
-            {
-                float plantZ = center.z - 3.3f + plant * 1.6f;
-                float ground = GetTerrainHeight(rowX, plantZ) + 0.16f;
-                CreateShape("Crop stem", plot, leaves, PrimitiveType.Capsule, new Vector3(rowX, ground + 0.18f, plantZ), new Vector3(0.12f, 0.24f, 0.12f));
-                CreateShape("Leafy vegetable", plot, leaves, PrimitiveType.Sphere, new Vector3(rowX, ground + 0.38f, plantZ), new Vector3(0.55f, 0.28f, 0.48f));
-            }
-        }
 
         for (int channel = -1; channel <= 1; channel += 2)
         {
@@ -1346,12 +2428,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         for (int side = -1; side <= 1; side += 2)
         {
-            CreateShape($"{name} eye", head, eyes, PrimitiveType.Sphere, new Vector3(side * 0.105f, 0.17f, 0.315f), new Vector3(0.075f, 0.085f, 0.04f));
-            CreateShape($"{name} eye glint", head, eyeWhite, PrimitiveType.Sphere, new Vector3(side * 0.105f - 0.018f, 0.195f, 0.35f), new Vector3(0.025f, 0.027f, 0.012f));
-            CreateShape($"{name} cheek", head, cheeks, PrimitiveType.Sphere, new Vector3(side * 0.18f, -0.015f, 0.29f), new Vector3(0.085f, 0.045f, 0.025f));
+            CreateShape($"{name} eye", head, eyes, PrimitiveType.Sphere, new Vector3(side * 0.093f, 0.18f, 0.19f), new Vector3(0.06f, 0.065f, 0.035f));
+            CreateShape($"{name} eye glint", head, eyeWhite, PrimitiveType.Sphere, new Vector3(side * 0.093f - 0.015f, 0.192f, 0.21f), new Vector3(0.02f, 0.022f, 0.01f));
+            CreateShape($"{name} cheek", head, cheeks, PrimitiveType.Sphere, new Vector3(side * 0.105f, -0.015f, 0.093f), new Vector3(0.048f, 0.032f, 0.024f));
         }
-        CreateShape($"{name} nose", head, skin, PrimitiveType.Sphere, new Vector3(0f, 0.06f, 0.34f), new Vector3(0.065f, 0.085f, 0.06f));
-        CreateShape($"{name} smile", head, eyes, PrimitiveType.Sphere, new Vector3(0f, -0.105f, 0.326f), new Vector3(0.12f, 0.025f, 0.018f));
+        CreateShape($"{name} nose", head, skin, PrimitiveType.Sphere, new Vector3(0f, 0.055f, 0.197f), new Vector3(0.05f, 0.065f, 0.045f));
+        CreateShape($"{name} smile", head, eyes, PrimitiveType.Sphere, new Vector3(0f, -0.015f, 0.138f), new Vector3(0.08f, 0.018f, 0.012f));
 
         Transform leftArm = CreateVillagerArm(rootObject.transform, name, -1, robe, skin);
         Transform rightArm = CreateVillagerArm(rootObject.transform, name, 1, robe, skin);
@@ -1590,6 +2672,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         foreach (VillagerRig villager in villagers)
         {
             float phase = time * (villager.IsChild ? 2.2f : 0.9f) + villager.Phase;
+            bool walking = villager.WanderRadius > 0f;
+            float gaitPhase = time * (villager.IsChild ? 7.2f : 5.8f) + villager.Phase;
             if (villager.WanderRadius > 0f)
             {
                 float path = time * (villager.IsChild ? 0.95f : 0.34f) + villager.Phase;
@@ -1600,16 +2684,18 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 villager.Root.localRotation = Quaternion.LookRotation(direction, Vector3.up);
             }
 
-            float bounce = villager.IsChild ? Mathf.Abs(Mathf.Sin(phase * 1.4f)) * 0.06f : Mathf.Sin(phase) * 0.022f;
+            float bounce = villager.IsChild
+                ? Mathf.Abs(Mathf.Sin(gaitPhase * 2f)) * 0.045f
+                : walking ? Mathf.Abs(Mathf.Sin(gaitPhase * 2f)) * 0.022f : Mathf.Sin(phase) * 0.006f;
             villager.Torso.localPosition = villager.TorsoHome + Vector3.up * bounce;
             villager.Head.localRotation = Quaternion.Euler(
                 Mathf.Sin(phase * 0.55f) * 3f,
                 Mathf.Sin(phase * 0.38f) * 12f,
                 Mathf.Sin(phase * 0.42f) * 2f);
             float gesture = villager.Gestures ? Mathf.Max(0f, Mathf.Sin(phase * 0.55f)) : 0f;
-            villager.LeftArm.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(phase * 0.7f) * 7f + gesture * 12f);
-            villager.RightArm.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(phase * 0.7f) * 7f - gesture * 24f);
-            float step = villager.IsChild ? Mathf.Sin(phase * 1.6f) * 29f : Mathf.Sin(phase * 0.45f) * 4f;
+            float step = walking ? Mathf.Sin(gaitPhase) * (villager.IsChild ? 30f : 24f) : 0f;
+            villager.LeftArm.localRotation = Quaternion.Euler(-step * 0.72f, 0f, gesture * 12f);
+            villager.RightArm.localRotation = Quaternion.Euler(step * 0.72f, 0f, -gesture * 24f);
             villager.LeftLeg.localRotation = Quaternion.Euler(step, 0f, 0f);
             villager.RightLeg.localRotation = Quaternion.Euler(-step, 0f, 0f);
         }
@@ -1640,6 +2726,14 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GameObject root = new GameObject("Traveler SUV");
         root.transform.SetParent(parent, false);
         root.transform.position = new Vector3(0f, 0.15f, -8f);
+        Rigidbody rigidbody = root.AddComponent<Rigidbody>();
+        rigidbody.isKinematic = true;
+        rigidbody.useGravity = false;
+        rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
+        BoxCollider vehicleCollider = root.AddComponent<BoxCollider>();
+        vehicleCollider.center = new Vector3(0f, 1.25f, 0f);
+        vehicleCollider.size = new Vector3(2.5f, 2.5f, 4.8f);
 
         CreateRoundedBox("Chassis", root.transform, dark, new Vector3(0f, 0.75f, 0f), new Vector3(2.35f, 0.45f, 4.35f));
         CreateRoundedBox("Body", root.transform, body, new Vector3(0f, 1.12f, 0f), new Vector3(2.45f, 0.72f, 4.6f));
@@ -1668,6 +2762,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateBox("Right mirror arm", root.transform, dark, new Vector3(1.22f, 1.75f, 0.55f), new Vector3(0.32f, 0.08f, 0.08f));
         CreateBox("Left mirror", root.transform, body, new Vector3(-1.4f, 1.78f, 0.55f), new Vector3(0.24f, 0.2f, 0.28f));
         CreateBox("Right mirror", root.transform, body, new Vector3(1.4f, 1.78f, 0.55f), new Vector3(0.24f, 0.2f, 0.28f));
+        Transform driverDoor = new GameObject("Driver door hinge").transform;
+        driverDoor.SetParent(root.transform, false);
+        driverDoor.localPosition = new Vector3(-1.22f, 1.23f, -1.16f);
+        CreateBox("Driver door", driverDoor, body, new Vector3(-0.02f, 0f, 0.6f), new Vector3(0.12f, 0.88f, 1.22f));
+        CreateBox("Driver door window", driverDoor, glass, new Vector3(-0.01f, 0.52f, 0.58f), new Vector3(0.07f, 0.42f, 0.98f));
         CreateCylinder("Spare tire", root.transform, tire, new Vector3(0f, 1.35f, -2.5f), new Vector3(0.9f, 0.27f, 0.9f), new Vector3(90f, 0f, 0f), animatedWheels, false);
         CreateCylinder("Spare tire hub", root.transform, metal, new Vector3(0f, 1.35f, -2.66f), new Vector3(0.38f, 0.12f, 0.38f), new Vector3(90f, 0f, 0f), animatedWheels, false);
         CreateRoundedBox("Left door handle", root.transform, metal, new Vector3(-1.24f, 1.43f, -0.45f), new Vector3(0.08f, 0.07f, 0.42f));
@@ -1722,8 +2821,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     {
         const float signX = -7.2f;
         const float signZ = 18f;
-        const float signWidth = 4.8f;
-        const float signHeight = 1.95f;
+        const float signWidth = 5.8f;
+        const float signHeight = 2.35f;
         float groundY = GetTerrainHeight(signX, signZ);
         float centerY = groundY + 3.65f;
 
@@ -1742,7 +2841,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         for (int side = -1; side <= 1; side += 2)
         {
-            float postX = signX + side * 1.75f;
+            float postX = signX + side * 2.18f;
             CreateBox(
                 "Galvanized roadside sign post",
                 parent,
@@ -1768,7 +2867,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     "Sign panel fixing bolt",
                     parent,
                     steelMaterial,
-                    new Vector3(signX + side * 2.15f, centerY + vertical * 0.77f, signZ - 0.15f),
+                    new Vector3(signX + side * 2.62f, centerY + vertical * 0.92f, signZ - 0.15f),
                     new Vector3(0.045f, 0.035f, 0.045f),
                     new Vector3(90f, 0f, 0f),
                     null,
@@ -1781,12 +2880,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             parent,
             steelMaterial,
             new Vector3(signX, centerY - 0.58f, signZ + 0.2f),
-            new Vector3(4.7f, 0.12f, 0.16f));
+            new Vector3(5.7f, 0.12f, 0.16f));
 
         float textZ = signZ - 0.145f;
-        CreateSignText(parent, "Welcome to Haima heading", "WELCOME TO", new Vector3(signX, centerY + 0.59f, textZ), 48, 0.19f);
-        CreateSignText(parent, "Haima sign name", "HAIMA", new Vector3(signX, centerY + 0.02f, textZ), 96, 0.36f);
-        CreateSignText(parent, "Adam distance", "ADAM  -  320 KM", new Vector3(signX, centerY - 0.62f, textZ), 48, 0.16f);
+        CreateSignText(parent, "Welcome to Haima heading", "WELCOME TO", new Vector3(signX, centerY + 0.72f, textZ), 46, 0.18f);
+        CreateSignText(parent, "Haima sign name", "HAIMA", new Vector3(signX, centerY + 0.12f, textZ), 58, 0.19f);
+        CreateSignText(parent, "Adam distance", "ADAM  -  320 KM", new Vector3(signX, centerY - 0.72f, textZ), 38, 0.13f);
     }
 
     private static void CreateSignText(
@@ -1966,6 +3065,185 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         triangles.Add(first + 1);
     }
 
+    private void SetupAudio(Transform world)
+    {
+        if (sceneCamera.GetComponent<AudioListener>() == null)
+        {
+            sceneCamera.gameObject.AddComponent<AudioListener>();
+        }
+
+        musicAudioSource = CreateLoopingAudioSource(
+            world.gameObject,
+            CreateAmbientMusicClip(),
+            false,
+            musicVolume,
+            0f,
+            0f);
+
+        GameObject crowdObject = new GameObject("Town crowd ambience");
+        crowdObject.transform.SetParent(world, false);
+        crowdObject.transform.localPosition = new Vector3(22f, 1.5f, 82f);
+        CreateLoopingAudioSource(
+            crowdObject,
+            CreateCrowdChatterClip(),
+            true,
+            0.32f,
+            8f,
+            90f);
+
+        engineAudioSource = CreateLoopingAudioSource(
+            vehicle.gameObject,
+            CreateEngineLoopClip(),
+            true,
+            0f,
+            5f,
+            42f);
+        engineAudioSource.Stop();
+    }
+
+    private static AudioSource CreateLoopingAudioSource(
+        GameObject owner,
+        AudioClip clip,
+        bool spatial,
+        float volume,
+        float minDistance,
+        float maxDistance)
+    {
+        AudioSource source = owner.AddComponent<AudioSource>();
+        source.clip = clip;
+        source.loop = true;
+        source.playOnAwake = false;
+        source.spatialBlend = spatial ? 1f : 0f;
+        source.dopplerLevel = 0f;
+        source.volume = volume;
+        source.minDistance = minDistance;
+        source.maxDistance = maxDistance;
+        source.rolloffMode = AudioRolloffMode.Linear;
+        source.Play();
+        return source;
+    }
+
+    private static AudioClip CreateAmbientMusicClip()
+    {
+        const int sampleRate = 22050;
+        const float duration = 16f;
+        float[] roots = { 146.83f, 110f, 130.81f, 98f };
+        float[] thirds = { 174.61f, 138.59f, 164.81f, 123.47f };
+        float[] fifths = { 220f, 164.81f, 196f, 146.83f };
+        float[] sevenths = { 261.63f, 207.65f, 246.94f, 185f };
+        float[] samples = new float[sampleRate * (int)duration];
+        for (int i = 0; i < samples.Length; i++)
+        {
+            float time = i / (float)sampleRate;
+            int chord = (int)(time / 4f) % roots.Length;
+            float chordTime = time % 4f;
+            float pad = SampleMusicChord(chord, time, roots, thirds, fifths, sevenths);
+            if (chordTime < 0.24f)
+            {
+                float previous = SampleMusicChord((chord + roots.Length - 1) % roots.Length, time, roots, thirds, fifths, sevenths);
+                pad = Mathf.Lerp(previous, pad, Mathf.SmoothStep(0f, 1f, chordTime / 0.24f));
+            }
+
+            float pluckTime = time % 1.5f;
+            int note = (chord + (int)(time / 1.5f)) % roots.Length;
+            float pluck = Mathf.Sin(2f * Mathf.PI * roots[note] * 2f * time)
+                * Mathf.Exp(-2.2f * pluckTime)
+                * 0.16f;
+            float edgeFade = Mathf.Clamp01(time / 0.25f) * Mathf.Clamp01((duration - time) / 0.25f);
+            samples[i] = Mathf.Clamp((pad * 0.72f + pluck) * edgeFade, -1f, 1f);
+        }
+
+        return CreateProceduralClip("Soft desert evening music", samples, sampleRate);
+    }
+
+    private static float SampleMusicChord(
+        int chord,
+        float time,
+        float[] roots,
+        float[] thirds,
+        float[] fifths,
+        float[] sevenths)
+    {
+        float slowDrift = 1f + Mathf.Sin(time * 0.31f) * 0.002f;
+        return Mathf.Sin(2f * Mathf.PI * roots[chord] * time * slowDrift) * 0.38f
+            + Mathf.Sin(2f * Mathf.PI * thirds[chord] * time * slowDrift) * 0.27f
+            + Mathf.Sin(2f * Mathf.PI * fifths[chord] * time * slowDrift) * 0.21f
+            + Mathf.Sin(2f * Mathf.PI * sevenths[chord] * time * slowDrift) * 0.14f;
+    }
+
+    private static AudioClip CreateCrowdChatterClip()
+    {
+        const int sampleRate = 22050;
+        const float duration = 8f;
+        float[] voicePitches = { 112f, 148f, 178f, 124f, 202f };
+        float[] syllableRates = { 1.23f, 1.61f, 1.42f, 1.87f, 1.34f };
+        float[] voiceOffsets = { 0.1f, 0.63f, 0.34f, 0.82f, 0.48f };
+        float[] samples = new float[sampleRate * (int)duration];
+        uint randomState = 0x5eed1234u;
+        float lowNoise = 0f;
+        for (int i = 0; i < samples.Length; i++)
+        {
+            float time = i / (float)sampleRate;
+            float noise = NextNoise(ref randomState);
+            lowNoise += (noise - lowNoise) * 0.035f;
+            float murmur = lowNoise * 0.12f + noise * 0.025f;
+            for (int voice = 0; voice < voicePitches.Length; voice++)
+            {
+                float syllablePhase = (time * syllableRates[voice] + voiceOffsets[voice]) % 1f;
+                float syllable = Mathf.Sin(Mathf.PI * syllablePhase);
+                syllable *= syllable;
+                float vibrato = Mathf.Sin(2f * Mathf.PI * (1.7f + voice * 0.13f) * time + voiceOffsets[voice]) * 2.5f;
+                float pitch = voicePitches[voice] + vibrato;
+                float voiceSound = Mathf.Sin(2f * Mathf.PI * pitch * time)
+                    + Mathf.Sin(2f * Mathf.PI * pitch * 2.1f * time) * 0.28f
+                    + Mathf.Sin(2f * Mathf.PI * pitch * 3.4f * time) * 0.12f;
+                murmur += syllable * (voiceSound * 0.035f + lowNoise * 0.09f);
+            }
+
+            float edgeFade = Mathf.Clamp01(time / 0.2f) * Mathf.Clamp01((duration - time) / 0.2f);
+            samples[i] = Mathf.Clamp(murmur * edgeFade, -1f, 1f);
+        }
+
+        return CreateProceduralClip("Distant town conversations", samples, sampleRate);
+    }
+
+    private static AudioClip CreateEngineLoopClip()
+    {
+        const int sampleRate = 22050;
+        const float duration = 1f;
+        float[] samples = new float[sampleRate * (int)duration];
+        for (int i = 0; i < samples.Length; i++)
+        {
+            float time = i / (float)sampleRate;
+            float phase = 2f * Mathf.PI * 58f * time;
+            float ignition = 1f + Mathf.Sin(2f * Mathf.PI * 3f * time) * 0.08f;
+            samples[i] = (Mathf.Sin(phase) * 0.48f
+                + Mathf.Sin(phase * 2f + 0.12f) * 0.24f
+                + Mathf.Sin(phase * 3f + 0.25f) * 0.12f) * ignition;
+        }
+
+        return CreateProceduralClip("Low, steady SUV engine", samples, sampleRate);
+    }
+
+    private static float NextNoise(ref uint state)
+    {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        return (state & 0x7fffffffu) / (float)0x7fffffffu * 2f - 1f;
+    }
+
+    private static AudioClip CreateProceduralClip(string name, float[] samples, int sampleRate)
+    {
+        AudioClip clip = AudioClip.Create(name, samples.Length, 1, sampleRate, false);
+        if (!clip.SetData(samples, 0))
+        {
+            throw new InvalidOperationException($"Could not create the '{name}' audio loop.");
+        }
+
+        return clip;
+    }
+
     private static Camera CreateCamera(Transform parent)
     {
         GameObject cameraObject = new GameObject("Main Camera");
@@ -2105,6 +3383,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         box.transform.localRotation = Quaternion.Euler(rotation);
         box.AddComponent<MeshFilter>().sharedMesh = GetRoundedBoxMesh();
         box.AddComponent<MeshRenderer>().sharedMaterial = material;
+        if (parent.name != "Traveler SUV")
+        {
+            box.AddComponent<MeshCollider>().sharedMesh = GetRoundedBoxMesh();
+        }
         return box;
     }
 
@@ -2180,7 +3462,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Collider collider = instance.GetComponent<Collider>();
         if (collider != null)
         {
-            collider.enabled = false;
+            collider.enabled = !IsPassThroughPlantName(name);
         }
         instance.GetComponent<Renderer>().sharedMaterial = material;
         return instance;

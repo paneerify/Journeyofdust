@@ -11,6 +11,14 @@
   box-sizing: border-box;
 }
 
+@font-face {
+  font-family: "Prata";
+  src: url("./UnityDesktop/Assets/Resources/Fonts/Prata-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 html,
 body {
   width: 100%;
@@ -420,8 +428,8 @@ button {
 
 .arrival-location h2 {
   margin: 0;
-  font: 700 clamp(1.9rem, 3.8vw, 2.7rem)/0.96 Arial, sans-serif;
-  letter-spacing: 0.08em;
+  font: 700 clamp(1.55rem, 3.2vw, 2.15rem)/0.96 Arial, sans-serif;
+  letter-spacing: 0.06em;
 }
 
 .arrival-location__arabic {
@@ -631,11 +639,10 @@ button {
 .brand {
   position: absolute;
   z-index: 3;
-  top: 10%;
-  left: 50%;
-  width: min(90%, 760px);
-  transform: translateX(-50%);
-  text-align: center;
+  top: 7%;
+  left: 4%;
+  width: min(82%, 620px);
+  text-align: left;
   text-shadow: 0 3px 18px rgba(83, 41, 44, 0.5), 0 8px 36px rgba(0, 0, 0, 0.44);
 }
 
@@ -655,13 +662,14 @@ button {
 h1 {
   display: flex;
   align-items: baseline;
-  justify-content: center;
-  gap: clamp(12px, 1.8vw, 22px);
+  justify-content: flex-start;
+  gap: clamp(8px, 1vw, 14px);
   margin: 0;
   color: #fff2c9;
-  font-size: clamp(3.2rem, 7vw, 6.8rem);
+  font-family: "Prata", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 3.8vw, 3.5rem);
   font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   line-height: 0.82;
   text-transform: uppercase;
   animation: title-glow 5.5s ease-in-out 1.4s infinite alternate;
@@ -681,7 +689,7 @@ h1 .of {
   align-items: center;
   justify-content: center;
   width: min(300px, 46%);
-  margin: 28px auto 0;
+  margin: 28px 0 0;
   opacity: 0.7;
 }
 
@@ -1025,7 +1033,7 @@ dialog > p:not(.dialog-kicker) {
 @media (max-width: 600px) {
   h1 {
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 7px;
     line-height: 0.72;
   }

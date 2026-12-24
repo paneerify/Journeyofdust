@@ -15,6 +15,12 @@ const villageChiefContinueButton = document.querySelector(".village-chief-contin
 const unityExperience = document.getElementById("unity-experience");
 const unityCanvas = document.getElementById("unity-canvas");
 const unityStatus = document.getElementById("unity-status");
+unityCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
+unityCanvas.addEventListener("keydown", (event) => {
+  if (event.key === "Tab") {
+    event.preventDefault();
+  }
+});
 const exploreControls = document.getElementById("explore-controls");
 const exploreTalkButton = document.getElementById("explore-talk");
 const storyDialogue = document.getElementById("story-dialogue");

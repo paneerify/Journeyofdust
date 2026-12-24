@@ -31,7 +31,7 @@ public static class JourneyOfDustProjectSetup
         {
             new EditorBuildSettingsScene(ScenePath, true)
         };
-        Debug.Log("Journey of Dust starter scene created. Press Play to drive the SUV.");
+        Debug.Log("Journey of Dust starter scene created. Press Play to explore and drive the SUV.");
     }
 
     [MenuItem("Journey of Dust/Validate Scene Generation")]
@@ -64,6 +64,7 @@ public static class JourneyOfDustProjectSetup
         int cropPlotCount = 0;
         int marketChildCount = 0;
         int hijabiWomenCount = 0;
+        int villageHouseCount = 0;
         bool hasCamel = false;
         bool hasFuelStation = false;
         bool hasWashrooms = false;
@@ -73,9 +74,18 @@ public static class JourneyOfDustProjectSetup
         bool hasFamilyBedroom = false;
         bool hasFamilyPortrait = false;
         bool hasWife = false;
+        bool hasControlledFarmer = false;
+        bool hasWashroomSink = false;
         foreach (Transform generated in root.GetComponentsInChildren<Transform>(true))
         {
-            if (generated.name == "Cream village goat"
+            if (generated.name == "West edge home"
+                || generated.name == "East road home"
+                || generated.name == "West market home"
+                || generated.name == "South market home")
+            {
+                villageHouseCount++;
+            }
+            else if (generated.name == "Cream village goat"
                 || generated.name == "Chestnut village goat"
                 || generated.name == "Little village goat")
             {
@@ -121,6 +131,15 @@ public static class JourneyOfDustProjectSetup
             {
                 hasFamilyPortrait = true;
             }
+            else if (generated.name == "Farmer")
+            {
+                hasControlledFarmer = true;
+                villagerCount++;
+            }
+            else if (generated.name == "Ladies washroom sink basin")
+            {
+                hasWashroomSink = true;
+            }
             else if (generated.name == "Wife")
             {
                 hasWife = true;
@@ -141,8 +160,7 @@ public static class JourneyOfDustProjectSetup
                 fruitVendorCount++;
                 villagerCount++;
             }
-            else if (generated.name == "Farmer"
-                || generated.name == "Playing child"
+            else if (generated.name == "Playing child"
                 || generated.name == "Village neighbor"
                 || generated.name == "Fuel attendant")
             {
@@ -165,17 +183,22 @@ public static class JourneyOfDustProjectSetup
             || !hasPetCat
             || !hasFamilyBedroom
             || !hasFamilyPortrait
-            || !hasWife)
+            || !hasWife
+            || !hasControlledFarmer
+            || !hasWashroomSink
+            || villageHouseCount != 4)
         {
             throw new InvalidOperationException(
                 $"Village center is incomplete: {goatCount} goats, camel: {hasCamel}, {villagerCount} villagers, " +
                 $"{fruitStallCount} fruit stalls, {fruitVendorCount} fruit vendors, {cropPlotCount} crop plots, " +
+                $"{villageHouseCount} extra homes, " +
                 $"fuel station: {hasFuelStation}, washrooms: {hasWashrooms}, two-storey home: {hasTwoStoreyHome}, " +
                 $"balcony: {hasBalcony}, pet cat: {hasPetCat}, family bedroom: {hasFamilyBedroom}, " +
-                $"family portrait: {hasFamilyPortrait}, wife: {hasWife}.");
+                $"family portrait: {hasFamilyPortrait}, wife: {hasWife}, controlled farmer: {hasControlledFarmer}, " +
+                $"washroom sink: {hasWashroomSink}.");
         }
 
-        Debug.Log($"Scene generation validated: {renderers.Length} renderers, lived-in two-storey home and bedroom, interactive wife, pet cat, village market, fuel station, washrooms, crop plots, 3 goats, 1 camel, and 11 villagers.");
+        Debug.Log($"Scene generation validated: {renderers.Length} renderers, lived-in two-storey home and bedroom, interactive farmer and wife, 4 extra homes, pet cat, village market, fuel station, usable washrooms, crop plots, 3 goats, 1 camel, and 11 villagers.");
     }
 
     [MenuItem("Journey of Dust/Build Linux Player")]

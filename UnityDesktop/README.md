@@ -1,21 +1,27 @@
 # Journey of Dust - Unity desktop prototype
 
-The Unity village continues the browser story as its playable world. Start with **Begin expedition** and complete the village-chief conversation; the game then transitions directly into the drivable village.
+The Unity WebGL village is the playable continuation after the browser's 50°C+ opening cutscene. The earlier scripted travel and family scenes are replaced by the drivable game, where you can explore Haima and meet its villagers.
 
 ## Play the combined browser game
 
 From the repository root, run `python3 serve_preview.py` and open <http://127.0.0.1:8767/>. Do not open `index.html` directly as a `file://` URL: browsers require HTTP to load the Unity WebGL player. The preview server supplies the gzip response headers required by the compressed Unity build.
 
-The story transitions into the Unity village in the same page, with no second player window or alternate game menu. Use **WASD** or the arrow keys to drive; stop near the home and press **E** to talk with the wife.
+The story transitions into the Unity village in the same page, with no second player window or alternate game menu. Walk with **WASD** or the arrow keys. Press **E** beside the SUV to get in or out; while driving, **WASD** or the arrow keys steer and move the car. Stop before exiting. Press **E** at the family-home or public-washroom doors to enter, and use **E** near furnishings, the sink, or washroom stall to interact.
+
+## Share the browser game with a collaborator
+
+The WebGL build runs in a regular browser; collaborators do not need a Unity Web Player or Unity Editor just to play it. After pulling the shared repository, they need Python 3 and can run `python3 serve_preview.py` from the `Journeyofdust` project folder, then open <http://127.0.0.1:8767/> on their own computer. This localhost preview is not a shared live URL.
+
+The Unity Editor is only needed to change the Unity scene or rebuild the WebGL player. After rebuilding, update the checked-in `web-unity/Build` files as described below so collaborators get the new gameplay in their browser.
 
 ## Open and play
 
 1. Install Unity 6.3.31f1 or a compatible later Unity Editor using Unity Hub.
 2. In Unity Hub, choose **Add project from disk** and select this `UnityDesktop` folder.
 3. Let Unity import the assets and create the starter scene.
-4. Press **Play** to generate the desert scene and drive with **WASD** or the arrow keys.
+4. Press **Play** to generate the desert scene. Walk with **WASD** or the arrow keys and press **E** near the SUV to drive.
 
-The desert environment is generated from `Assets/Scripts/JourneyOfDustScene.cs`. It uses tiled sand/asphalt textures and normal maps, soft sunset shadows, and a lived-in two-storey sandstone home with wide windows that reveal a furnished upstairs bedroom, family portraits, a child's drawing, a stocked book shelf, cozy living-room furnishings, a cluttered balcony, and a small animated pet cat. Stop near the home and press **E** to talk with the wife; press **E** again to continue her conversation. The scene also has roadside scrub, a grounded reflective Haima sign on galvanized supports, ringed date-palm trunks with feathered fronds, and a detailed SUV with spinning wheels. A village-center dirt lane connects striped fruit stalls, a small fuel station, public washrooms, and irrigated vegetable plots. Vendors tend their stalls, hijabi women talk with animated gestures, and children run around the market; the household and village neighbor remain active too. Three goats and a saddled camel amble nearby. The villagers and animals are built from rounded procedural models, so no external model downloads are required. To recreate the bootstrap scene in the Editor, use **Journey of Dust > Create or Reset Starter Scene**. Use **Journey of Dust > Validate Scene Generation** to check the generated meshes, materials, camera, home, market, facilities, villagers, and animals.
+The desert environment is generated from `Assets/Scripts/JourneyOfDustScene.cs`. It uses tiled sand/asphalt textures and normal maps, soft sunset shadows, and a lived-in two-storey sandstone home with a furnished bedroom, family portraits, a child's drawing, a stocked book shelf, cozy living-room furnishings, a cluttered balcony, and a small animated pet cat. Enter the home to interact with the tea, toys, books, pantry, family portrait, and lantern; stop near the wife to talk. Four additional homes surround the village. The detailed SUV can be entered and driven, and the public washroom has an interior with usable sink and stall interactions. The scene also has roadside scrub, a readable Haima sign on galvanized supports, ringed date-palm trunks with feathered fronds, and a village-center dirt lane connecting striped fruit stalls, a small fuel station, and irrigated vegetable plots. Vendors tend their stalls, hijabi women talk with animated gestures, and children run around the market; the household and village neighbor remain active too. Three goats and a saddled camel amble nearby. The villagers and animals are built from rounded procedural models, so no external model downloads are required. To recreate the bootstrap scene in the Editor, use **Journey of Dust > Create or Reset Starter Scene**. Use **Journey of Dust > Validate Scene Generation** to check the generated meshes, materials, camera, homes, market, facilities, villagers, and animals.
 
 ## Build a desktop player
 

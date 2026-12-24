@@ -7,7 +7,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const string GeneratedRootName = "Generated World";
     private const float HomeX = 14f;
     private const float HomeZ = 62f;
-    private const float WifeInteractionDistance = 6.5f;
+    private const float WashroomX = 23f;
+    private const float WashroomZ = 86f;
+    private const float WifeInteractionDistance = 2.2f;
+    private const float InteractionDistance = 2.5f;
+    private const float VehicleInteractionDistance = 4f;
+    private const float WalkingSpeed = 4.5f;
     private static readonly string[] WifeDialogue =
     {
         "You made it home. I kept some tea warm for you.",
@@ -16,12 +21,26 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     };
 
     private Transform vehicle;
+    private VillagerRig controlledFarmer;
     private VillagerRig wife;
     private Camera sceneCamera;
+    private Light homeLantern;
     private Vector3 cameraVelocity;
+    private Vector3 farmerMoveDirection;
     private float driveSpeed;
+    private float walkingPhase;
     private int wifeDialogueLine = -1;
+    private int washroomDoorSide = 1;
+    private bool isDriving;
+    private bool isInsideHome;
+    private bool isInsideWashroom;
+    private bool homeLanternOn = true;
+    private string interactionPrompt = string.Empty;
+    private string interactionMessage = string.Empty;
+    private float interactionMessageUntil;
     private readonly List<Transform> wheels = new List<Transform>();
+    private readonly List<HomeInteraction> homeInteractions = new List<HomeInteraction>();
+    private readonly List<HomeInteraction> washroomInteractions = new List<HomeInteraction>();
     private static Mesh roundedBoxMesh;
     private static Mesh palmCanopyMesh;
     private GUIStyle titleStyle;
@@ -76,6 +95,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         public float Phase;
     }
 
+    private sealed class HomeInteraction
+    {
+        public Vector3 Position;
+        public string Prompt;
+        public Action Action;
+    }
+
     private void Awake()
     {
         if (transform.Find(GeneratedRootName) == null)
@@ -89,32 +115,52 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void Update()
     {
-        if (vehicle == null)
+        if (vehicle == null || controlledFarmer == null)
         {
             return;
         }
 
-        bool wifeNearby = IsWifeInRange();
         if (Input.GetKeyDown(KeyCode.E))
         {
-            if (wifeDialogueLine >= 0)
-            {
-                wifeDialogueLine = wifeDialogueLine + 1 < WifeDialogue.Length ? wifeDialogueLine + 1 : -1;
-            }
-            else if (wifeNearby)
-            {
-                wifeDialogueLine = 0;
-                driveSpeed = 0f;
-            }
+            HandleInteraction();
         }
 
         if (wifeDialogueLine >= 0)
         {
             driveSpeed = 0f;
             UpdateVillageLife();
+            RefreshInteractionPrompt();
             return;
         }
 
+        if (isDriving)
+        {
+            UpdateVehicleControls();
+        }
+        else
+        {
+            UpdateFarmerControls();
+        }
+
+        UpdateVillageLife();
+        UpdateFarmerAnimation();
+        RefreshInteractionPrompt();
+    }
+
+    private bool IsWifeInRange()
+    {
+        if (wife == null || wife.Root == null || controlledFarmer == null)
+        {
+            return false;
+        }
+
+        Vector3 offset = wife.Root.position - controlledFarmer.Root.position;
+        offset.y = 0f;
+        return offset.sqrMagnitude <= WifeInteractionDistance * WifeInteractionDistance;
+    }
+
+    private void UpdateVehicleControls()
+    {
         float throttle = 0f;
         if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
         {
@@ -142,36 +188,378 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             wheel.Rotate(Vector3.up, driveSpeed * 45f * Time.deltaTime, Space.Self);
         }
-
-        UpdateVillageLife();
     }
 
-    private bool IsWifeInRange()
+    private void UpdateFarmerControls()
     {
-        if (wife == null || wife.Root == null || vehicle == null)
+        float forwardInput = 0f;
+        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
         {
-            return false;
+            forwardInput += 1f;
+        }
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
+        {
+            forwardInput -= 1f;
         }
 
-        Vector3 offset = wife.Root.position - vehicle.position;
-        offset.y = 0f;
-        return offset.sqrMagnitude <= WifeInteractionDistance * WifeInteractionDistance;
+        float sideInput = 0f;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+        {
+            sideInput -= 1f;
+        }
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+        {
+            sideInput += 1f;
+        }
+
+        Vector3 forward = sceneCamera.transform.forward;
+        forward.y = 0f;
+        forward.Normalize();
+        Vector3 right = sceneCamera.transform.right;
+        right.y = 0f;
+        right.Normalize();
+        farmerMoveDirection = forward * forwardInput + right * sideInput;
+        if (farmerMoveDirection.sqrMagnitude > 1f)
+        {
+            farmerMoveDirection.Normalize();
+        }
+
+        Vector3 position = controlledFarmer.Root.position + farmerMoveDirection * (WalkingSpeed * Time.deltaTime);
+        if (isInsideHome)
+        {
+            position.x = Mathf.Clamp(position.x, HomeX - 3.8f, HomeX + 3.8f);
+            position.z = Mathf.Clamp(position.z, HomeZ - 3.1f, HomeZ + 3.1f);
+        }
+        else if (isInsideWashroom)
+        {
+            position.x = Mathf.Clamp(position.x, WashroomX - 2.9f, WashroomX + 2.9f);
+            position.z = Mathf.Clamp(position.z, WashroomZ - 1.85f, WashroomZ + 1.85f);
+        }
+
+        position.y = GetTerrainHeight(position.x, position.z);
+        controlledFarmer.Root.position = position;
+        if (farmerMoveDirection.sqrMagnitude > 0.001f)
+        {
+            controlledFarmer.Root.rotation = Quaternion.LookRotation(farmerMoveDirection, Vector3.up);
+        }
     }
 
-    private void LateUpdate()
+    private void UpdateFarmerAnimation()
     {
-        if (vehicle == null || sceneCamera == null)
+        if (controlledFarmer == null || isDriving)
         {
             return;
         }
 
-        Vector3 targetPosition = vehicle.position - vehicle.forward * 10f + Vector3.up * 5f;
+        float speed = farmerMoveDirection.magnitude;
+        walkingPhase += Time.deltaTime * (speed > 0.05f ? 8f : 2f);
+        float step = speed > 0.05f ? Mathf.Sin(walkingPhase) * 24f : Mathf.Sin(walkingPhase) * 2f;
+        controlledFarmer.LeftLeg.localRotation = Quaternion.Euler(step, 0f, 0f);
+        controlledFarmer.RightLeg.localRotation = Quaternion.Euler(-step, 0f, 0f);
+        controlledFarmer.LeftArm.localRotation = Quaternion.Euler(0f, 0f, -step * 0.35f);
+        controlledFarmer.RightArm.localRotation = Quaternion.Euler(0f, 0f, step * 0.35f);
+    }
+
+    private void HandleInteraction()
+    {
+        if (wifeDialogueLine >= 0)
+        {
+            wifeDialogueLine = wifeDialogueLine + 1 < WifeDialogue.Length ? wifeDialogueLine + 1 : -1;
+            return;
+        }
+
+        if (isDriving)
+        {
+            if (Mathf.Abs(driveSpeed) > 0.45f)
+            {
+                ShowInteractionMessage("Stop the SUV before getting out.");
+                return;
+            }
+
+            ExitVehicle();
+            return;
+        }
+
+        if (isInsideHome)
+        {
+            if (HorizontalDistance(controlledFarmer.Root.position, new Vector3(HomeX, 0f, HomeZ - 3.35f)) <= 1f)
+            {
+                ExitHome();
+                return;
+            }
+
+            HomeInteraction homeInteraction = GetNearestHomeInteraction();
+            if (homeInteraction != null)
+            {
+                homeInteraction.Action();
+            }
+            return;
+        }
+
+        if (isInsideWashroom)
+        {
+            if (HorizontalDistance(
+                    controlledFarmer.Root.position,
+                    new Vector3(WashroomX + washroomDoorSide * 1.75f, 0f, WashroomZ - 2.34f)) <= 1f)
+            {
+                ExitWashroom();
+                return;
+            }
+
+            HomeInteraction washroomInteraction = GetNearestWashroomInteraction();
+            if (washroomInteraction != null)
+            {
+                washroomInteraction.Action();
+            }
+            return;
+        }
+
+        if (IsNearVehicle())
+        {
+            EnterVehicle();
+            return;
+        }
+
+        if (IsWifeInRange())
+        {
+            wifeDialogueLine = 0;
+            farmerMoveDirection = Vector3.zero;
+            return;
+        }
+
+        if (IsNearHomeEntrance())
+        {
+            EnterHome();
+            return;
+        }
+
+        if (IsNearWashroomEntrance(out int doorSide))
+        {
+            EnterWashroom(doorSide);
+            return;
+        }
+
+        ShowInteractionMessage("There is nothing to interact with nearby.");
+    }
+
+    private void EnterVehicle()
+    {
+        driveSpeed = 0f;
+        isDriving = true;
+        controlledFarmer.Root.gameObject.SetActive(false);
+        cameraVelocity = Vector3.zero;
+    }
+
+    private void ExitVehicle()
+    {
+        driveSpeed = 0f;
+        isDriving = false;
+        Vector3 exitPosition = vehicle.position - vehicle.right * 2f;
+        exitPosition.y = GetTerrainHeight(exitPosition.x, exitPosition.z);
+        controlledFarmer.Root.position = exitPosition;
+        controlledFarmer.Root.rotation = vehicle.rotation;
+        controlledFarmer.Root.gameObject.SetActive(true);
+        cameraVelocity = Vector3.zero;
+    }
+
+    private void EnterHome()
+    {
+        isInsideHome = true;
+        Vector3 entryPosition = new Vector3(HomeX, GetTerrainHeight(HomeX, HomeZ), HomeZ - 1.5f);
+        controlledFarmer.Root.position = entryPosition;
+        controlledFarmer.Root.rotation = Quaternion.identity;
+        cameraVelocity = Vector3.zero;
+    }
+
+    private void ExitHome()
+    {
+        isInsideHome = false;
+        Vector3 exitPosition = new Vector3(HomeX, GetTerrainHeight(HomeX, HomeZ - 5.3f), HomeZ - 5.3f);
+        controlledFarmer.Root.position = exitPosition;
+        controlledFarmer.Root.rotation = Quaternion.Euler(0f, 180f, 0f);
+        cameraVelocity = Vector3.zero;
+    }
+
+    private void EnterWashroom(int doorSide)
+    {
+        isInsideWashroom = true;
+        washroomDoorSide = doorSide;
+        Vector3 entryPosition = new Vector3(
+            WashroomX + doorSide * 1.75f,
+            GetTerrainHeight(WashroomX, WashroomZ),
+            WashroomZ - 0.75f);
+        controlledFarmer.Root.position = entryPosition;
+        controlledFarmer.Root.rotation = Quaternion.identity;
+        cameraVelocity = Vector3.zero;
+    }
+
+    private void ExitWashroom()
+    {
+        isInsideWashroom = false;
+        Vector3 exitPosition = new Vector3(
+            WashroomX + washroomDoorSide * 1.75f,
+            GetTerrainHeight(WashroomX + washroomDoorSide * 1.75f, WashroomZ - 3f),
+            WashroomZ - 3f);
+        controlledFarmer.Root.position = exitPosition;
+        controlledFarmer.Root.rotation = Quaternion.Euler(0f, 180f, 0f);
+        cameraVelocity = Vector3.zero;
+    }
+
+    private bool IsNearVehicle()
+    {
+        return HorizontalDistance(controlledFarmer.Root.position, vehicle.position) <= VehicleInteractionDistance;
+    }
+
+    private bool IsNearHomeEntrance()
+    {
+        return HorizontalDistance(
+            controlledFarmer.Root.position,
+            new Vector3(HomeX, 0f, HomeZ - 3.35f)) <= InteractionDistance;
+    }
+
+    private bool IsNearWashroomEntrance(out int doorSide)
+    {
+        Vector3 farmerPosition = controlledFarmer.Root.position;
+        float leftDistance = HorizontalDistance(
+            farmerPosition,
+            new Vector3(WashroomX - 1.75f, 0f, WashroomZ - 2.34f));
+        float rightDistance = HorizontalDistance(
+            farmerPosition,
+            new Vector3(WashroomX + 1.75f, 0f, WashroomZ - 2.34f));
+        doorSide = leftDistance <= rightDistance ? -1 : 1;
+        return Mathf.Min(leftDistance, rightDistance) <= InteractionDistance;
+    }
+
+    private HomeInteraction GetNearestHomeInteraction()
+    {
+        return GetNearestInteraction(homeInteractions, 2.3f);
+    }
+
+    private HomeInteraction GetNearestWashroomInteraction()
+    {
+        return GetNearestInteraction(washroomInteractions, 2.3f);
+    }
+
+    private HomeInteraction GetNearestInteraction(List<HomeInteraction> interactions, float range)
+    {
+        HomeInteraction nearest = null;
+        float nearestDistance = range;
+        foreach (HomeInteraction interaction in interactions)
+        {
+            float distance = HorizontalDistance(controlledFarmer.Root.position, interaction.Position);
+            if (distance <= nearestDistance)
+            {
+                nearest = interaction;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    private void RefreshInteractionPrompt()
+    {
+        if (wifeDialogueLine >= 0)
+        {
+            interactionPrompt = string.Empty;
+            return;
+        }
+
+        if (isDriving)
+        {
+            interactionPrompt = Mathf.Abs(driveSpeed) <= 0.45f ? "E - EXIT THE SUV" : string.Empty;
+            return;
+        }
+
+        if (isInsideHome)
+        {
+            if (HorizontalDistance(controlledFarmer.Root.position, new Vector3(HomeX, 0f, HomeZ - 3.35f)) <= 1f)
+            {
+                interactionPrompt = "E - LEAVE HOME";
+                return;
+            }
+            HomeInteraction homeInteraction = GetNearestHomeInteraction();
+            interactionPrompt = homeInteraction != null ? homeInteraction.Prompt : string.Empty;
+            return;
+        }
+
+        if (isInsideWashroom)
+        {
+            if (HorizontalDistance(
+                    controlledFarmer.Root.position,
+                    new Vector3(WashroomX + washroomDoorSide * 1.75f, 0f, WashroomZ - 2.34f)) <= 1f)
+            {
+                interactionPrompt = "E - LEAVE WASHROOM";
+                return;
+            }
+            HomeInteraction washroomInteraction = GetNearestWashroomInteraction();
+            interactionPrompt = washroomInteraction != null ? washroomInteraction.Prompt : string.Empty;
+            return;
+        }
+
+        if (IsNearVehicle())
+        {
+            interactionPrompt = "E - GET IN THE SUV";
+            return;
+        }
+        if (IsWifeInRange())
+        {
+            interactionPrompt = "E - TALK TO YOUR WIFE";
+            return;
+        }
+        if (IsNearHomeEntrance())
+        {
+            interactionPrompt = "E - ENTER THE FAMILY HOME";
+            return;
+        }
+        if (IsNearWashroomEntrance(out _))
+        {
+            interactionPrompt = "E - ENTER THE WASHROOM";
+            return;
+        }
+        interactionPrompt = string.Empty;
+    }
+
+    private static float HorizontalDistance(Vector3 first, Vector3 second)
+    {
+        first.y = 0f;
+        second.y = 0f;
+        return Vector3.Distance(first, second);
+    }
+
+    private void ShowInteractionMessage(string message)
+    {
+        interactionMessage = message;
+        interactionMessageUntil = Time.time + 4f;
+    }
+
+    private void LateUpdate()
+    {
+        if (vehicle == null || controlledFarmer == null || sceneCamera == null)
+        {
+            return;
+        }
+
+        Transform focus = isDriving ? vehicle : controlledFarmer.Root;
+        float distance = isDriving ? 10f : 6.5f;
+        float height = isDriving ? 5f : 3.4f;
+        float lookAhead = isDriving ? 12f : 1.4f;
+        if (isInsideHome)
+        {
+            distance = 1.5f;
+            height = 2.4f;
+        }
+        else if (isInsideWashroom)
+        {
+            distance = 1.2f;
+            height = 2f;
+        }
+        Vector3 targetPosition = focus.position - focus.forward * distance + Vector3.up * height;
         sceneCamera.transform.position = Vector3.SmoothDamp(
             sceneCamera.transform.position,
             targetPosition,
             ref cameraVelocity,
             0.3f);
-        sceneCamera.transform.LookAt(vehicle.position + vehicle.forward * 12f + Vector3.up * 1.3f);
+        sceneCamera.transform.LookAt(focus.position + focus.forward * lookAhead + Vector3.up * 1.3f);
     }
 
     private void OnGUI()
@@ -203,8 +591,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         GUI.Box(new Rect(22f, 20f, 280f, 58f), GUIContent.none, panelStyle);
         GUI.Label(new Rect(38f, 28f, 250f, 38f), "JOURNEY OF DUST", titleStyle);
-        GUI.Box(new Rect(22f, Screen.height - 62f, 420f, 42f), GUIContent.none, panelStyle);
-        GUI.Label(new Rect(38f, Screen.height - 51f, 396f, 24f), "WASD / ARROWS - DRIVE   E - TALK NEAR HOME   ESC - QUIT", hintStyle);
+        GUI.Box(new Rect(22f, Screen.height - 62f, 500f, 42f), GUIContent.none, panelStyle);
+        string controls = isDriving
+            ? "WASD / ARROWS - DRIVE   E - EXIT SUV   ESC - QUIT"
+            : "WASD / ARROWS - WALK   E - INTERACT   ESC - QUIT";
+        GUI.Label(new Rect(38f, Screen.height - 51f, 476f, 24f), controls, hintStyle);
 
         if (wifeDialogueLine >= 0)
         {
@@ -216,12 +607,19 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             GUI.Label(new Rect(panelX + 20f, panelY + 47f, panelWidth - 40f, 48f), WifeDialogue[wifeDialogueLine], dialogueStyle);
             GUI.Label(new Rect(panelX + 20f, panelY + 103f, panelWidth - 40f, 22f), "E  -  CONTINUE", hintStyle);
         }
-        else if (IsWifeInRange())
+        else if (interactionMessageUntil > Time.time && !string.IsNullOrEmpty(interactionMessage))
         {
-            const float promptWidth = 320f;
+            float panelWidth = Mathf.Min(Screen.width - 44f, 560f);
+            float panelX = (Screen.width - panelWidth) * 0.5f;
+            GUI.Box(new Rect(panelX, Screen.height - 122f, panelWidth, 50f), GUIContent.none, panelStyle);
+            GUI.Label(new Rect(panelX + 18f, Screen.height - 110f, panelWidth - 36f, 28f), interactionMessage, hintStyle);
+        }
+        else if (!string.IsNullOrEmpty(interactionPrompt))
+        {
+            const float promptWidth = 430f;
             float promptX = (Screen.width - promptWidth) * 0.5f;
             GUI.Box(new Rect(promptX, Screen.height - 122f, promptWidth, 42f), GUIContent.none, panelStyle);
-            GUI.Label(new Rect(promptX + 18f, Screen.height - 111f, promptWidth - 36f, 24f), "E  -  TALK TO YOUR WIFE", hintStyle);
+            GUI.Label(new Rect(promptX + 18f, Screen.height - 111f, promptWidth - 36f, 24f), interactionPrompt, hintStyle);
         }
 
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
@@ -246,8 +644,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         animals.Clear();
         villagers.Clear();
         cats.Clear();
+        homeInteractions.Clear();
+        washroomInteractions.Clear();
         wife = null;
+        controlledFarmer = null;
+        homeLantern = null;
         wifeDialogueLine = -1;
+        driveSpeed = 0f;
+        farmerMoveDirection = Vector3.zero;
+        isDriving = false;
+        isInsideHome = false;
+        isInsideWashroom = false;
+        homeLanternOn = true;
+        interactionMessage = string.Empty;
+        interactionMessageUntil = 0f;
         Transform existing = transform.Find(GeneratedRootName);
         if (existing != null)
         {
@@ -298,6 +708,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateTerrain(world, sand);
         CreateRoad(world, road, roadPaint);
         CreateHome(world, houseWall, roof, dark);
+        homeLantern = world.Find("Warm light inside family home").GetComponent<Light>();
+        CreateHomeInteractions();
+        CreateVillageHouse(world, "West edge home", new Vector3(-19f, 0f, 67f), houseWall, roof, dark, warmMetal);
+        CreateVillageHouse(world, "East road home", new Vector3(30f, 0f, 65f), houseWall, roof, dark, warmMetal);
+        CreateVillageHouse(world, "West market home", new Vector3(-22f, 0f, 91f), houseWall, roof, dark, warmMetal);
+        CreateVillageHouse(world, "South market home", new Vector3(34f, 0f, 78f), houseWall, roof, dark, warmMetal);
         cats.Add(CreateHomeCat(world));
         wheels.Clear();
         vehicle = CreateVehicle(world, body, dark, glass, warmMetal, lamp, tailLamp, tire, wheels);
@@ -320,6 +736,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             scarfGold,
             cheek);
         CreateVillageCenter(world);
+        CreateWashroomInteractions();
         sceneCamera = CreateCamera(world);
         Debug.Log($"Journey of Dust environment ready: {world.GetComponentsInChildren<Renderer>().Length} renderers.");
     }
@@ -589,6 +1006,112 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         for (int slot = -1; slot <= 1; slot++)
         {
             CreateBox("Wind tower vent", parent, dark, home + new Vector3(2.65f + slot * 0.31f, 10.35f, -0.02f), new Vector3(0.12f, 0.62f, 0.08f));
+        }
+    }
+
+    private void CreateHomeInteractions()
+    {
+        homeInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(HomeX, 0f, HomeZ - 0.15f),
+            Prompt = "E - POUR SOME TEA",
+            Action = () => ShowInteractionMessage("The tea is warm. Your family can rest together for a moment.")
+        });
+        homeInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(HomeX - 1.25f, 0f, HomeZ - 1.42f),
+            Prompt = "E - PICK UP THE TOY",
+            Action = () => ShowInteractionMessage("The children left their toy beside the family rug.")
+        });
+        homeInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(HomeX + 1.3f, 0f, HomeZ - 1.28f),
+            Prompt = "E - READ A STORY",
+            Action = () => ShowInteractionMessage("A well-loved storybook is ready for tonight.")
+        });
+        homeInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(HomeX + 3.26f, 0f, HomeZ - 0.88f),
+            Prompt = "E - CHECK THE KITCHEN",
+            Action = () => ShowInteractionMessage("The family pantry is stocked for the evening.")
+        });
+        homeInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(HomeX, 0f, HomeZ + 3f),
+            Prompt = "E - LOOK AT THE FAMILY PORTRAIT",
+            Action = () => ShowInteractionMessage("A portrait of the family who made this house a home.")
+        });
+        homeInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(HomeX, 0f, HomeZ + 0.5f),
+            Prompt = "E - TOGGLE THE HOME LANTERN",
+            Action = () =>
+            {
+                homeLanternOn = !homeLanternOn;
+                if (homeLantern != null)
+                {
+                    homeLantern.enabled = homeLanternOn;
+                }
+                ShowInteractionMessage(homeLanternOn ? "The home lantern is on." : "The home lantern is off.");
+            }
+        });
+    }
+
+    private void CreateWashroomInteractions()
+    {
+        washroomInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(WashroomX - 2.45f, 0f, WashroomZ + 0.7f),
+            Prompt = "E - USE THE SINK",
+            Action = () => ShowInteractionMessage("You wash the dust from your hands.")
+        });
+        washroomInteractions.Add(new HomeInteraction
+        {
+            Position = new Vector3(WashroomX + 2.35f, 0f, WashroomZ + 0.8f),
+            Prompt = "E - CHECK THE STALL",
+            Action = () => ShowInteractionMessage("The washroom is clean and ready to use.")
+        });
+    }
+
+    private static void CreateVillageHouse(
+        Transform parent,
+        string name,
+        Vector3 center,
+        Material wall,
+        Material roof,
+        Material dark,
+        Material trim)
+    {
+        Transform house = new GameObject(name).transform;
+        house.SetParent(parent, false);
+        float ground = GetTerrainHeight(center.x, center.z);
+        house.localPosition = new Vector3(center.x, ground, center.z);
+
+        CreateBox("Sandstone house foundation", house, roof, new Vector3(0f, 0.12f, 0f), new Vector3(8.1f, 0.24f, 7.1f));
+        CreateBox("House rear wall", house, wall, new Vector3(0f, 1.8f, 3.15f), new Vector3(7.5f, 3.4f, 0.28f));
+        CreateBox("House west wall", house, wall, new Vector3(-3.62f, 1.8f, 0f), new Vector3(0.28f, 3.4f, 6.3f));
+        CreateBox("House east wall", house, wall, new Vector3(3.62f, 1.8f, 0f), new Vector3(0.28f, 3.4f, 6.3f));
+        CreateBox("House front wall left", house, wall, new Vector3(-2.45f, 1.8f, -3.15f), new Vector3(2.3f, 3.4f, 0.28f));
+        CreateBox("House front wall right", house, wall, new Vector3(2.45f, 1.8f, -3.15f), new Vector3(2.3f, 3.4f, 0.28f));
+        CreateBox("House front wall over door", house, wall, new Vector3(0f, 2.85f, -3.15f), new Vector3(1.7f, 1.3f, 0.28f));
+        CreateBox("House roof", house, roof, new Vector3(0f, 3.58f, 0f), new Vector3(8f, 0.3f, 7f));
+        CreateBox("House front door", house, dark, new Vector3(0f, 1.05f, -3.28f), new Vector3(1.45f, 2.1f, 0.1f));
+        CreateBox("House door lintel", house, trim, new Vector3(0f, 2.22f, -3.34f), new Vector3(1.8f, 0.16f, 0.22f));
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float windowX = side * 2.45f;
+            CreateBox("House front window", house, dark, new Vector3(windowX, 1.9f, -3.32f), new Vector3(1.32f, 1.2f, 0.08f));
+            CreateBox("House window sill", house, trim, new Vector3(windowX, 1.25f, -3.37f), new Vector3(1.52f, 0.12f, 0.2f));
+            CreateBox("House window mullion", house, trim, new Vector3(windowX, 1.9f, -3.39f), new Vector3(0.06f, 1.2f, 0.07f));
+        }
+
+        CreateBox("House front step", house, roof, new Vector3(0f, 0.16f, -3.78f), new Vector3(2.05f, 0.32f, 1.05f));
+        CreateBox("House roof front parapet", house, wall, new Vector3(0f, 3.82f, -3.34f), new Vector3(7.9f, 0.25f, 0.24f));
+        CreateBox("House rooftop water tank", house, roof, new Vector3(2.4f, 4.28f, 1.6f), new Vector3(1.45f, 0.72f, 1.4f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateShape("House courtyard water jar", house, trim, PrimitiveType.Sphere, new Vector3(side * 4.7f, 0.55f, -3.65f), new Vector3(0.62f, 0.92f, 0.62f));
         }
     }
 
@@ -896,9 +1419,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Material scarfGold,
         Material cheek)
     {
-        villagers.Add(CreateVillager(
-            parent, "Farmer", new Vector3(HomeX - 2.8f, 0f, HomeZ - 5.2f),
-            robeCream, scarfGold, skin, animalEye, eyeWhite, cheek, false, false, false, 0.4f, 0f));
+        controlledFarmer = CreateVillager(
+            parent, "Farmer", new Vector3(-2.8f, 0f, -9.5f),
+            robeCream, scarfGold, skin, animalEye, eyeWhite, cheek, false, false, false, 0.4f, 0f);
+        controlledFarmer.Root.localRotation = Quaternion.identity;
+        villagers.Add(controlledFarmer);
         wife = CreateVillager(
             parent, "Wife", new Vector3(HomeX + 0.6f, 0f, HomeZ - 5.6f),
             robeTeal, scarfGold, skin, animalEye, eyeWhite, cheek, true, false, true, 1.8f, 0f);
@@ -1176,22 +1701,39 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         building.SetParent(parent, false);
         building.localPosition = new Vector3(center.x, GetTerrainHeight(center.x, center.z), center.z);
         CreateBox("Washroom plinth", building, roof, new Vector3(0f, 0.12f, 0f), new Vector3(7.2f, 0.24f, 5f));
-        CreateBox("Washroom block", building, wall, new Vector3(0f, 1.75f, 0f), new Vector3(6.8f, 3.25f, 4.6f));
+        CreateBox("Washroom floor", building, roof, new Vector3(0f, 0.28f, 0f), new Vector3(6.75f, 0.12f, 4.5f));
+        CreateBox("Washroom rear wall", building, wall, new Vector3(0f, 1.75f, 2.25f), new Vector3(6.8f, 3.25f, 0.18f));
+        CreateBox("Washroom left wall", building, wall, new Vector3(-3.35f, 1.75f, 0f), new Vector3(0.18f, 3.25f, 4.5f));
+        CreateBox("Washroom right wall", building, wall, new Vector3(3.35f, 1.75f, 0f), new Vector3(0.18f, 3.25f, 4.5f));
+        CreateBox("Washroom front left pier", building, wall, new Vector3(-2.95f, 1.75f, -2.25f), new Vector3(0.9f, 3.25f, 0.18f));
+        CreateBox("Washroom front center pier", building, wall, new Vector3(0f, 1.75f, -2.25f), new Vector3(2.02f, 3.25f, 0.18f));
+        CreateBox("Washroom front right pier", building, wall, new Vector3(2.95f, 1.75f, -2.25f), new Vector3(0.9f, 3.25f, 0.18f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBox("Washroom door lintel", building, wall, new Vector3(side * 1.75f, 2.95f, -2.25f), new Vector3(1.48f, 0.85f, 0.18f));
+        }
         CreateBox("Washroom roof", building, trim, new Vector3(0f, 3.48f, 0f), new Vector3(7.4f, 0.24f, 5.1f));
         CreateBox("Washroom roof coping", building, roof, new Vector3(0f, 3.64f, 0f), new Vector3(7.55f, 0.12f, 5.2f));
-        CreateBox("Washroom divider", building, roof, new Vector3(0f, 1.5f, -2.25f), new Vector3(0.16f, 2.9f, 0.14f));
-        CreateBox("Ladies washroom door", building, doors, new Vector3(-1.75f, 1.32f, -2.34f), new Vector3(1.48f, 2.45f, 0.12f));
-        CreateBox("Gents washroom door", building, doors, new Vector3(1.75f, 1.32f, -2.34f), new Vector3(1.48f, 2.45f, 0.12f));
+        CreateBox("Washroom divider", building, roof, new Vector3(0f, 1.5f, 0f), new Vector3(0.16f, 2.9f, 4.35f));
+        CreateBox("Ladies washroom door", building, doors, new Vector3(-2.35f, 1.32f, -2.1f), new Vector3(1.48f, 2.45f, 0.12f), new Vector3(0f, 55f, 0f));
+        CreateBox("Gents washroom door", building, doors, new Vector3(2.35f, 1.32f, -2.1f), new Vector3(1.48f, 2.45f, 0.12f), new Vector3(0f, -55f, 0f));
         CreateBox("Ladies washroom sign", building, sign, new Vector3(-1.75f, 2.85f, -2.43f), new Vector3(1.7f, 0.45f, 0.1f));
         CreateBox("Gents washroom sign", building, sign, new Vector3(1.75f, 2.85f, -2.43f), new Vector3(1.7f, 0.45f, 0.1f));
         CreateSignText(building, "Ladies washroom label", "WOMEN", new Vector3(-1.75f, 2.85f, -2.5f), 28, 0.08f);
         CreateSignText(building, "Gents washroom label", "MEN", new Vector3(1.75f, 2.85f, -2.5f), 28, 0.08f);
         CreateBox("Public washrooms header board", building, sign, new Vector3(0f, 4.02f, -2.57f), new Vector3(5.2f, 0.64f, 0.14f));
         CreateSignText(building, "Public washrooms heading", "PUBLIC WASHROOMS", new Vector3(0f, 4.02f, -2.66f), 34, 0.1f);
-        for (int side = -1; side <= 1; side += 2)
-        {
-            CreateBox("Washroom high vent", building, doors, new Vector3(side * 2.65f, 2.52f, -2.34f), new Vector3(0.55f, 0.24f, 0.08f));
-        }
+        CreateBox("Washroom high vent left", building, doors, new Vector3(-2.65f, 2.52f, -2.34f), new Vector3(0.55f, 0.24f, 0.08f));
+        CreateBox("Washroom high vent right", building, doors, new Vector3(2.65f, 2.52f, -2.34f), new Vector3(0.55f, 0.24f, 0.08f));
+
+        CreateShape("Ladies washroom sink basin", building, trim, PrimitiveType.Cylinder, new Vector3(-2.45f, 1.02f, 1.35f), new Vector3(0.78f, 0.13f, 0.48f));
+        CreateShape("Ladies washroom sink pedestal", building, wall, PrimitiveType.Cylinder, new Vector3(-2.45f, 0.63f, 1.35f), new Vector3(0.22f, 0.43f, 0.22f));
+        CreateShape("Ladies washroom toilet bowl", building, trim, PrimitiveType.Cylinder, new Vector3(-2.25f, 0.62f, 0.25f), new Vector3(0.56f, 0.42f, 0.64f));
+        CreateBox("Ladies washroom toilet tank", building, wall, new Vector3(-2.25f, 1.02f, 0.72f), new Vector3(0.62f, 0.74f, 0.28f));
+        CreateShape("Gents washroom sink basin", building, trim, PrimitiveType.Cylinder, new Vector3(2.45f, 1.02f, 1.35f), new Vector3(0.78f, 0.13f, 0.48f));
+        CreateShape("Gents washroom sink pedestal", building, wall, PrimitiveType.Cylinder, new Vector3(2.45f, 0.63f, 1.35f), new Vector3(0.22f, 0.43f, 0.22f));
+        CreateShape("Gents washroom toilet bowl", building, trim, PrimitiveType.Cylinder, new Vector3(2.25f, 0.62f, 0.25f), new Vector3(0.56f, 0.42f, 0.64f));
+        CreateBox("Gents washroom toilet tank", building, wall, new Vector3(2.25f, 1.02f, 0.72f), new Vector3(0.62f, 0.74f, 0.28f));
     }
 
     private static void CreateCropPlot(
@@ -1589,6 +2131,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         foreach (VillagerRig villager in villagers)
         {
+            if (villager == controlledFarmer)
+            {
+                continue;
+            }
+
             float phase = time * (villager.IsChild ? 2.2f : 0.9f) + villager.Phase;
             if (villager.WanderRadius > 0f)
             {
@@ -1783,10 +2330,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             new Vector3(signX, centerY - 0.58f, signZ + 0.2f),
             new Vector3(4.7f, 0.12f, 0.16f));
 
-        float textZ = signZ - 0.145f;
-        CreateSignText(parent, "Welcome to Haima heading", "WELCOME TO", new Vector3(signX, centerY + 0.59f, textZ), 48, 0.19f);
-        CreateSignText(parent, "Haima sign name", "HAIMA", new Vector3(signX, centerY + 0.02f, textZ), 96, 0.36f);
-        CreateSignText(parent, "Adam distance", "ADAM  -  320 KM", new Vector3(signX, centerY - 0.62f, textZ), 48, 0.16f);
+        float textZ = signZ - 0.17f;
+        CreateSignText(parent, "Welcome to Haima heading", "WELCOME TO", new Vector3(signX, centerY + 0.59f, textZ), 48, 0.075f);
+        CreateSignText(parent, "Haima sign name", "HAIMA", new Vector3(signX, centerY + 0.02f, textZ), 96, 0.12f);
+        CreateSignText(parent, "Adam distance", "ADAM  -  320 KM", new Vector3(signX, centerY - 0.62f, textZ), 48, 0.065f);
     }
 
     private static void CreateSignText(

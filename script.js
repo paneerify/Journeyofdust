@@ -245,37 +245,7 @@ async function beginJourneyCutscene() {
   await wait(2800);
   journeyOpening.classList.remove("has-text");
   await wait(reduceMotion ? 100 : 750);
-  setJourneyStage("road");
-  journeyOpening.classList.remove("is-visible");
-  await wait(reduceMotion ? 100 : 1000);
-  journeyOpening.hidden = true;
-  journeyOpening.setAttribute("aria-hidden", "true");
-
-  await wait(journeyTimings.drive);
-  setJourneyStage("arrival");
-  await wait(journeyTimings.arrival);
-  setJourneyStage("entering");
-  await wait(journeyTimings.entering);
-  setJourneyStage("explore");
-  const exploreFinished = waitForExploreContinue();
-  exploreControls.hidden = false;
-  await exploreFinished;
-  setJourneyStage("family");
-
-  for (const line of dialogueLines) {
-    setJourneySpeaker(line.speaker);
-    storySpeaker.textContent = line.speaker;
-    storyText.textContent = line.text;
-    await wait(dialogueDuration(line));
-  }
-
-  setJourneyStage("goodbye");
-  await wait(journeyTimings.goodbye);
-  setJourneyStage("leaving");
-  await wait(journeyTimings.leaving);
-  setJourneyStage("fading");
-  await wait(journeyTimings.fade);
-  setJourneyStage("title");
+  launchUnityExperience();
 }
 
 async function beginVillageChiefMeeting() {

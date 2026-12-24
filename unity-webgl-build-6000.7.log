@@ -1,0 +1,2187 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 28652)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 43136)
+VBCSCompiler prewarm took 49.00 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.7/respin/6000.7.1f1-618ebe43abe6' branch; Version is '6000.7.1f1 (d6f3d73be958) revision 14087127'; Using compiler version '195136248'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-DELL" at "2026-12-24T07:08:15.6890888Z"
+OS: 'Windows 11  (10.0.22621) Professional' Language: 'en' Physical Memory: 8110 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-24T07:08:15Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 3140, path: "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              d677e91c8f6a45b0aaa6d5d56c9bf19a
+  Correlation Id:          e5de762b728c47511ec71fb618478bad
+  External correlation Id: 9185366392831104216
+  Machine Id:              F4a/x/tNh25aBEh5kBbWgoxYymU=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-DELL" (connect: 0.00s, validation: 0.01s, handshake: 0.71s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-DELL-notifications" at "2026-12-24T07:08:16.4130339Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 18968576809216-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.03
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.87s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+C:\Users\DELL\Journeyofdust\UnityDesktop
+-executeMethod
+JourneyOfDustProjectSetup.BuildWebGLPlayer
+-logFile
+C:\Users\DELL\Journeyofdust\unity-webgl-build-6000.7.log
+Successfully changed project path to: C:\Users\DELL\Journeyofdust\UnityDesktop
+C:/Users/DELL/Journeyofdust/UnityDesktop
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-entities-archetype-allocator-budget=16777216"
+    "memorysetup-entities-query-allocator-budget=16777216"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [42460]  Target information:
+
+Player connection [42460]  * "[IP] 192.168.0.120 [Port] 55504 [Flags] 2 [Guid] 3712023538 [EditorId] 3712023538 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-8KLTIMA) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [42460] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [42460] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-38120" after 1.5 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Initialising UDS system complete:
+  - System type: Client
+  - Resource namespace: 909e9db994c38e15f463d6f010c3eb84
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052576
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+  - Service connected: false
+Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = C:/Users/DELL/Journeyofdust/UnityDesktopUnity Data Store initialise timeout, continuing as client processing.
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.7.1f1 (d6f3d73be958)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/DELL/Journeyofdust/UnityDesktop/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56120
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.008942 seconds.
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-UnityDesktop
+Package Manager log level set to [2]
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  4.974 seconds
+Domain Reload Profiling: 10199ms
+	BeginReloadAssembly (1359ms)
+		CreateAndSetChildDomain (12ms)
+	RebuildCommonClasses (19ms)
+	RebuildNativeTypeToScriptingClass (193ms)
+	initialDomainReloadingComplete (563ms)
+	LoadAllAssembliesAndSetupDomain (3090ms)
+		LoadAssemblies (1243ms)
+		TypeCache.Refresh (1957ms)
+			TypeCache.ScanAssembly (1853ms)
+		AnalyzeDomain (14ms)
+			BuildScriptInfoCaches (13ms)
+	FinalizeReload (4976ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (4ms)
+			InitializePlatformSupportModulesInManaged (33ms)
+			BeforeProcessingInitializeOnLoad (1050ms)
+			ProcessInitializeOnLoadAttributes (337ms)
+			ProcessInitializeOnLoadMethodAttributes (1752ms)
+	Serialization: 305ms
+		Read: 305ms, 3640360 bytes
+		Write: 0ms, 0 bytes
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 22 packages:
+  Built-in packages:
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.localizationruntime@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.localizationruntime)
+    com.unity.modules.physicscore2d@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.smartstrings@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.smartstrings)
+    com.unity.modules.spritemask@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.spritemask)
+    com.unity.modules.tetgen@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.tetgen)
+    com.unity.modules.timelinefoundation@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.timelinefoundation)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\DELL\Journeyofdust\UnityDesktop\Library\PackageCache\com.unity.modules.physics2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.07 seconds
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+DisplayProgressbar: Compiling Scripts
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\DotNetSdk\dotnet.exe "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 4 Duration: 1s335ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+*** Tundra requires additional run (1.07 seconds), 0 items updated, 77 evaluated
+ExitCode: 0 Duration: 0s901ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+Total cache size 0
+ExitCode: 0 Duration: 6s656ms
+Finished compiling graph: 190 nodes, 695 flattened edges (687 ToBuild, 4 ToUse), maximum node priority 20
+[BUSY       6s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[180/187    6s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (6.42 seconds), 1 items updated, 187 evaluated
+Total cache size after purge 0, took 00:00:00.0543875
+AssetDatabase: script compilation time: 14.328100s
+Begin MonoManager ReloadAssembly
+Out-of-process importers: 'AudioImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ComputeShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'FBXImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'Mesh3DSImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'NativeFormatImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'PrefabImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'RayTracingShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'ShaderImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextScriptImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TextureImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'TrueTypeFontImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VideoClipImporter' will import out-of-process when Parallel Import is enabled
+Out-of-process importers: 'VisualEffectImporter' will import out-of-process when Parallel Import is enabled
+ADB: OOP importers: queue -1003 composition: TextureImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1001 composition: ComputeShaderImporter, RayTracingShaderImporter, ShaderImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue -1000 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 2 composition: TrueTypeFontImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 100 composition: FBXImporter, Mesh3DSImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 150 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 198 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 199 composition: VisualEffectImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 200 composition: NativeFormatImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1050 composition: TextScriptImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1100 composition: AudioImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1500 composition: PrefabImporter (only the named importers above run OOP; the rest stay in-process)
+ADB: OOP importers: queue 1700 composition: VideoClipImporter (only the named importers above run OOP; the rest stay in-process)
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  9.052 seconds
+Domain Reload Profiling: 21578ms
+	BeginReloadAssembly (3972ms)
+		DisableScriptedObjects (237ms)
+		CreateAndSetChildDomain (536ms)
+	RebuildCommonClasses (110ms)
+	RebuildNativeTypeToScriptingClass (209ms)
+	initialDomainReloadingComplete (643ms)
+	LoadAllAssembliesAndSetupDomain (7582ms)
+		LoadAssemblies (1936ms)
+		TypeCache.Refresh (94ms)
+			TypeCache.ScanAssembly (14ms)
+		AnalyzeDomain (8ms)
+			BuildScriptInfoCaches (6ms)
+	FinalizeReload (9063ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (8ms)
+			InitializePlatformSupportModulesInManaged (17ms)
+			BeforeProcessingInitializeOnLoad (2160ms)
+			ProcessInitializeOnLoadAttributes (851ms)
+			ProcessInitializeOnLoadMethodAttributes (601ms)
+			AfterProcessingInitializeOnLoad (185ms)
+		AwakeInstancesAfterBackupRestoration (178ms)
+	Serialization: 1334ms
+		Read: 857ms, 134964 bytes
+		Write: 477ms, 152291 bytes
+Starting new worker id: 0 with log in C:/Users/DELL/Journeyofdust/UnityDesktop/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=7f2a8f4f8b9f4a14888593d173c6690c): Total: 37.497 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=9997 ms
+		Asset DB Callback time: managed=123 ms, native=76 ms
+		Scripting: domain reloads=1, domain reload time=12962 ms, compile time=14337 ms, other=0 ms
+		Serialization: total=1345.298 ms / 321.1 KB (read=867.500 ms / 150.6 KB, write=477.798 ms / 170.5 KB)
+		Project Asset Count: scripts=72, non-scripts=75
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 85.147ms
+	ApplyChangesToAssetFolders: 0.766ms
+	Scan: 81.900ms
+	Collect global state as custom dependencies: 31.417ms
+	CategorizeScriptCompilationAssets: 0.167ms
+	ProcessAssetsWithTransientArtifactChanges: 2.645ms
+	CategorizeAssets: 3.165ms
+	CompileScripts: 14336.702ms
+	ImportOutOfDateAssets: 9236.900ms (9092.915ms without children)
+		UnloadImportedAssets: 0.368ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.085ms
+		ImportSchedulerStart: 143.526ms
+	PostProcessAllAssets: 123.243ms
+		MonoPostProcessAllAssets: 123.054ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 55.077ms
+			SyncVS.PostprocessSyncProject 15.056ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.650ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 1.604ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 1.579ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.721ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.579ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.276ms
+	UnloadStreamsBegin: 3.249ms
+	Untracked: 13473.145ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 81.560ms
+Initializing Unity extensions:
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 16 unused Assets / (481.6 KB). Loaded Objects now: 796.
+Memory consumption went from 236.1 MB to 235.6 MB.
+Total: 82.996200 ms (FindLiveObjects: 0.760000 ms CreateObjectMapping: 0.097300 ms MarkObjects: 81.380300 ms  DeleteObjects: 0.548800 ms)
+
+Serialization during EditorStartup: 1964.01 ms / 11807.7 KB (read 1486.21 ms / 11637.3 KB, write 477.80 ms / 170.5 KB)
+	DomainReload: 1640.50 ms / 3835.6 KB (read 1163.22 ms / 3686.8 KB, write 477.28 ms / 148.7 KB)
+Importing 'GUID: ed0f1eb5f08153209b0faeabd1104e02 - Path: Assets/Resources/Materials/Textures/SandAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: ed0f1eb5f08153209b0faeabd1104e02' -> (Import Result ID: '5e3e588119fc96139922ceef41b9eafe') in 0.162 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9c2404f3444128ceab2e40a5cfc79902 DependenciesID=0d6f603f824342b70901107ec5a4149e StaticDependenciesID=3b893a2ca0ed47632ea40033c394029b 
+
+Asset Pipeline Refresh (id=079676084d446624b926a1988dd06ba7): Total: 1.783 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=81 ms, native=1281 ms
+		Asset DB Callback time: managed=417 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=32.052 ms / 94.4 KB (read=0.118 ms / 1.1 KB, write=31.934 ms / 93.3 KB)
+		Project Asset Count: scripts=72, non-scripts=75
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	ApplyChangesToAssetFolders: 0.130ms
+	Scan: 1056.160ms
+	Collect global state as custom dependencies: 10.239ms
+	CategorizeAssets: 0.634ms
+	ImportOutOfDateAssets: 194.736ms (14.111ms without children)
+		ImportManagerImport: 165.320ms (2.306ms without children)
+			UpdateCategorizedAssets: 0.051ms
+		UnloadImportedAssets: 0.337ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.052ms
+		ImportSchedulerStart: 14.892ms
+	PostProcessAllAssets: 419.256ms
+		MonoPostProcessAllAssets: 417.799ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 109.642ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 109.491ms
+			AssetPostprocessor.OnPostprocessAllAssets 103.210ms
+			AssetChangedListener.OnPostprocessAllAssets 21.439ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 20.240ms
+			RoslynAnalyzerAssetWatcher.OnPostprocessAllAssets 12.667ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 11.578ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 6.810ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 6.053ms
+			ResourceTableCollectionPostprocessor.OnPostprocessAllAssets 5.048ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 2.085ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 1.321ms
+			Postprocessor.OnPostprocessAllAssets 0.856ms
+			AssetEvents.OnPostprocessAllAssets 0.722ms
+			TextCoreAssetPostprocessor.OnPostprocessAllAssets 0.481ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.471ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.424ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.380ms
+			SyncVS.PostprocessSyncProject 0.123ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.106ms
+	PostAssetChangesProfiler: 0.424ms
+	UnloadStreamsBegin: 0.139ms
+	Untracked: 43.039ms
+
+Importing 'GUID: ed0f1eb5f08153209b0faeabd1104e02 - Path: Assets/Resources/Materials/Textures/SandAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: ed0f1eb5f08153209b0faeabd1104e02' -> (Import Result ID: '5e3e588119fc96139922ceef41b9eafe') in 0.015 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9c2404f3444128ceab2e40a5cfc79902 DependenciesID=0d6f603f824342b70901107ec5a4149e StaticDependenciesID=3b893a2ca0ed47632ea40033c394029b 
+Asset Pipeline Refresh (id=019da13af72ace74d9974a79cc03a8cf): Total: 0.121 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 99b7f1e8aa907e798ad56edd8df108db - Path: Assets/Resources/Materials/Textures/SandNormal.png' with importer (TextureImporter)
+Imported 'GUID: 99b7f1e8aa907e798ad56edd8df108db' -> (Import Result ID: '59dd75058b41681702b08777e0fe6162') in 0.020 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=53b135ba524b9dad6e711237aa5b3713 DependenciesID=12b8421239b87e69b7c591fd5429246a StaticDependenciesID=f1dddb68b17e4737eafd29eb074a772a 
+Asset Pipeline Refresh (id=702d999472aa1924b911bf0453d6bfef): Total: 0.179 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 99b7f1e8aa907e798ad56edd8df108db - Path: Assets/Resources/Materials/Textures/SandNormal.png' with importer (TextureImporter)
+Imported 'GUID: 99b7f1e8aa907e798ad56edd8df108db' -> (Import Result ID: '59dd75058b41681702b08777e0fe6162') in 0.025 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=53b135ba524b9dad6e711237aa5b3713 DependenciesID=12b8421239b87e69b7c591fd5429246a StaticDependenciesID=f1dddb68b17e4737eafd29eb074a772a 
+Asset Pipeline Refresh (id=40f77ceacdac0a44280b57d755bb3aa1): Total: 0.123 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 5906bce3762e5ce37991263b1f52620a - Path: Assets/Resources/Materials/Textures/AsphaltAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: 5906bce3762e5ce37991263b1f52620a' -> (Import Result ID: '79bc7b7a941c2c001a4ddbf3b6504f60') in 0.019 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=85f2d2ba5e0659cbe02af433f7892337 DependenciesID=d1f6f2dd37f18e6e45779f8fca0169aa StaticDependenciesID=fec678093a253d49ec1cf9aa389b2d3c 
+Asset Pipeline Refresh (id=eef0f7a0ce110aa4e9fc18f711bb0953): Total: 0.214 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 5906bce3762e5ce37991263b1f52620a - Path: Assets/Resources/Materials/Textures/AsphaltAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: 5906bce3762e5ce37991263b1f52620a' -> (Import Result ID: '79bc7b7a941c2c001a4ddbf3b6504f60') in 0.017 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=85f2d2ba5e0659cbe02af433f7892337 DependenciesID=d1f6f2dd37f18e6e45779f8fca0169aa StaticDependenciesID=fec678093a253d49ec1cf9aa389b2d3c 
+Asset Pipeline Refresh (id=a570c97ba06e297449bec63b10dfc721): Total: 0.183 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 8008a139e0d3ca19a9b067427a86a277 - Path: Assets/Resources/Materials/Textures/AsphaltNormal.png' with importer (TextureImporter)
+Imported 'GUID: 8008a139e0d3ca19a9b067427a86a277' -> (Import Result ID: '93efa6d22d2e74ba087de32b4dbcd516') in 0.016 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7441060867e336f2bdb43c268fe7a9ef DependenciesID=74f95efe3c07dfa7573ce7c94532f705 StaticDependenciesID=dc3655b3502b2bffc46e97e9f9c1da0e 
+Asset Pipeline Refresh (id=c45e640bc076c9f4fa97e0f6dfec8003): Total: 0.159 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 8008a139e0d3ca19a9b067427a86a277 - Path: Assets/Resources/Materials/Textures/AsphaltNormal.png' with importer (TextureImporter)
+Imported 'GUID: 8008a139e0d3ca19a9b067427a86a277' -> (Import Result ID: '93efa6d22d2e74ba087de32b4dbcd516') in 0.017 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7441060867e336f2bdb43c268fe7a9ef DependenciesID=74f95efe3c07dfa7573ce7c94532f705 StaticDependenciesID=dc3655b3502b2bffc46e97e9f9c1da0e 
+Asset Pipeline Refresh (id=fab171c5cfdd1f440abf333c39892312): Total: 0.095 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0e585728ac387b3318fa29e85e5de957 - Path: Assets/Resources/Materials/Textures/StuccoAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: 0e585728ac387b3318fa29e85e5de957' -> (Import Result ID: '3bb0d1e63afae1959fdb057f9bb952ef') in 0.017 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c94db418298b801d932b7a81a12ce3fb DependenciesID=1846da5a58cdb99014bb08986572d196 StaticDependenciesID=08cc1fe20e0fa7530d9a8b39e8021877 
+Asset Pipeline Refresh (id=feff52f8ebf777e4ab586c253370e795): Total: 0.190 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0e585728ac387b3318fa29e85e5de957 - Path: Assets/Resources/Materials/Textures/StuccoAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: 0e585728ac387b3318fa29e85e5de957' -> (Import Result ID: '3bb0d1e63afae1959fdb057f9bb952ef') in 0.014 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c94db418298b801d932b7a81a12ce3fb DependenciesID=1846da5a58cdb99014bb08986572d196 StaticDependenciesID=08cc1fe20e0fa7530d9a8b39e8021877 
+Asset Pipeline Refresh (id=e0d14002ed60f174a9cd891120bed9d8): Total: 0.168 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.18 seconds
+Asset Pipeline Refresh (id=3b78d61403f67214593a1a717ff47d17): Total: 0.070 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Importing 'GUID: 2040a70f6d13eb3fbad6335b2d79c28d - Path: Assets/Resources/Materials/Scrub.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2040a70f6d13eb3fbad6335b2d79c28d' -> (Import Result ID: '176353c1990f6ea7ef2ea94e9bd7cc22') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=0728af9a673a4c0d7e50e694d4218730 DependenciesID=10ac86086349e38a5476c961ef2bb8de StaticDependenciesID=34ffb94af7e3219f0b4108163142789d 
+Importing 'GUID: 803291e8f304accd6a611826439944b3 - Path: Assets/Resources/Materials/Backdrop.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 803291e8f304accd6a611826439944b3' -> (Import Result ID: '6bdca7545e316273f0013e429865a04e') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=1a74e977259fcc6f0e65d21e86a2afbd DependenciesID=00e310244ba8fc1f5e195609f5cee857 StaticDependenciesID=7f67bc6d78e9ed6eabf793e8558e1bcc 
+Importing 'GUID: 907d92bdb4c248060910dddb4334ef39 - Path: Assets/Resources/Materials/FruitRed.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 907d92bdb4c248060910dddb4334ef39' -> (Import Result ID: 'b66e859ae25995d3616aa40a34b08a51') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=fb7d26b7e2994155e822bb9e02c5e524 DependenciesID=727e75bdab2e8329b70b534281f321a6 StaticDependenciesID=648b8303a602297df8f971dae0538a2c 
+Importing 'GUID: 21d05789d315938729fec8022462261c - Path: Assets/Resources/Materials/GoatPatch.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 21d05789d315938729fec8022462261c' -> (Import Result ID: 'f02b1b17a6562b9969cf86379d1e6127') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=e277b1b7159dc3252e84963ef83f1639 DependenciesID=0182acaf70b3b08ffcba64afbaa33a22 StaticDependenciesID=b3e8867c7d06077109ef34dc46260785 
+Importing 'GUID: e1a06a1e964088f26ace6b5a1bcb530a - Path: Assets/Resources/Materials/Tire.mat' with importer (NativeFormatImporter)
+Imported 'GUID: e1a06a1e964088f26ace6b5a1bcb530a' -> (Import Result ID: 'f523f4de2c3b1310ae3c3836af828d84') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=079566982827b2da041689ef5320cb5c DependenciesID=1c64e2cc3dbe779073e40db4192410d4 StaticDependenciesID=b8248229faff918156ad13005a165769 
+Importing 'GUID: 222c0a68730cd7c84bb3b070910e3dbd - Path: Assets/Resources/Materials/VehicleBody.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 222c0a68730cd7c84bb3b070910e3dbd' -> (Import Result ID: '81c40c2696efc94700854e7532527d78') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=2a85400212adf654452cc2288ab5347a DependenciesID=edf705fd7419d64607028d7fbb979f5a StaticDependenciesID=8812cd1cf8c1317ca962cc16ee93768a 
+Importing 'GUID: b2a510f176ae5f29e9325ffbe9fb4700 - Path: Assets/Resources/Materials/Glass.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b2a510f176ae5f29e9325ffbe9fb4700' -> (Import Result ID: 'b38eb238d52288568531cabacf9de6aa') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=976a5ad0e983805aebb70cb4d6df2e05 DependenciesID=c8271ab4b108572b0fee4fe94bdcbf26 StaticDependenciesID=6ff22f4026f4e6b20a770635f3062b2e 
+Importing 'GUID: b21aef762eef03db4a68d026cf559c7d - Path: Assets/Resources/Materials/GoatCoat.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b21aef762eef03db4a68d026cf559c7d' -> (Import Result ID: 'aed78c66a7b1d0fc37b9de12ec16cef6') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=b00782df6864a2d9cc99e60019ae7b79 DependenciesID=70d68f7587841c1c89d38854ffbcf3ca StaticDependenciesID=3a4e5b9991dad7118eea2cf629bdea69 
+Importing 'GUID: 23a159759cc63ef07bc071e772f104c0 - Path: Assets/Resources/Materials/LitSand.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 23a159759cc63ef07bc071e772f104c0' -> (Import Result ID: 'b380ac0cd4bdbfb0021c6459308c18b3') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=7212661b94b7db35568e0aadec02185e DependenciesID=9a304e1fe1dd904c10be188bb04c51c7 StaticDependenciesID=c50907b7dcbac1224cc2b22a5341c114 
+Importing 'GUID: 83287f80d98b1e2bf9af9c9d660f902e - Path: Assets/Resources/Materials/FruitYellow.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 83287f80d98b1e2bf9af9c9d660f902e' -> (Import Result ID: '0263a0bc4147fa85771398a0ac6a2a5e') in 0.018 seconds [static dependencies only]. Details - ImportResultOutputID=d240bf64199444c2cdc5d29ee5d61cb8 DependenciesID=a49a25e525aefe9ed547882f2a34c379 StaticDependenciesID=9fed6a36fd00ee2d57363049cb0b0c2f 
+Importing 'GUID: 93342e5b48f96b39cb3217e54241c6e9 - Path: Assets/Resources/Materials/FruitDate.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 93342e5b48f96b39cb3217e54241c6e9' -> (Import Result ID: 'a3eb24493c8584c0bdacf5ee9d09cbd0') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=0c36df721e2e002bc957aa19594d7f92 DependenciesID=3e7a73e4af36b39a779bea590d359486 StaticDependenciesID=0f1b80f60b8360f23c983b669d8e7747 
+Importing 'GUID: f3bda9437e76dfd6fa58db3912ea1b15 - Path: Assets/Resources/Materials/RoadSignFace.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f3bda9437e76dfd6fa58db3912ea1b15' -> (Import Result ID: '054e4c6cfed39ac3bc625bd208be5721') in 0.023 seconds [static dependencies only]. Details - ImportResultOutputID=bb26bc74c00a0d2446891651d2993166 DependenciesID=d759038bf35ac5ed92ec21adfe593abd StaticDependenciesID=eac359301f9f17d55a0783c6735f14e8 
+Importing 'GUID: 34118396fa8ff1966b86f7d7ea564e39 - Path: Assets/Resources/Materials/Roof.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 34118396fa8ff1966b86f7d7ea564e39' -> (Import Result ID: '7cc0ffedce7e76eedeeff70af379b262') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=e478a4f55058d170d1141d458797416c DependenciesID=80f62b8fb558df28a583c743d3b9b374 StaticDependenciesID=2eb7c1826e123809253e36870b673ca9 
+Importing 'GUID: 94ef0a4d2dc0a262994f250cd0b65a94 - Path: Assets/Resources/Materials/HouseWall.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 94ef0a4d2dc0a262994f250cd0b65a94' -> (Import Result ID: '850b33990b96f15d747180c9ff7af326') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=b277e5ed62a2fa43b922029eac3cf231 DependenciesID=bf52540543b93b9226e92ebe86be3e0b StaticDependenciesID=f9f00ba5d9b4bacfd953aafdbaffa414 
+Importing 'GUID: e4844d57edf7a8a33a23271378e2e3d0 - Path: Assets/Resources/Materials/Cheek.mat' with importer (NativeFormatImporter)
+Imported 'GUID: e4844d57edf7a8a33a23271378e2e3d0' -> (Import Result ID: '1c43c6f11d91804091ffaef77f6b5dcb') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=96ef0d707b106efbe860aac0de71b66d DependenciesID=9512f7b7b45579a9c8511c96eb60a71e StaticDependenciesID=0cedd7fccbf986504581dfcaa09135ba 
+Importing 'GUID: 45731f692e2a9480fb77ec37225753ce - Path: Assets/Resources/Materials/RobeRust.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 45731f692e2a9480fb77ec37225753ce' -> (Import Result ID: '606ea9a8b598a1681d75cd0cccddd12e') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=1c9ad8dbe1036c14403bba313498230d DependenciesID=f774ee283a1ebc9ec9a90c9444bd54d2 StaticDependenciesID=43c83a26041306e718908bad29230349 
+Importing 'GUID: 45a6fbd811653ddfb8b65338465ea463 - Path: Assets/Resources/Materials/Stem.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 45a6fbd811653ddfb8b65338465ea463' -> (Import Result ID: '4d5d96cdc7f198d5da02e83fa4376928') in 0.051 seconds [static dependencies only]. Details - ImportResultOutputID=18e812fb70f6e1d23251b17984d3e595 DependenciesID=007f3b9108f36bbb15d99d85f51dffbf StaticDependenciesID=32ec281eb73dd552f4a1700aa2d6db3b 
+Importing 'GUID: 552ee9cd47d1c1985a977689de809ee4 - Path: Assets/Resources/Materials/RobeTeal.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 552ee9cd47d1c1985a977689de809ee4' -> (Import Result ID: 'd5bcf10070a271ca0056010fbe9f1486') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=67f20728d3fbd99bd7a135d8563c18fa DependenciesID=69ac9a98aad3cefefe760ec25ef7700b StaticDependenciesID=a5ce76e58787e167f87c6ab4688d0461 
+Importing 'GUID: a58975a1592f49670a2d2a1ca81ad0a9 - Path: Assets/Resources/Materials/CamelCoat.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a58975a1592f49670a2d2a1ca81ad0a9' -> (Import Result ID: '3c1ca593be6bcffae0085d51ef7547d6') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=b0f009925b371d23108255da87891b92 DependenciesID=62961bafced5273948d22239f3d754ed StaticDependenciesID=476a3605d133168941a33b7d3688aebc 
+Importing 'GUID: f582e03b61172c93e94b3942f11ae5bd - Path: Assets/Resources/Materials/FruitOrange.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f582e03b61172c93e94b3942f11ae5bd' -> (Import Result ID: '12e20ad115ac9a2683087c2588b929ab') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=70e2a3192620b09afe72d001a05667d2 DependenciesID=2f90ab61fb2df1219ec430f9ee22b8c4 StaticDependenciesID=ab343261e2cdbd0a9792821459112871 
+Importing 'GUID: d641993a5ac7088f9b28bf107c5f5eab - Path: Assets/Resources/Materials/RoadPaint.mat' with importer (NativeFormatImporter)
+Imported 'GUID: d641993a5ac7088f9b28bf107c5f5eab' -> (Import Result ID: '493bf74f58d7febe1c03222df4d6a618') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=e6faadb3f854d14101f39eafe34b23fc DependenciesID=578fbdc152289f6ee9dee210e063a3a3 StaticDependenciesID=40e2fd37d6e57d0cd74a200d847cf995 
+Importing 'GUID: 07c5ade95690d2858a93fecba0996b3b - Path: Assets/Resources/Materials/CamelHump.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 07c5ade95690d2858a93fecba0996b3b' -> (Import Result ID: '695f7ceb224316d5f529e13274f4ecf9') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=a9a56f2fbd14d46a23242879054292ec DependenciesID=16ccd2a89ae1d8a34bb1a1ad4d769e86 StaticDependenciesID=b57217933c9b0ac95249d7f9c5b81761 
+Importing 'GUID: f7615805c831f1b34a8ad4f65fcc4a13 - Path: Assets/Resources/Materials/Dark.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f7615805c831f1b34a8ad4f65fcc4a13' -> (Import Result ID: '724ec9e30c043286492690a82ce32613') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=4ba24624d61513113b86a0ba9bff3aaf DependenciesID=c4cb3f2bfcc6e6049ed7ce3c6283852c StaticDependenciesID=dc819100c341cdfc7b91a98d8e809221 
+Importing 'GUID: 38e761db36f28e27cad63294fe0a3ce8 - Path: Assets/Resources/Materials/GalvanizedSteel.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 38e761db36f28e27cad63294fe0a3ce8' -> (Import Result ID: 'c6063a650662ff3c797327a9a38e57bb') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=40c6c202879ee4677309204d1ac52cbc DependenciesID=9d8dae6b93e19217484464e3692db602 StaticDependenciesID=ae9c68afb757b38475f15689c89c3d80 
+Importing 'GUID: e9299136f11b4b87686a03c468ad1b65 - Path: Assets/Resources/Materials/AnimalEye.mat' with importer (NativeFormatImporter)
+Imported 'GUID: e9299136f11b4b87686a03c468ad1b65' -> (Import Result ID: 'e3401cf686231db6f2ee213c261312bd') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=00ebdda51a2760761c9a5aeaf3aca914 DependenciesID=de2e5704cb76d903bc871648de9337ef StaticDependenciesID=61badd67cf3942f3b6092218c877e4a8 
+Importing 'GUID: f91dc3c945aec2ffdbc48004e64ede5e - Path: Assets/Resources/Materials/PalmLeaf.mat' with importer (NativeFormatImporter)
+Imported 'GUID: f91dc3c945aec2ffdbc48004e64ede5e' -> (Import Result ID: 'dbb5460b604a5ea3d6bf28bc5e3da62d') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=304b4c2d017f431ba67fa2c76e4ce5bf DependenciesID=13efa0787496356475b5a9a9bdca94fc StaticDependenciesID=14d5eeb0d761a4e25ffa81a10b72925b 
+Importing 'GUID: 1a0518ed358a62ccea3465f855efd56c - Path: Assets/Resources/Materials/RobeCream.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 1a0518ed358a62ccea3465f855efd56c' -> (Import Result ID: '06e12d051b0bf03023d6ca5f066d980a') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=56517e9817f303c3c7cbd0b3a5168fc4 DependenciesID=5dd8fe0dbf89ab6e0ef2487e9635838c StaticDependenciesID=f90b0027263e335ab961b9b3db249357 
+Importing 'GUID: 7a061b9fda296752bad0ea31516204fe - Path: Assets/Resources/Materials/PalmTrunk.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 7a061b9fda296752bad0ea31516204fe' -> (Import Result ID: '73fbcf9d2af328d697ca7099c06254ca') in 0.010 seconds [static dependencies only]. Details - ImportResultOutputID=9d4d32e3e9c6492d7b54a1dee179602b DependenciesID=02284a299d94c68edc688f5f6fa2c001 StaticDependenciesID=e75b12d7204794f8f238f4d8183cf2b2 
+Importing 'GUID: 0bf0afd95bbc04b61b81c050c1b703a4 - Path: Assets/Resources/Materials/Sand.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0bf0afd95bbc04b61b81c050c1b703a4' -> (Import Result ID: '23117e324a70af0df2ab865d96ec643e') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=d7fc1cb2b1da5a7a24092076c73df15d DependenciesID=5827aa50241e61f925c521f105879508 StaticDependenciesID=ee50ac60ba00d6c91fb4f6ce84c2b0ad 
+Importing 'GUID: 4b4db1af44aecb9eb8cd304fe61ce331 - Path: Assets/Resources/Materials/FruitGreen.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 4b4db1af44aecb9eb8cd304fe61ce331' -> (Import Result ID: 'ab0c7270ddc120efebbc0e9b3922b0fa') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=1fc7ac0e167ef4cd09b5e2479797a323 DependenciesID=4733f4fd111b93ebdd54750a97f228d4 StaticDependenciesID=1428b333f1cdb3b35b502f078bec052e 
+Importing 'GUID: fb2c1032fdd08035ab22cafcd527f7a1 - Path: Assets/Resources/Materials/Skin.mat' with importer (NativeFormatImporter)
+Imported 'GUID: fb2c1032fdd08035ab22cafcd527f7a1' -> (Import Result ID: 'cd34853176cd3cf882fb09d180005e84') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=4487268b2696b049e3da448b6d5bda4f DependenciesID=c08d41c5ce83a26dc7f53a9f48e28857 StaticDependenciesID=77c8f9a9b6a9f0fcf74dd2812ae5ef2b 
+Importing 'GUID: 3c6042323a2693d9c8cbbb53d4b4fe1a - Path: Assets/Resources/Materials/Hoof.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3c6042323a2693d9c8cbbb53d4b4fe1a' -> (Import Result ID: '6272cd746831440d44b470ae91492a29') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=6a01838f4974b3176e7f459b3715b86b DependenciesID=15f91a5fe97d30cd1a79ab979ac48f50 StaticDependenciesID=92768e8f61a84ddc2f3d8105de7d8c00 
+Importing 'GUID: 5cae7560cdc4fb21db8cb225d97b5888 - Path: Assets/Resources/Materials/VillageDirt.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 5cae7560cdc4fb21db8cb225d97b5888' -> (Import Result ID: '30ce85426571d80df3c4680adf5ddbfc') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=c41f55fae8a4b24fb8066154bf62cf2d DependenciesID=25f8ec42f7c8774e0bcc5ae8ca3c2b97 StaticDependenciesID=77aeb4a3ab303a84d924a616af96e7cc 
+Importing 'GUID: 3daee93df3361f0abb501af8de7b8161 - Path: Assets/Resources/Materials/Headlight.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3daee93df3361f0abb501af8de7b8161' -> (Import Result ID: 'd0a415e4a904a6f3893c101e560b22d2') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=0f8a0abe8947192f92950be126e7e0d4 DependenciesID=e968e7f30651d68378dfac3a862ad0bc StaticDependenciesID=f582a3b923ec16aae31faf39356686e4 
+Importing 'GUID: 5d62bcd711e5dd551aec6d8737e0315c - Path: Assets/Resources/Materials/Road.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 5d62bcd711e5dd551aec6d8737e0315c' -> (Import Result ID: '7c2816f1683e96238a89b7bf948a9618') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=001d7fd40c9247c59a09f934fd5c2d50 DependenciesID=8aa8a43850d0d810693120abb63d8173 StaticDependenciesID=45f2588cd974afed46dee48c70e532b9 
+Importing 'GUID: 9d7c6d930a953a8d3ae8b4102d8bf08a - Path: Assets/Resources/Materials/ScarfGold.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 9d7c6d930a953a8d3ae8b4102d8bf08a' -> (Import Result ID: 'd24a406c1f9a3aafa003f5db56841420') in 0.006 seconds [static dependencies only]. Details - ImportResultOutputID=7060afbdcec24432c2caa04d35c151d2 DependenciesID=88dee819d9a279902d3cb3c835a538d0 StaticDependenciesID=f4090c1c69e352d41efe9b1948923970 
+Importing 'GUID: bd2a4b9856f639290b78cb5ebecd92ed - Path: Assets/Resources/Materials/RobeBlue.mat' with importer (NativeFormatImporter)
+Imported 'GUID: bd2a4b9856f639290b78cb5ebecd92ed' -> (Import Result ID: 'b8ead5df00b13b30e89e5b246e5d14a8') in 0.041 seconds [static dependencies only]. Details - ImportResultOutputID=5607f4709b5e3c32d94f9c553e3f35c8 DependenciesID=21170c560ef161ae0b0d01b36eaa2a0c StaticDependenciesID=7fc1d182ecede649234c6f4b1b766659 
+Importing 'GUID: ed45f8f79100d6c94879dd496bd83670 - Path: Assets/Resources/Materials/EyeWhite.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ed45f8f79100d6c94879dd496bd83670' -> (Import Result ID: 'acb3361011ca4bd559135bf9c85d219d') in 0.010 seconds [static dependencies only]. Details - ImportResultOutputID=e0c946015cb47fd55bd771ea077f5d3d DependenciesID=0646a0dbf41795d7a8c77cb73689f4a4 StaticDependenciesID=1e7ff442243d06b5c10ca3a761719579 
+Importing 'GUID: 3ec4bd4cbb6c4ac5fa9d7b58a6e17b6a - Path: Assets/Resources/Materials/Rock.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3ec4bd4cbb6c4ac5fa9d7b58a6e17b6a' -> (Import Result ID: '74394d9614a5bc5698137115fe38aa4e') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=972e426a633d8f84635a8396a5ff9d28 DependenciesID=f96ec2bf689a55e61211c8287ae6230c StaticDependenciesID=294371775b18017660fa018b146903f9 
+Importing 'GUID: be044c5800cc9b900b0fb1d7c66c9940 - Path: Assets/Resources/Materials/TailLight.mat' with importer (NativeFormatImporter)
+Imported 'GUID: be044c5800cc9b900b0fb1d7c66c9940' -> (Import Result ID: '39ab603f4cb5d4ff84c8d89bae478e66') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=cfc4a1492145a401c64c46baa72670aa DependenciesID=ddaa3c012b7b2b262179938260dfafc6 StaticDependenciesID=5ceef7654b466603751076edbb6dae16 
+Importing 'GUID: eef99b064f6438c6c92fe49250b60c28 - Path: Assets/Resources/Materials/RoadSignBorder.mat' with importer (NativeFormatImporter)
+Imported 'GUID: eef99b064f6438c6c92fe49250b60c28' -> (Import Result ID: '05bf318d92ebe5c7b4bebc7cdd129da0') in 0.015 seconds [static dependencies only]. Details - ImportResultOutputID=6bd0c927848946c98626a6fc62159d04 DependenciesID=31aa26cf6ad7608120b4b895aad6de62 StaticDependenciesID=774f30f650cbfe3b77ba187f2c5ec771 
+Importing 'GUID: 1fbd51fc116c7b21196a301683cc5a9d - Path: Assets/Resources/Materials/CropLeaf.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 1fbd51fc116c7b21196a301683cc5a9d' -> (Import Result ID: '2677869d200e7aa04f570d29186ccbe0') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=b3f6d061704f8d3dc6b2353f21cb3c9a DependenciesID=b827a3295b39925c8447aa8be9999393 StaticDependenciesID=f1a5d7ba67c30405d31093296bf7bcb4 
+Importing 'GUID: 6f47a831b4f5a26309a6a58e392db158 - Path: Assets/Resources/Materials/IrrigationWater.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6f47a831b4f5a26309a6a58e392db158' -> (Import Result ID: 'b49ac03fa720b0b3d75a2bee50d47ef1') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=4d01d00374592f54e554892b43658a73 DependenciesID=fab924054b8a11283d7e2c60b65056f3 StaticDependenciesID=9f1903689f43e06eb7be0223a03450ca 
+Importing 'GUID: bf5a34e8bf5cd9af0bfc469293397248 - Path: Assets/Resources/Materials/WarmMetal.mat' with importer (NativeFormatImporter)
+Imported 'GUID: bf5a34e8bf5cd9af0bfc469293397248' -> (Import Result ID: '7fec794ed6df6be134c1aa7e8865eb58') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=5691dd629fcc407087bd560dc8f7e58c DependenciesID=596228c9eeec146c13876910c14df2ef StaticDependenciesID=8c823656268f81b54b96ef0e3afee927 
+Importing 'GUID: df5e8e1c72fbf3e498d6c13ff958045a - Path: Assets/Resources/Materials/CropSoil.mat' with importer (NativeFormatImporter)
+Imported 'GUID: df5e8e1c72fbf3e498d6c13ff958045a' -> (Import Result ID: 'b98a422fcdaa6afe8755482277785786') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=38240a233a2d2b10a78a1844fee42b28 DependenciesID=a65dbf1c8b8380d68fd2cefda9325d62 StaticDependenciesID=f37067966f04c4746b1b73e86890c8b8 
+
+Asset Pipeline Refresh (id=4e739c495672a33469a67e353ef478c5): Total: 1.332 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=45 (actual=45, local cache=0, cache server=0)
+		Asset DB Process Time: managed=7 ms, native=1309 ms
+		Asset DB Callback time: managed=2 ms, native=12 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=85.348 ms / 215.3 KB (read=70.082 ms / 187.4 KB, write=15.266 ms / 27.9 KB)
+		Project Asset Count: scripts=72, non-scripts=75
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 48
+	ApplyChangesToAssetFolders: 0.960ms
+	Scan: 402.712ms
+	Collect global state as custom dependencies: 0.218ms
+	CategorizeAssets: 0.396ms
+	ImportOutOfDateAssets: 896.640ms (32.355ms without children)
+		ImportManagerImport: 824.319ms (279.514ms without children)
+			UpdateCategorizedAssets: 0.255ms
+		ReloadNativeAssets: 0.055ms
+		UnloadImportedAssets: 0.588ms
+		ImportSchedulerStart: 39.261ms
+	PostProcessAllAssets: 15.231ms
+		PostProcessCallbackCreateDeferredMaterials 0.902ms
+		ShaderAssetModifiedCallback 0.534ms
+		ComputeShaderImportPostprocess 0.151ms
+		RaytracingShaderImportPostprocess 0.111ms
+		SpeedTreeImporter.PostprocessAllAssets 0.091ms
+		AssemblyValidation.PostprocessAllAssets 0.061ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.059ms
+		MonoPostProcessAllAssets: 2.538ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.827ms
+			AssetChangedListener.OnPostprocessAllAssets 0.374ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.336ms
+			TextCoreAssetPostprocessor.OnPostprocessAllAssets 0.227ms
+			SyncVS.PostprocessSyncProject 0.094ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 0.086ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 0.085ms
+	PostAssetChangesProfiler: 0.107ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.367ms
+	UnloadStreamsEnd: 1.285ms
+	Untracked: 14.111ms
+
+AcceleratorClientConnectionCallback - disconnected - :0
+Importing 'GUID: 00000000000000000200000000000000 - Path: ProjectSettings/MultiplayerManager.asset' with importer (LibraryAssetImporter)
+Imported 'GUID: 00000000000000000200000000000000' -> (Import Result ID: 'ca7348027c74d1764efaa4a1aa7fac68') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=6ffa5c384ffdd197e9bacd07d8e8a61a DependenciesID=08055235730fb5950430eb296ba19712 StaticDependenciesID=2a0cd8c90455587b946a0d1f8ad5bbab 
+Asset Pipeline Refresh (id=a35894dd5ee5cbf46a09697b032f9424): Total: 0.256 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+[Licensing::Client] Successfully resolved entitlement details
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\DotNetSdk\dotnet.exe "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aESkipCompile.dag.json" "Library/Bee/1900b0aESkipCompile-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 4 Duration: 5s323ms
+[             ] Require frontend run.  Library/Bee/1900b0aESkipCompile.dag couldn't be loaded
+ExitCode: 0 Duration: 1s425ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aESkipCompile.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aESkipCompile.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+Total cache size 0
+Total cache size after purge 0, took 00:00:00.0166861
+ExitCode: 0 Duration: 2s814ms
+Finished compiling graph: 5 nodes, 6 flattened edges (6 ToBuild, 0 ToUse), maximum node priority 3
+[2/3        1s] BuildPlayerDataGenerator Library/BuildPlayerData/Editor/TypeDb-All.json
+*** Tundra build success (2.51 seconds), 1 items updated, 3 evaluated
+Asset Pipeline Refresh (id=fb95409e651853d4d9c33d63f7e0d1c5): Total: 0.031 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
+BuildPlayer: start building target 20
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\DotNetSdk\dotnet.exe "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/2000b0aP.dag.json" "Library/Bee/2000b0aP-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 4 Duration: 0s177ms
+[             ] Require frontend run.  Library/Bee/2000b0aP.dag couldn't be loaded
+ExitCode: 0 Duration: 1s33ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aP.dag" --continue-on-failure --dagfilejson="Library\Bee\2000b0aP.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 0 Duration: 44s
+Finished compiling graph: 78 nodes, 220 flattened edges (218 ToBuild, 2 ToUse), maximum node priority 16
+[ 1/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AnimationModule.dll_8E1E321F2AB0EF92.mvfrm
+[ 2/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AudioModule.dll_063F1D6E41511C04.mvfrm
+[ 3/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.BurstModule.dll_6F370EC668A733EE.mvfrm
+[ 4/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VFXModule.dll_9E8119D8815A8C56.mvfrm
+[ 5/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.dll_56EA984457CB43A0.mvfrm
+[ 6/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AdaptivePerformanceModule.dll_D3FE3DF557CDFB38.mvfrm
+[ 7/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.VectorGraphicsModule.dll_1603B006441D4774.mvfrm
+[ 8/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.AccessibilityModule.dll_E95B89F9909AEBEC.mvfrm
+[ 9/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityCurlModule.dll_C13AD3509AC4E17F.mvfrm
+[10/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityWebRequestModule.dll_AE19821013D6AB1E.mvfrm
+[11/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UICommonModule.dll_453BBE93657D5975.mvfrm
+[12/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityConsentModule.dll_6EFCB28B1C9A686B.mvfrm
+[13/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UIModule.dll_BB36ABD4CE70A67A.mvfrm
+[14/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityAnalyticsCommonModule.dll_A1453A77C3C00902.mvfrm
+[15/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UnityConnectModule.dll_9D571B5F0F8FD21B.mvfrm
+[16/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.UIElementsModule.dll_A638E3C256DF7801.mvfrm
+[17/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.U2DRuntimeModule.dll_72D6D321240EB217.mvfrm
+[18/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/Unity.Scripting.dll_8AA1AD4219F21327.mvfrm
+[19/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TimelineFoundationModule.dll_06DCA52D671741FA.mvfrm
+[20/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TilemapModule.dll_FF9ED80240B5594C.mvfrm
+[21/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TextCoreTextEngineModule.dll_4C7F5C925C4895E1.mvfrm
+[22/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TextCoreFontEngineModule.dll_04972620CCC4DCC3.mvfrm
+[23/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TextRenderingModule.dll_8C9A32C55B79F8CD.mvfrm
+[24/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TetgenModule.dll_EA0046EA26FF1173.mvfrm
+[25/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.StreamingModule.dll_42B31F6F7A38A6D0.mvfrm
+[26/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.TLSModule.dll_1DA28169AAED22E9.mvfrm
+[27/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SubsystemsModule.dll_A1FA825A53B33C0A.mvfrm
+[28/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SpriteShapeModule.dll_29E9794BB22CC50A.mvfrm
+[29/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ShaderVariantAnalyticsModule.dll_8246EA27EDB2460C.mvfrm
+[30/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SpriteMaskModule.dll_374D1BF8856B53F7.mvfrm
+[31/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.SmartStringsModule.dll_EC39476450C0486F.mvfrm
+[32/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.RenderAs2DModule.dll_BC93AB2CB6416CF0.mvfrm
+[33/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ScriptingModule.dll_A53F8AE5AA389E45.mvfrm
+[34/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll_288EB92903D025F0.mvfrm
+[35/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PropertiesModule.dll_7B5BE8A6D6E722B9.mvfrm
+[36/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PhysicsModule.dll_465BF512533A2F55.mvfrm
+[37/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PhysicsCore2DModule.dll_D71F61A4EF3FE0D6.mvfrm
+[38/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PhysicsBackendPhysXModule.dll_AE1225823A8A3DF7.mvfrm
+[39/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.Physics2DModule.dll_DAC4220FCBADE727.mvfrm
+[40/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.PerformanceReportingModule.dll_06067D33A9D76AA4.mvfrm
+[41/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.MultiplayerModule.dll_9030687DB5521A78.mvfrm
+[42/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.MarshallingModule.dll_B8F0EA85E0B2BA52.mvfrm
+[43/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.MathematicsModule.dll_359CF9CA71028434.mvfrm
+[44/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.LocalizationRuntimeModule.dll_24983D70D5750D3D.mvfrm
+[45/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ManagedKernelModule.dll_0C11C27E7FD01AFA.mvfrm
+[46/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.JSONSerializeModule.dll_497313358FD64C76.mvfrm
+[47/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.LocalizationModule.dll_6DE0D6B85E0B972F.mvfrm
+[48/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.InputModule.dll_6CB4E51EB78940A8.mvfrm
+[49/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.InputLegacyModule.dll_A1CD670F947C42F1.mvfrm
+[50/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ImageConversionModule.dll_9C7A7A6608E2109F.mvfrm
+[51/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.InputForUIModule.dll_50D30381C41C5B39.mvfrm
+[52/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.IdentifiersModule.dll_E911D3E6BF035B18.mvfrm
+[53/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.IMGUIModule.dll_3E9EBCD50782AFE5.mvfrm
+[54/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.HotReloadModule.dll_0F66F02505E40B14.mvfrm
+[55/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.HierarchyCoreModule.dll_607626D3FF4844E2.mvfrm
+[56/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GridModule.dll_4372E21D542446DC.mvfrm
+[57/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GraphicsStateCollectionSerializerModule.dll_F4D7330BC806B514.mvfrm
+[58/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GameCenterModule.dll_4E20A96863FBBE7D.mvfrm
+[59/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.GIModule.dll_57FF56B50DD888E8.mvfrm
+[60/77      1s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.DSPGraphModule.dll_6C5CB05791A36163.mvfrm
+[61/77      0s] WriteText Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll.mvfrm.rsp
+[62/77      0s] WriteText Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.rsp2
+[63/77      0s] WriteText Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.UnityAdditionalFile.txt
+[64/77      0s] WriteText Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.rsp
+[65/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.CrashReportingModule.dll_2BAA30854405459D.mvfrm
+[66/77      0s] WriteResponseFile Library/Bee/artifacts/rsp/389538948102208595.rsp
+[67/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.CoreModule.dll_6601C62F3BCFB0E5.mvfrm
+[68/77      0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/UnityEngine.ContentLoadModule.dll_A99EA531CB0D34ED.mvfrm
+[69/77      0s] MovedFromExtractor-Combine Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll.mvfrm
+[70/77      0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[71/77      3s] Csc Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll (+2 others)
+[BUSY       6s] ILPostProcess Library/Bee/artifacts/2000b0aP.dag/post-processed/Assembly-CSharp.dll (+pdb)
+[72/77      8s] ILPostProcess Library/Bee/artifacts/2000b0aP.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll, with 117 defines and 198 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+[73/77      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
+[74/77      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
+[BUSY       7s] BuildPlayerDataGenerator Library/BuildPlayerData/Player/RuntimeInitializeOnLoads.json (+1 other)
+[76/77      7s] BuildPlayerDataGenerator Library/BuildPlayerData/Player/RuntimeInitializeOnLoads.json (+1 other)
+*** Tundra build success (43.97 seconds), 75 items updated, 77 evaluated
+Total cache size 0
+Total cache size after purge 0, took 00:00:00.0068053
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Importing 'GUID: 70b246db4e13308a5a8ec22368f7dd0f - Path: Assets/Resources/Sunset.png' with importer (TextureImporter)
+Imported 'GUID: 70b246db4e13308a5a8ec22368f7dd0f' -> (Import Result ID: 'bedbd60b36b846c2d84b420cc799db25') in 0.119 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a906fc4a4e3169362e5354ddb7690f4f DependenciesID=2a94b28101d355d88308aea25de4efa0 StaticDependenciesID=9c245599122e4909edb91754f21e3039 
+Importing 'GUID: 8008a139e0d3ca19a9b067427a86a277 - Path: Assets/Resources/Materials/Textures/AsphaltNormal.png' with importer (TextureImporter)
+Imported 'GUID: 8008a139e0d3ca19a9b067427a86a277' -> (Import Result ID: 'c3797d5fb8a3d4e6cba1d548c62d3391') in 0.017 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7441060867e336f2bdb43c268fe7a9ef DependenciesID=04eddba50ceaccb4e1d67fd0a4b403b4 StaticDependenciesID=dc3655b3502b2bffc46e97e9f9c1da0e 
+Importing 'GUID: 5906bce3762e5ce37991263b1f52620a - Path: Assets/Resources/Materials/Textures/AsphaltAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: 5906bce3762e5ce37991263b1f52620a' -> (Import Result ID: 'fd2f1d9a8760fde8ef080f7ecaabca8c') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=85f2d2ba5e0659cbe02af433f7892337 DependenciesID=af7d10a892b2b63ae28422210075813c StaticDependenciesID=fec678093a253d49ec1cf9aa389b2d3c 
+Importing 'GUID: 99b7f1e8aa907e798ad56edd8df108db - Path: Assets/Resources/Materials/Textures/SandNormal.png' with importer (TextureImporter)
+Imported 'GUID: 99b7f1e8aa907e798ad56edd8df108db' -> (Import Result ID: '5a650c62d0384eb1c145709e68d55a1f') in 0.034 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=53b135ba524b9dad6e711237aa5b3713 DependenciesID=cab202293a86107e434443247fb5f502 StaticDependenciesID=f1dddb68b17e4737eafd29eb074a772a 
+Importing 'GUID: ed0f1eb5f08153209b0faeabd1104e02 - Path: Assets/Resources/Materials/Textures/SandAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: ed0f1eb5f08153209b0faeabd1104e02' -> (Import Result ID: '241c388717fbb9526cad4b13cfcf554e') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9c2404f3444128ceab2e40a5cfc79902 DependenciesID=ad95185af552ab295728cad78f767246 StaticDependenciesID=3b893a2ca0ed47632ea40033c394029b 
+Importing 'GUID: 0e585728ac387b3318fa29e85e5de957 - Path: Assets/Resources/Materials/Textures/StuccoAlbedo.png' with importer (TextureImporter)
+Imported 'GUID: 0e585728ac387b3318fa29e85e5de957' -> (Import Result ID: '26b7460fca7144cbe71d800f8fa949fd') in 0.010 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c94db418298b801d932b7a81a12ce3fb DependenciesID=7205fe9c01049102723a9ee85b828674 StaticDependenciesID=08cc1fe20e0fa7530d9a8b39e8021877 
+
+Asset Pipeline Refresh (id=f995756373d295644b03f7f225b39dc3): Total: 0.378 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=6 (actual=6, local cache=0, cache server=0)
+		Asset DB Process Time: managed=1 ms, native=374 ms
+		Asset DB Callback time: managed=0 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Serialization: total=1.824 ms / 985.2 KB (read=0.721 ms / 315.0 KB, write=1.102 ms / 670.2 KB)
+		Project Asset Count: scripts=72, non-scripts=75
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	ApplyChangesToAssetFolders: 0.138ms
+	Collect global state as custom dependencies: 15.835ms
+	CategorizeAssets: 1.295ms
+	ImportOutOfDateAssets: 229.439ms (10.273ms without children)
+		ImportManagerImport: 212.004ms (0.646ms without children)
+			UpdateCategorizedAssets: 0.075ms
+		ReloadNativeAssets: 0.067ms
+		UnloadImportedAssets: 0.721ms
+		ReloadImportedAssets: 3.591ms
+		ImportSchedulerStart: 6.314ms
+	PostProcessAllAssets: 2.084ms
+		MonoPostProcessAllAssets: 0.822ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.171ms
+			SyncVS.PostprocessSyncProject 0.094ms
+			AssetChangedListener.OnPostprocessAllAssets 0.059ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.055ms
+	PostAssetChangesProfiler: 0.074ms
+	UnloadStreamsBegin: 0.191ms
+	PersistCurrentRevisions: 0.131ms
+	Untracked: 96.962ms
+
+Asset Pipeline Refresh (id=e9dac156428c6af47bc2d18f7f79278e): Total: 0.026 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+
+
+Mono dependencies included in the build
+Dependency assembly - System.Collections.NonGeneric.dll
+Dependency assembly - Microsoft.Win32.Registry.dll
+Dependency assembly - System.Net.Utilities.dll
+Dependency assembly - System.Security.Cryptography.RandomNumberGenerator.dll
+Dependency assembly - Microsoft.Win32.Registry.AccessControl.dll
+Dependency assembly - System.ServiceModel.Discovery.dll
+Dependency assembly - System.Configuration.ConfigurationManager.dll
+Dependency assembly - System.IO.FileSystem.AccessControl.dll
+Dependency assembly - System.Security.SecureString.dll
+Dependency assembly - System.Net.AuthenticationManager.dll
+Dependency assembly - System.DirectoryServices.Protocols.dll
+Dependency assembly - System.Net.Sockets.dll
+Dependency assembly - System.Runtime.Loader.dll
+Dependency assembly - I18N.West.dll
+Dependency assembly - Mono.Data.Tds.dll
+Dependency assembly - System.Runtime.Caching.dll
+Dependency assembly - System.Linq.dll
+Dependency assembly - System.Net.WebSockets.Client.dll
+Dependency assembly - System.Data.DataSetExtensions.dll
+Dependency assembly - System.ComponentModel.dll
+Dependency assembly - System.Windows.Forms.dll
+Dependency assembly - System.Net.Ping.dll
+Dependency assembly - System.Globalization.Extensions.dll
+Dependency assembly - netstandard.dll
+Dependency assembly - System.Security.Cryptography.X509Certificates.dll
+Dependency assembly - System.Xml.Serialization.dll
+Dependency assembly - System.Net.Cache.dll
+Dependency assembly - System.IO.FileSystem.DriveInfo.dll
+Dependency assembly - System.Security.Cryptography.Encryption.ECDiffieHellman.dll
+Dependency assembly - I18N.Rare.dll
+Dependency assembly - System.Windows.Forms.DataVisualization.dll
+Dependency assembly - System.Text.Encoding.CodePages.dll
+Dependency assembly - Assembly-CSharp.dll
+Dependency assembly - System.Xml.Linq.dll
+Dependency assembly - System.Linq.Expressions.dll
+Dependency assembly - System.Xml.XPath.XDocument.dll
+Dependency assembly - System.Xml.XPath.XmlDocument.dll
+Dependency assembly - System.Resources.ResourceManager.dll
+Dependency assembly - System.Net.NetworkInformation.dll
+Dependency assembly - System.Web.ApplicationServices.dll
+Dependency assembly - System.Linq.Queryable.dll
+Dependency assembly - System.Threading.AccessControl.dll
+Dependency assembly - System.Reflection.Emit.dll
+Dependency assembly - System.Windows.dll
+Dependency assembly - System.Security.Cryptography.Csp.dll
+Dependency assembly - System.ServiceModel.Duplex.dll
+Dependency assembly - System.Web.RegularExpressions.dll
+Dependency assembly - System.Reflection.Extensions.dll
+Dependency assembly - System.IO.dll
+Dependency assembly - Mono.Data.Sqlite.dll
+Dependency assembly - System.Text.RegularExpressions.dll
+Dependency assembly - System.IdentityModel.Selectors.dll
+Dependency assembly - System.ComponentModel.EventBasedAsync.dll
+Dependency assembly - System.ServiceProcess.ServiceController.dll
+Dependency assembly - System.Threading.Tasks.Extensions.dll
+Dependency assembly - System.Xml.Xsl.Primitives.dll
+Dependency assembly - System.IO.Compression.FileSystem.dll
+Dependency assembly - System.Text.Encoding.dll
+Dependency assembly - System.Runtime.InteropServices.dll
+Dependency assembly - System.Runtime.Remoting.dll
+Dependency assembly - System.Threading.Tasks.dll
+Dependency assembly - System.AppContext.dll
+Dependency assembly - System.Net.WebSockets.dll
+Dependency assembly - System.Design.dll
+Dependency assembly - System.Diagnostics.FileVersionInfo.dll
+Dependency assembly - System.Xml.XDocument.dll
+Dependency assembly - System.Reflection.Context.dll
+Dependency assembly - System.Collections.Immutable.dll
+Dependency assembly - System.ServiceModel.Primitives.dll
+Dependency assembly - System.Data.Entity.dll
+Dependency assembly - System.Runtime.dll
+Dependency assembly - System.Diagnostics.Process.dll
+Dependency assembly - System.Configuration.dll
+Dependency assembly - System.Resources.Writer.dll
+Dependency assembly - System.Runtime.Serialization.Json.dll
+Dependency assembly - System.Reflection.TypeExtensions.dll
+Dependency assembly - System.Security.Cryptography.Encoding.dll
+Dependency assembly - System.Text.Encoding.Extensions.dll
+Dependency assembly - System.Core.dll
+Dependency assembly - System.IO.FileSystem.dll
+Dependency assembly - System.ComponentModel.TypeConverter.dll
+Dependency assembly - System.Collections.Specialized.dll
+Dependency assembly - mscorlib.dll
+Dependency assembly - System.Data.Services.dll
+Dependency assembly - System.Runtime.Serialization.dll
+Dependency assembly - System.Threading.Thread.dll
+Dependency assembly - System.Dynamic.Runtime.dll
+Dependency assembly - System.Console.dll
+Dependency assembly - System.Xml.dll
+Dependency assembly - System.Globalization.dll
+Dependency assembly - System.Security.Cryptography.DeriveBytes.dll
+Dependency assembly - System.IO.Hashing.dll
+Dependency assembly - System.Reflection.DispatchProxy.dll
+Dependency assembly - System.Net.Mail.dll
+Dependency assembly - System.Security.AccessControl.dll
+Dependency assembly - System.Drawing.Design.dll
+Dependency assembly - System.Runtime.Handles.dll
+Dependency assembly - System.Security.Principal.Windows.dll
+Dependency assembly - System.Security.Cryptography.Encryption.dll
+Dependency assembly - I18N.MidEast.dll
+Dependency assembly - System.Security.Cryptography.Hashing.Algorithms.dll
+Dependency assembly - System.ServiceModel.Web.dll
+Dependency assembly - System.ServiceModel.NetTcp.dll
+Dependency assembly - System.DirectoryServices.dll
+Dependency assembly - System.Runtime.CompilerServices.VisualC.dll
+Dependency assembly - System.IO.Compression.dll
+Dependency assembly - System.Net.WebHeaderCollection.dll
+Dependency assembly - System.IO.Pipelines.dll
+Dependency assembly - System.Web.DynamicData.dll
+Dependency assembly - System.Data.Linq.dll
+Dependency assembly - System.ServiceProcess.dll
+Dependency assembly - System.Runtime.InteropServices.WindowsRuntime.dll
+Dependency assembly - System.Net.Http.dll
+Dependency assembly - System.Diagnostics.Contracts.dll
+Dependency assembly - Accessibility.dll
+Dependency assembly - System.Net.Primitives.dll
+Dependency assembly - System.Reflection.Emit.Lightweight.dll
+Dependency assembly - System.Security.Cryptography.Primitives.dll
+Dependency assembly - System.IO.Compression.ZipFile.dll
+Dependency assembly - System.Resources.ReaderWriter.dll
+Dependency assembly - System.Configuration.Install.dll
+Dependency assembly - System.Reflection.Primitives.dll
+Dependency assembly - System.Threading.ThreadPool.dll
+Dependency assembly - System.Reflection.Emit.ILGeneration.dll
+Dependency assembly - System.Buffers.dll
+Dependency assembly - System.Diagnostics.TraceSource.dll
+Dependency assembly - System.Diagnostics.DiagnosticSource.dll
+Dependency assembly - System.Security.Cryptography.Encryption.Aes.dll
+Dependency assembly - System.Security.Cryptography.RSA.dll
+Dependency assembly - System.Security.Cryptography.ProtectedData.dll
+Dependency assembly - System.Text.Json.dll
+Dependency assembly - System.ServiceModel.dll
+Dependency assembly - System.IO.FileSystem.Primitives.dll
+Dependency assembly - I18N.Other.dll
+Dependency assembly - System.ServiceModel.Internals.dll
+Dependency assembly - System.IO.FileSystem.Watcher.dll
+Dependency assembly - System.Runtime.DurableInstancing.dll
+Dependency assembly - System.Security.Cryptography.Pkcs.dll
+Dependency assembly - System.Security.Principal.dll
+Dependency assembly - System.Runtime.Extensions.dll
+Dependency assembly - Microsoft.Bcl.AsyncInterfaces.dll
+Dependency assembly - System.Data.Common.dll
+Dependency assembly - System.Runtime.Numerics.dll
+Dependency assembly - System.Runtime.Serialization.Formatters.Soap.dll
+Dependency assembly - System.Security.Cryptography.Hashing.dll
+Dependency assembly - System.IdentityModel.dll
+Dependency assembly - Mono.Security.dll
+Dependency assembly - System.ComponentModel.Composition.dll
+Dependency assembly - System.Drawing.Primitives.dll
+Dependency assembly - System.Management.dll
+Dependency assembly - System.ValueTuple.dll
+Dependency assembly - System.Text.Encodings.Web.dll
+Dependency assembly - System.Numerics.Vectors.dll
+Dependency assembly - System.ObjectModel.dll
+Dependency assembly - System.Diagnostics.Debug.dll
+Dependency assembly - System.Drawing.dll
+Dependency assembly - System.Numerics.dll
+Dependency assembly - System.Security.Cryptography.OpenSsl.dll
+Dependency assembly - System.Diagnostics.TextWriterTraceListener.dll
+Dependency assembly - System.Security.Cryptography.Encryption.ECDsa.dll
+Dependency assembly - System.IO.Pipes.dll
+Dependency assembly - System.Net.Http.WebRequest.dll
+Dependency assembly - System.Web.Services.dll
+Dependency assembly - System.Web.Extensions.dll
+Dependency assembly - System.Threading.Timer.dll
+Dependency assembly - System.Security.Claims.dll
+Dependency assembly - System.Net.HttpListener.dll
+Dependency assembly - System.Net.Requests.dll
+Dependency assembly - System.Data.OracleClient.dll
+Dependency assembly - System.dll
+Dependency assembly - System.Threading.Tasks.Parallel.dll
+Dependency assembly - System.IO.IsolatedStorage.dll
+Dependency assembly - System.ServiceModel.Routing.dll
+Dependency assembly - System.Globalization.Calendars.dll
+Dependency assembly - System.Threading.Overlapped.dll
+Dependency assembly - I18N.dll
+Dependency assembly - System.Runtime.Serialization.Xml.dll
+Dependency assembly - I18N.CJK.dll
+Dependency assembly - System.Data.SqlClient.dll
+Dependency assembly - System.Threading.dll
+Dependency assembly - System.EnterpriseServices.dll
+Dependency assembly - System.Collections.Concurrent.dll
+Dependency assembly - System.Diagnostics.TraceEvent.dll
+Dependency assembly - System.Web.dll
+Dependency assembly - System.ServiceModel.Activation.dll
+Dependency assembly - Microsoft.Win32.Primitives.dll
+Dependency assembly - System.Linq.Parallel.dll
+Dependency assembly - System.Collections.dll
+Dependency assembly - System.Security.dll
+Dependency assembly - System.Xml.XPath.dll
+Dependency assembly - System.Transactions.dll
+Dependency assembly - System.Xml.XmlSerializer.dll
+Dependency assembly - System.Json.dll
+Dependency assembly - System.ComponentModel.Primitives.dll
+Dependency assembly - System.Net.ServicePoint.dll
+Dependency assembly - System.Data.Services.Client.dll
+Dependency assembly - System.Diagnostics.Tools.dll
+Dependency assembly - System.Xaml.dll
+Dependency assembly - System.Xml.ReaderWriter.dll
+Dependency assembly - System.Diagnostics.Tracing.dll
+Dependency assembly - System.Memory.dll
+Dependency assembly - System.Net.NameResolution.dll
+Dependency assembly - Microsoft.CSharp.dll
+Dependency assembly - System.Security.Cryptography.Algorithms.dll
+Dependency assembly - System.ComponentModel.Annotations.dll
+Dependency assembly - System.Runtime.InteropServices.RuntimeInformation.dll
+Dependency assembly - System.Resources.Reader.dll
+Dependency assembly - System.Net.Security.dll
+Dependency assembly - System.Runtime.CompilerServices.Unsafe.dll
+Dependency assembly - System.Messaging.dll
+Dependency assembly - System.ServiceModel.Security.dll
+Dependency assembly - System.Reflection.dll
+Dependency assembly - System.Diagnostics.StackTrace.dll
+Dependency assembly - System.Security.Cryptography.Cng.dll
+Dependency assembly - System.Xml.XmlDocument.dll
+Dependency assembly - System.IO.UnmanagedMemoryStream.dll
+Dependency assembly - Microsoft.Extensions.Logging.Abstractions.dll
+Dependency assembly - System.Data.dll
+Dependency assembly - System.IO.MemoryMappedFiles.dll
+Dependency assembly - System.Runtime.Serialization.Formatters.dll
+Dependency assembly - System.Web.Extensions.Design.dll
+Dependency assembly - Microsoft.Extensions.DependencyInjection.Abstractions.dll
+Dependency assembly - System.Reflection.Metadata.dll
+Dependency assembly - System.Runtime.Serialization.Primitives.dll
+Dependency assembly - System.ComponentModel.DataAnnotations.dll
+Dependency assembly - System.ServiceModel.Http.dll
+Dependency assembly - System.Net.dll
+
+Opening scene 'Assets/Scenes/JourneyOfDust.unity'
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/JourneyOfDust.unity'
+	Deserialize:            3.316 ms
+	Integration:            13.405 ms
+	Integration of assets:  0.014 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   16.754 ms
+Unloading 80 unused Assets / (0.9 MB). Loaded Objects now: 835.
+Memory consumption went from 255.4 MB to 254.5 MB.
+Total: 15.219500 ms (FindLiveObjects: 0.226700 ms CreateObjectMapping: 0.022100 ms MarkObjects: 14.049500 ms  DeleteObjects: 0.741600 ms)
+
+Unloading 53 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 70 unused Assets / (0.9 MB). Loaded Objects now: 839.
+Memory consumption went from 242.4 MB to 241.4 MB.
+Total: 18.660400 ms (FindLiveObjects: 0.216400 ms CreateObjectMapping: 0.025400 ms MarkObjects: 16.953200 ms  DeleteObjects: 1.265500 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (96.6 KB). Loaded Objects now: 839.
+Memory consumption went from 240.7 MB to 240.6 MB.
+Total: 19.737100 ms (FindLiveObjects: 0.226900 ms CreateObjectMapping: 0.021700 ms MarkObjects: 19.309900 ms  DeleteObjects: 0.009200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 178 unused Assets / (149.8 MB). Loaded Objects now: 839.
+Memory consumption went from 391.5 MB to 241.7 MB.
+Total: 58.956400 ms (FindLiveObjects: 0.508000 ms CreateObjectMapping: 0.074300 ms MarkObjects: 16.754400 ms  DeleteObjects: 41.424700 ms)
+
+Compiling shader "Standard"
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         1.992
+    After settings filtering:   1.992
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.05 seconds
+  Pass "FORWARD_DELTA" (vp)
+    Target graphics API: gles3
+    Full variant space:         376
+    After settings filtering:   376
+    After built-in stripping:   26
+    After scriptable stripping: 26
+    Processed in 0.00 seconds
+  Pass "ShadowCaster" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+  Pass "DEFERRED" (vp)
+    Target graphics API: gles3
+    Full variant space:         228
+    After settings filtering:   228
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         624
+    After settings filtering:   624
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+  Pass "FORWARD_DELTA" (vp)
+    Target graphics API: gles3
+    Full variant space:         280
+    After settings filtering:   280
+    After built-in stripping:   20
+    After scriptable stripping: 20
+    Processed in 0.00 seconds
+  Pass "ShadowCaster" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.07 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.06 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.06 seconds
+  Pass FORWARD (vp, gles3) finished in 5.23 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 24 variants (15.57s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD_DELTA (vp, gles3) finished in 7.45 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 26 variants (11.41s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass ShadowCaster (vp, gles3) finished in 2.32 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.24s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DEFERRED (vp, gles3) finished in 1.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 12 variants (2.85s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD (vp, gles3) finished in 6.90 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 24 variants (10.59s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD_DELTA (vp, gles3) finished in 3.90 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 20 variants (6.93s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass ShadowCaster (vp, gles3) finished in 0.35 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.18s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Standard in 0.00s
+    gles3 (total internal programs: 110, unique: 92)
+Compressed shader 'Standard' on gles3 from 1.16MB to 0.06MB
+Compressed shader 'Standard' in 0.04s
+Compiling shader "Unlit/Texture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.05 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Unlit/Texture in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Skybox/Procedural"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         6
+    After settings filtering:   6
+    After built-in stripping:   6
+    After scriptable stripping: 6
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.46 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 6 variants (1.54s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Skybox/Procedural in 0.00s
+    gles3 (total internal programs: 6, unique: 6)
+Compiling shader "Legacy Shaders/VertexLit"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         12
+    After settings filtering:   12
+    After built-in stripping:   3
+    After scriptable stripping: 3
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "ShadowCaster" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.36 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 3 variants (0.76s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.13 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.13s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass ShadowCaster (vp, gles3) finished in 0.29 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.47s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/VertexLit in 0.00s
+    gles3 (total internal programs: 6, unique: 6)
+Compiling shader "Legacy Shaders/Diffuse"
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         664
+    After settings filtering:   664
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         20
+    After settings filtering:   20
+    After built-in stripping:   5
+    After scriptable stripping: 5
+    Processed in 0.00 seconds
+  Pass "DEFERRED" (vp)
+    Target graphics API: gles3
+    Full variant space:         76
+    After settings filtering:   76
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass FORWARD (vp, gles3) finished in 0.72 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 8 variants (2.00s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD (vp, gles3) finished in 0.88 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 5 variants (0.95s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DEFERRED (vp, gles3) finished in 0.30 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.60s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/Diffuse in 0.00s
+    gles3 (total internal programs: 17, unique: 17)
+Compiling shader "Hidden/Internal-StencilWrite"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.05 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-StencilWrite in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DepthNormalsTexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.35 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.34s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.43 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.28s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.11 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.11s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.43 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.15s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.34 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.24s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.14 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.39 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.27s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DepthNormalsTexture in 0.00s
+    gles3 (total internal programs: 10, unique: 10)
+Compiling shader "Hidden/Internal-ScreenSpaceShadows"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.60 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (1.43s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.88 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (1.12s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 1.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (2.30s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.92 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (1.56s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ScreenSpaceShadows in 0.00s
+    gles3 (total internal programs: 16, unique: 16)
+Compiling shader "Hidden/Internal-CombineDepthNormals"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CombineDepthNormals in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopy"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopy in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyDepth"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyDepth in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/ConvertTexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/ConvertTexture in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DeferredShading"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         94
+    After settings filtering:   94
+    After built-in stripping:   26
+    After scriptable stripping: 26
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 3.49 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 26 variants (13.64s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 3.49 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredShading in 0.00s
+    gles3 (total internal programs: 27, unique: 27)
+Compiling shader "Hidden/Internal-DeferredReflections"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.23 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.23s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.23 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredReflections in 0.00s
+    gles3 (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-MotionVectors"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.28 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.28s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.28 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.28 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.16s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-MotionVectors in 0.00s
+    gles3 (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-Flare"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Flare in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-Halo"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Halo in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyWithDepth"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyWithDepth in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitToDepth"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitToDepth_MSAA"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth_MSAA in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyHDRTonemap"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.29 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.29s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyHDRTonemap in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DebugPattern"
+  Pass "Target Color and DepthStencil" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "Target only Color" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "Target only DepthStencil" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass Target Color and DepthStencil (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass Target only Color (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass Target only DepthStencil (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DebugPattern in 0.00s
+    gles3 (total internal programs: 3, unique: 3)
+Compiling compute shader "Internal-Skinning"
+    starting stripping...
+    finished in 0.01 seconds. 40 of 80 variants left
+    40 variants, starting compilation...
+    finished in 3.26 seconds. Local cache hits 0, remote cache hits 0, compiled 40 variants
+Compiling compute shader "Internal-BlendShape"
+    starting stripping...
+    finished in 0.00 seconds. 9 of 18 variants left
+    9 variants, starting compilation...
+    finished in 0.47 seconds. Local cache hits 0, remote cache hits 0, compiled 9 variants
+Compiling shader "Hidden/Internal-GUITextureClip"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.11s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.15 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClip in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureClipText"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.12s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClipText in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.23 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.19s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.33 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.32s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITexture in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureBlit"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.12s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.22 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.22s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureBlit in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRect"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.14 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.24s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRect in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRectWithColorPerBorder"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.19 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.19s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.19 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.18s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRectWithColorPerBorder in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-UIRDefault"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         40
+    After settings filtering:   40
+    After built-in stripping:   40
+    After scriptable stripping: 40
+    Processed in 0.01 seconds
+  Pass  (vp, gles3) finished in 10.67 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 40 variants (42.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRDefault in 0.00s
+    gles3 (total internal programs: 40, unique: 40)
+Compiling shader "Hidden/Internal-UIRAtlasBlitCopy"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRAtlasBlitCopy in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Sprites/Default"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.33s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Default in 0.00s
+    gles3 (total internal programs: 4, unique: 4)
+Compiling shader "Sprites/Mask"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.15 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.40s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Mask in 0.00s
+    gles3 (total internal programs: 4, unique: 4)
+Compiling shader "UI/Default"
+  Pass "Default" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "XRMotionVectors" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass Default (vp, gles3) finished in 0.39 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.74s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass XRMotionVectors (vp, gles3) finished in 0.58 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.94s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/Default in 0.00s
+    gles3 (total internal programs: 8, unique: 8)
+Compiling shader "UI/DefaultETC1"
+  Pass "Default" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "XRMotionVectors" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.02 seconds
+  Pass Default (vp, gles3) finished in 0.36 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.81s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass XRMotionVectors (vp, gles3) finished in 0.56 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (1.52s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/DefaultETC1 in 0.00s
+    gles3 (total internal programs: 8, unique: 8)
+Compiling shader "Hidden/CubeBlur"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.27 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.27s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.27 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlur in 0.00s
+    gles3 (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/CubeCopy"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeCopy in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/CubeBlend"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlend in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/VR/BlitTexArraySlice"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitTexArraySlice in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-ODSWorldTexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.16 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.16s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.22 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.22s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.25 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.14 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.23 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.21s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.16 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.16s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ODSWorldTexture in 0.00s
+    gles3 (total internal programs: 10, unique: 9)
+Compiling shader "Hidden/Internal-CubemapToEquirect"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CubemapToEquirect in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/VR/BlitFromTex2DToTexArraySlice"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitFromTex2DToTexArraySlice in 0.00s
+    gles3 (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/VideoComposite"
+  Pass "Default" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass Default (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VideoComposite in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/TextCore/Distance Field SSD"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/TextCore/Distance Field SSD in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/UIR/CopyRegion"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/UIR/CopyRegion in 0.00s
+    gles3 (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/Physics2D/SDF_CircleGeometry"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.25 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.25s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_CircleGeometry in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_CapsuleGeometry"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.24s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_CapsuleGeometry in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_PolygonGeometry"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.54 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.54s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_PolygonGeometry in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_Line"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.28 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.28s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_Line in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_Point"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.26 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.26s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_Point in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+
+***Player size statistics***
+Level 0 'Assets/Scenes/JourneyOfDust.unity' uses 1.0 MB compressed / 5.5 MB uncompressed.
+Total compressed size 1.0 MB. Total uncompressed size 5.5 MB.
+SpriteAtlasDatabase::Cleanup
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --dagfile="Library/Bee/Player3612b428.dag" --profile="Library/Bee/backend1.traceevents" Player
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\DotNetSdk\dotnet.exe "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\PlaybackEngines\WebGLSupport\WebGLPlayerBuildProgram.exe" "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/PlaybackEngines/WebGLSupport/Bee;C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Tools/BuildPipeline" "Library/Bee/Player3612b428.dag.json" "Library/Bee/Player3612b428-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 4 Duration: 0s78ms
+DisplayProgressbar: Incremental Player Build
+Worker ready: AssetImportWorkerHW0 0
+ExitCode: 0 Duration: 4s565ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --dagfile="Library/Bee/Player3612b428.dag" --dagfilejson="Library\Bee\Player3612b428.dag.json" --profile="Library/Bee/backend2.traceevents" Player
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\DotNetSdk\dotnet.exe "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\PlaybackEngines\WebGLSupport\WebGLPlayerBuildProgram.exe" "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/PlaybackEngines/WebGLSupport/Bee;C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Tools/BuildPipeline" "Library/Bee/Player3612b428.dag.json" "Library/Bee/Player3612b428-inputdata.json" "Library\Bee\buildprogram1.traceevents"
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 4 Duration: 7m:36s
+ExitCode: 0 Duration: 1s617ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --dagfile="Library/Bee/Player3612b428.dag" --dagfilejson="Library\Bee\Player3612b428.dag.json" --profile="Library/Bee/backend3.traceevents" Player
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 4 Duration: 9s701ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\DotNetSdk\dotnet.exe "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\PlaybackEngines\WebGLSupport\WebGLPlayerBuildProgram.exe" "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/PlaybackEngines/WebGLSupport/Bee;C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Tools/BuildPipeline" "Library/Bee/Player3612b428.dag.json" "Library/Bee/Player3612b428-inputdata.json" "Library\Bee\buildprogram2.traceevents"
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 0 Duration: 2s275ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --dagfile="Library/Bee/Player3612b428.dag" --dagfilejson="Library\Bee\Player3612b428.dag.json" --profile="Library/Bee/backend4.traceevents" Player
+WorkingDir: C:/Users/DELL/Journeyofdust/UnityDesktop
+ExitCode: 0 Duration: 15m:23s
+Total cache size 4986779
+Total cache size after purge 4986779, took 00:00:00.0558385
+[websockify wrapper] Start node and websockify.js
+
+-------------------------------------------------------------------------------
+Build Report
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               3.8 mb	 96.6% 
+Meshes                 0.0 kb	 0.0% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                94.2 kb	 2.3% 
+Other Assets           41.3 kb	 1.0% 
+Levels                 0.0 kb	 0.0% 
+File headers           3.2 kb	 0.1% 
+Total User Assets      3.9 mb	 100.0% 
+Complete build size    7.0 mb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 2.7 mb	 38.2% Built-in Texture2D: Splash Screen Unity Logo
+ 606.9 kb	 8.5% Resources/unity_builtin_extra
+ 341.5 kb	 4.8% Assets/Resources/Sunset.png
+ 85.5 kb	 1.2% Assets/Resources/Materials/Textures/AsphaltNormal.png
+ 85.5 kb	 1.2% Assets/Resources/Materials/Textures/SandNormal.png
+ 42.8 kb	 0.6% Assets/Resources/Materials/Textures/AsphaltAlbedo.png
+ 42.8 kb	 0.6% Assets/Resources/Materials/Textures/StuccoAlbedo.png
+ 42.8 kb	 0.6% Assets/Resources/Materials/Textures/SandAlbedo.png
+ 0.9 kb	 0.0% Assets/Resources/Materials/Headlight.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/LitSand.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Sand.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Road.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RoadSignBorder.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/IrrigationWater.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/GalvanizedSteel.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/WarmMetal.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/VillageDirt.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/VehicleBody.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/TailLight.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/ScarfGold.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeCream.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RoadSignFace.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RoadPaint.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/PalmTrunk.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/HouseWall.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/GoatPatch.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitYellow.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitOrange.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitGreen.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitDate.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CamelHump.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CamelCoat.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/AnimalEye.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Scrub.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeTeal.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeRust.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeBlue.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/PalmLeaf.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/GoatCoat.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Glass.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitRed.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/EyeWhite.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CropSoil.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CropLeaf.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Cheek.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Tire.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Stem.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Skin.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Roof.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Rock.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Hoof.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Dark.mat
+ 0.6 kb	 0.0% Assets/Scenes/JourneyOfDust.unity
+ 0.4 kb	 0.0% Built-in Sprite: 
+ 0.1 kb	 0.0% Assets/Resources/Materials/Backdrop.mat
+ 0.1 kb	 0.0% Assets/Scripts/JourneyOfDustScene.cs
+-------------------------------------------------------------------------------
+[Licensing::Client] Successfully resolved entitlement details
+[websockify wrapper] Proxying from :35020 to localhost:34999
+Unloading 55 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 49 unused Assets / (181.9 KB). Loaded Objects now: 868.
+Memory consumption went from 247.6 MB to 247.4 MB.
+Total: 818.512200 ms (FindLiveObjects: 31.252900 ms CreateObjectMapping: 2.255900 ms MarkObjects: 771.136700 ms  DeleteObjects: 12.943700 ms)
+
+DisplayProgressNotification: Build Successful
+Build Finished, Result: Success.
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            20.546 ms
+	Integration:            145.773 ms
+	Integration of assets:  0.013 ms
+	Thread Wait Time:       0.099 ms
+	Total Operation Time:   166.432 ms
+Unloading 0 unused Assets / (Unknown). Loaded Objects now: 860.
+Memory consumption went from 244.6 MB to 244.6 MB.
+Total: 27.986800 ms (FindLiveObjects: 0.228600 ms CreateObjectMapping: 0.025000 ms MarkObjects: 27.531300 ms  DeleteObjects: 0.021900 ms)
+
+##utp:{"success":true,"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1798097723935,"processId":38120,"steps":[{"description":"Call PrepareForBuild callbacks","duration":8},{"description":"Call internal build started callbacks","duration":3},{"description":"Preprocess Player","duration":697},{"description":"Save scenes before build","duration":7},{"description":"Prepare For Build","duration":7},{"description":"ProducePlayerScriptAssemblies","duration":86276},{"description":"Verify Build setup","duration":7835},{"description":"Prepare assets for target platform","duration":519},{"description":"Prepare splash screen","duration":112},{"description":"Build scripts DLLs","duration":234},{"description":"Building scenes","duration":244},{"description":"Build GlobalGameManagers file","duration":805},{"description":"Writing asset files","duration":12962},{"description":"Building Resources/unity_builtin_extra","duration":29508},{"description":"Creating compressed player package","duration":868},{"description":"Write data build dirty tracking information","duration":39},{"description":"Postprocess built player","duration":1409806},{"description":"Call Post-Process callbacks","duration":967}],"duration":1550897}
+Serialization during BuildPlayer: 43208.95 ms / 160370.3 KB (read 694.82 ms / 151269.9 KB, write 42514.13 ms / 9100.4 KB)
+WebGL player built at Build/WebGL/index.html.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+JourneyOfDustProjectSetup:BuildWebGLPlayer () (at Assets/Editor/JourneyOfDustProjectSetup.cs:224)
+
+(Filename: Assets/Editor/JourneyOfDustProjectSetup.cs Line: 224)
+
+Curl error 42: Callback aborted
+Batchmode quit successfully invoked - shutting down!
+[websockify wrapper] Kill
+[websockify wrapper] Process killed
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-DELL-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-DELL channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+Shut down UDS service system complete
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+[websockify wrapper] Kill
+abort_threads: Failed aborting id: 000000000000E4D4, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000E30C, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000DD70, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000E4D4, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000E30C, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 000000000000DD70, mono_thread_manage will ignore it
+
+debugger-agent: Unable to listen on 2908
+Exiting batchmode successfully now!
+VBCSCompilerPreWarmer: requested VBCSCompiler shutdown
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

@@ -11,6 +11,14 @@
   box-sizing: border-box;
 }
 
+@font-face {
+  font-family: "Prata";
+  src: url("./UnityDesktop/Assets/Resources/Fonts/Prata-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 html,
 body {
   width: 100%;
@@ -420,8 +428,8 @@ button {
 
 .arrival-location h2 {
   margin: 0;
-  font: 700 clamp(1.9rem, 3.8vw, 2.7rem)/0.96 Arial, sans-serif;
-  letter-spacing: 0.08em;
+  font: 700 clamp(1.55rem, 3.2vw, 2.15rem)/0.96 Arial, sans-serif;
+  letter-spacing: 0.06em;
 }
 
 .arrival-location__arabic {
@@ -631,11 +639,10 @@ button {
 .brand {
   position: absolute;
   z-index: 3;
-  top: 10%;
-  left: 50%;
-  width: min(90%, 760px);
-  transform: translateX(-50%);
-  text-align: center;
+  top: 7%;
+  left: 4%;
+  width: min(82%, 620px);
+  text-align: left;
   text-shadow: 0 3px 18px rgba(83, 41, 44, 0.5), 0 8px 36px rgba(0, 0, 0, 0.44);
 }
 
@@ -655,13 +662,14 @@ button {
 h1 {
   display: flex;
   align-items: baseline;
-  justify-content: center;
-  gap: clamp(12px, 1.8vw, 22px);
+  justify-content: flex-start;
+  gap: clamp(8px, 1vw, 14px);
   margin: 0;
   color: #fff2c9;
-  font-size: clamp(3.2rem, 7vw, 6.8rem);
+  font-family: "Prata", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 3.8vw, 3.5rem);
   font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   line-height: 0.82;
   text-transform: uppercase;
   animation: title-glow 5.5s ease-in-out 1.4s infinite alternate;
@@ -681,7 +689,7 @@ h1 .of {
   align-items: center;
   justify-content: center;
   width: min(300px, 46%);
-  margin: 28px auto 0;
+  margin: 28px 0 0;
   opacity: 0.7;
 }
 
@@ -1025,7 +1033,7 @@ dialog > p:not(.dialog-kicker) {
 @media (max-width: 600px) {
   h1 {
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 7px;
     line-height: 0.72;
   }
@@ -1215,10 +1223,19 @@ dialog > p:not(.dialog-kicker) {
   display: grid;
   padding: clamp(24px, 8vw, 110px);
   place-items: center;
-  background: #000;
+  background: url("./assets/sunset-clean.png") center / cover no-repeat;
   visibility: hidden;
   opacity: 0;
   transition: opacity 950ms ease, visibility 950ms ease;
+}
+
+.journey-opening::before {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  content: "";
+  opacity: 0;
+  transition: opacity 1300ms ease;
 }
 
 .journey-opening[hidden] {
@@ -1230,11 +1247,17 @@ dialog > p:not(.dialog-kicker) {
   opacity: 1;
 }
 
+.journey-opening.is-dark::before {
+  opacity: 1;
+}
+
 .journey-opening__text {
+  position: relative;
+  z-index: 1;
   max-width: 1040px;
   margin: 0;
   color: #f5ead6;
-  font: 400 clamp(1.7rem, 4.1vw, 3.4rem)/1.4 Georgia, "Times New Roman", serif;
+  font: italic 400 clamp(1.7rem, 4.1vw, 3.4rem)/1.4 "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
   letter-spacing: 0.015em;
   text-align: center;
   text-wrap: pretty;
@@ -1302,7 +1325,7 @@ dialog > p:not(.dialog-kicker) {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at var(--sun-x, 70%) var(--sun-y, 25%), var(--sun-glow, rgba(255, 153, 99, 0.2)), transparent 30%),
+    radial-gradient(ellipse at var(--sun-x, 50%) var(--sun-y, 25%), var(--sun-glow, rgba(255, 153, 99, 0.2)), transparent 30%),
     linear-gradient(180deg, var(--sky-top, #3d3a54) 0%, var(--sky-mid, #965e70) 42%, var(--sky-horizon, #e8684c) 74%, #927052 100%);
 }
 
@@ -1336,7 +1359,7 @@ dialog > p:not(.dialog-kicker) {
   position: absolute;
   z-index: 1;
   top: var(--sun-y, 25%);
-  left: var(--sun-x, 70%);
+  left: var(--sun-x, 50%);
   width: clamp(82px, 10vw, 140px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -2507,6 +2530,81 @@ dialog > p:not(.dialog-kicker) {
   height: 100%;
   background: #101515;
   outline: none;
+}
+
+.unity-joystick {
+  --stick-x: 0px;
+  --stick-y: 0px;
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(22px, 5vh, 48px);
+  left: clamp(18px, 3vw, 42px);
+  width: 136px;
+  height: 136px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.unity-joystick__base {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(245, 220, 179, 0.56);
+  border-radius: 50%;
+  background: rgba(26, 25, 23, 0.42);
+  box-shadow: inset 0 0 24px rgba(245, 220, 179, 0.12), 0 4px 18px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(3px);
+}
+
+.unity-joystick__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 244, 221, 0.72);
+  border-radius: 50%;
+  background: rgba(218, 173, 111, 0.74);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  transform: translate(calc(-50% + var(--stick-x)), calc(-50% + var(--stick-y)));
+  transition: transform 50ms linear;
+}
+
+.unity-joystick.is-active {
+  cursor: grabbing;
+}
+
+.unity-joystick__label {
+  position: absolute;
+  right: 0;
+  bottom: -22px;
+  left: 0;
+  color: #f5e6c9;
+  font: 700 0.62rem/1 Arial, sans-serif;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+
+.unity-driving-objective {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  right: 22px;
+  width: min(460px, calc(100% - 44px));
+  margin: 0;
+  padding: 18px 14px;
+  border: 1px solid rgba(226, 189, 130, 0.4);
+  border-radius: 4px;
+  background: rgba(25, 27, 25, 0.84);
+  color: #f5e6c9;
+  font: 600 0.85rem/1.4 Arial, sans-serif;
+}
+
+.unity-driving-objective[hidden] {
+  display: none;
 }
 
 .unity-experience__status:empty {

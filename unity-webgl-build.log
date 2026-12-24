@@ -1,0 +1,46 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 65592)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 37196)
+VBCSCompiler prewarm took 43.38 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.7/respin/6000.7.1f1-618ebe43abe6' branch; Version is '6000.7.1f1 (d6f3d73be958) revision 14087127'; Using compiler version '195136248'; Build Type 'Release'
+OS: 'Windows 11  (10.0.22621) Professional' Language: 'en' Physical Memory: 8110 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-DELL" at "2026-12-24T08:00:02.716815Z"
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-24T08:00:02Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 3140, path: "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              4419fd75b1604a9fb0bdd85f1768a838
+  Correlation Id:          e5de762b728c47511ec71fb618478bad
+  External correlation Id: 2996463370091485934
+  Machine Id:              F4a/x/tNh25aBEh5kBbWgoxYymU=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-DELL" (connect: 0.00s, validation: 0.06s, handshake: 0.93s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-DELL-notifications" at "2026-12-24T08:00:03.7045417Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 18968576809216-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.12
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+C:\Users\DELL\Journeyofdust\UnityDesktop
+-executeMethod
+JourneyOfDustProjectSetup.BuildWebGLPlayer
+-logFile
+C:\Users\DELL\Journeyofdust\unity-webgl-build.log
+Successfully changed project path to: C:\Users\DELL\Journeyofdust\UnityDesktop
+[Licensing::Module] Licensing Background thread has ended after 1.68s
+[Licensing::Client] Successfully resolved entitlement details
+C:/Users/DELL/Journeyofdust/UnityDesktop
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 1

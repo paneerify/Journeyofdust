@@ -177,9 +177,9 @@ function launchUnityExperience() {
 
     const config = {
       arguments: [],
-      dataUrl: "./web-unity/Build/WebGL.data.gz",
-      frameworkUrl: "./web-unity/Build/WebGL.framework.js.gz",
-      codeUrl: "./web-unity/Build/WebGL.wasm.gz",
+      dataUrl: "./web-unity/Build/WebGL.data.unityweb",
+      frameworkUrl: "./web-unity/Build/WebGL.framework.js.unityweb",
+      codeUrl: "./web-unity/Build/WebGL.wasm.unityweb",
       streamingAssetsUrl: "./web-unity/StreamingAssets",
       companyName: "DefaultCompany",
       productName: "UnityDesktop",

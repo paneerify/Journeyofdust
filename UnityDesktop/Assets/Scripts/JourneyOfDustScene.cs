@@ -1888,12 +1888,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         for (int side = -1; side <= 1; side += 2)
         {
-            CreateShape($"{name} eye", head, eyes, PrimitiveType.Sphere, new Vector3(side * 0.105f, 0.17f, 0.315f), new Vector3(0.075f, 0.085f, 0.04f));
-            CreateShape($"{name} eye glint", head, eyeWhite, PrimitiveType.Sphere, new Vector3(side * 0.105f - 0.018f, 0.195f, 0.35f), new Vector3(0.025f, 0.027f, 0.012f));
-            CreateShape($"{name} cheek", head, cheeks, PrimitiveType.Sphere, new Vector3(side * 0.18f, -0.015f, 0.29f), new Vector3(0.085f, 0.045f, 0.025f));
+            CreateShape($"{name} eye", head, eyes, PrimitiveType.Sphere, new Vector3(side * 0.105f, 0.17f, 0.18f), new Vector3(0.075f, 0.085f, 0.04f));
+            CreateShape($"{name} eye glint", head, eyeWhite, PrimitiveType.Sphere, new Vector3(side * 0.105f - 0.018f, 0.195f, 0.2f), new Vector3(0.025f, 0.027f, 0.012f));
+            CreateShape($"{name} cheek", head, cheeks, PrimitiveType.Sphere, new Vector3(side * 0.13f, -0.005f, 0.073f), new Vector3(0.085f, 0.045f, 0.025f));
         }
-        CreateShape($"{name} nose", head, skin, PrimitiveType.Sphere, new Vector3(0f, 0.06f, 0.34f), new Vector3(0.065f, 0.085f, 0.06f));
-        CreateShape($"{name} smile", head, eyes, PrimitiveType.Sphere, new Vector3(0f, -0.105f, 0.326f), new Vector3(0.12f, 0.025f, 0.018f));
+        CreateShape($"{name} nose", head, skin, PrimitiveType.Sphere, new Vector3(0f, 0.06f, 0.2f), new Vector3(0.065f, 0.085f, 0.06f));
+        CreateShape($"{name} smile", head, eyes, PrimitiveType.Sphere, new Vector3(0f, -0.035f, 0.13f), new Vector3(0.12f, 0.025f, 0.018f));
 
         Transform leftArm = CreateVillagerArm(rootObject.transform, name, -1, robe, skin);
         Transform rightArm = CreateVillagerArm(rootObject.transform, name, 1, robe, skin);

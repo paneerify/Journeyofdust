@@ -33,6 +33,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private float steeringInput;
     private float cameraYaw;
     private float cameraPitch = 14f;
+    private float cameraYawVelocity;
+    private float manualLookUntil;
+    private bool onFootMoving;
+    private Vector3 onFootMoveDirection;
+    private float onFootInputForward;
+    private float onFootInputSide;
+    private float onFootInputReferenceYaw;
     private float musicVolume = 0.28f;
     private float farmerGaitPhase;
     private VehicleMode vehicleMode;
@@ -67,8 +74,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private bool cropInfoOpen;
     private bool cropInfoAvailable;
     private FarmItemType cropInfoType;
-    private Transform cameraFollowTarget;
-    private float lastCameraTargetYaw;
     private int nearestPickup = -1;
     private int nearestVillageInteraction = -1;
     private bool foundPlot;
@@ -180,6 +185,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private void Update()
     {
         UpdateAudio();
+        onFootMoving = false;
+
         if (vehicle == null || farmer == null)
         {
             return;
@@ -341,17 +348,24 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void UpdateOnFoot(float deltaTime)
     {
-        Vector3 forward = sceneCamera.transform.forward;
-        forward.y = 0f;
-        forward.Normalize();
-        Vector3 right = sceneCamera.transform.right;
-        right.y = 0f;
-        right.Normalize();
-
         float forwardInput = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
             - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
         float sideInput = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f)
             - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
+
+        // Keep the movement reference fixed while the same keys are held so the camera can
+        // swing behind the travel direction without the character curving into a circle.
+        bool trackCameraLive = firstPersonView || Input.GetMouseButton(1);
+        if (trackCameraLive || forwardInput != onFootInputForward || sideInput != onFootInputSide)
+        {
+            onFootInputReferenceYaw = cameraYaw;
+            onFootInputForward = forwardInput;
+            onFootInputSide = sideInput;
+        }
+
+        Quaternion inputFrame = Quaternion.Euler(0f, onFootInputReferenceYaw, 0f);
+        Vector3 forward = inputFrame * Vector3.forward;
+        Vector3 right = inputFrame * Vector3.right;
         Vector3 movement = forward * forwardInput + right * sideInput;
         if (movement.sqrMagnitude > 1f)
         {
@@ -361,6 +375,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (movement.sqrMagnitude > 0.001f)
         {
             farmer.Root.rotation = Quaternion.LookRotation(movement, Vector3.up);
+            onFootMoving = true;
+            onFootMoveDirection = movement.normalized;
         }
 
         bool sprinting = forwardInput > 0f
@@ -835,20 +851,43 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Transform followTarget = vehicleMode == VehicleMode.Driving || !farmer.Root.gameObject.activeSelf
             ? vehicle
             : farmer.Root;
-        if (followTarget == vehicle)
-        {
-            float targetYaw = followTarget.eulerAngles.y;
-            cameraYaw = cameraFollowTarget == vehicle
-                ? cameraYaw + Mathf.DeltaAngle(lastCameraTargetYaw, targetYaw)
-                : targetYaw;
-            lastCameraTargetYaw = targetYaw;
-        }
-        cameraFollowTarget = followTarget;
-
-        if (Input.GetMouseButton(1) && !controlsOpen && !cropInfoOpen && !inventoryOpen && wifeDialogueLine < 0)
+        bool drivingCamera = followTarget == vehicle;
+        bool manualLook = Input.GetMouseButton(1) && !controlsOpen && !cropInfoOpen && !inventoryOpen && wifeDialogueLine < 0;
+        if (manualLook)
         {
             cameraYaw += Input.GetAxis("Mouse X") * 3f;
             cameraPitch = Mathf.Clamp(cameraPitch - Input.GetAxis("Mouse Y") * 2f, -15f, 70f);
+            cameraYawVelocity = 0f;
+            manualLookUntil = Time.time + 1.2f;
+        }
+
+        if (!manualLook && Time.time >= manualLookUntil)
+        {
+            if (drivingCamera)
+            {
+                cameraYaw = Mathf.SmoothDampAngle(
+                    cameraYaw,
+                    followTarget.eulerAngles.y,
+                    ref cameraYawVelocity,
+                    0.35f,
+                    Mathf.Infinity,
+                    Time.deltaTime);
+            }
+            else if (!firstPersonView && onFootMoving)
+            {
+                float moveYaw = Mathf.Atan2(onFootMoveDirection.x, onFootMoveDirection.z) * Mathf.Rad2Deg;
+                cameraYaw = Mathf.SmoothDampAngle(
+                    cameraYaw,
+                    moveYaw,
+                    ref cameraYawVelocity,
+                    0.25f,
+                    Mathf.Infinity,
+                    Time.deltaTime);
+            }
+            else
+            {
+                cameraYawVelocity = 0f;
+            }
         }
 
         if (followTarget == farmer.Root && firstPersonView)
@@ -1059,8 +1098,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GUI.Box(panel, GUIContent.none, panelStyle);
         GUI.Label(new Rect(panel.x + 24f, panel.y + 20f, panel.width - 48f, 38f), "CONTROLS", titleStyle);
         string controls = vehicleMode == VehicleMode.Driving
-            ? "WASD / Arrow keys  -  Drive\nQ  -  Get out of the car\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view on foot\nTAB  -  Close this menu"
-            : "WASD / Arrow keys  -  Walk\nW + Shift  -  Sprint\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view\nQ  -  Enter the car when nearby\nE  -  Collect, talk, or use nearby village places\n1-5  -  Select a hotbar item\nI  -  Open or close your bag\nTAB  -  Close this menu";
+            ? "WASD / Arrow keys  -  Drive\nThe camera swings smoothly behind your direction of travel\nQ  -  Get out of the car\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view on foot\nTAB  -  Close this menu"
+            : "WASD / Arrow keys  -  Walk\nThe camera swings smoothly behind your direction of travel\nW + Shift  -  Sprint\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view\nQ  -  Enter the car when nearby\nE  -  Collect, talk, or use nearby village places\n1-5  -  Select a hotbar item\nI  -  Open or close your bag\nTAB  -  Close this menu";
         GUI.Label(new Rect(panel.x + 24f, panel.y + 72f, panel.width - 48f, 202f), controls, controlsStyle);
         GUI.Label(new Rect(panel.x + 24f, panel.y + 280f, 100f, 24f), "MUSIC", hintStyle);
         float adjustedMusicVolume = GUI.HorizontalSlider(
@@ -1231,8 +1270,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         vehicleModeTimer = 0f;
         cameraYaw = 0f;
         cameraPitch = 14f;
-        cameraFollowTarget = null;
-        lastCameraTargetYaw = 0f;
+        cameraYawVelocity = 0f;
+        manualLookUntil = 0f;
+        onFootMoving = false;
+        onFootMoveDirection = Vector3.zero;
+        onFootInputForward = 0f;
+        onFootInputSide = 0f;
+        onFootInputReferenceYaw = 0f;
         firstPersonView = false;
         controlsOpen = false;
         cropInfoOpen = false;

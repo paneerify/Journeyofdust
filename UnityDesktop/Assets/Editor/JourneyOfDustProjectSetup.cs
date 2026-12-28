@@ -63,7 +63,9 @@ public static class JourneyOfDustProjectSetup
         int fruitVendorCount = 0;
         int cropPlotCount = 0;
         int marketChildCount = 0;
+        int souqShopperCount = 0;
         int hijabiWomenCount = 0;
+        int bioTechTrayCount = 0;
         bool hasCamel = false;
         bool hasFuelStation = false;
         bool hasWashrooms = false;
@@ -73,9 +75,23 @@ public static class JourneyOfDustProjectSetup
         bool hasFamilyBedroom = false;
         bool hasFamilyPortrait = false;
         bool hasWife = false;
+        bool hasBioTechSign = false;
+        bool hasSeedsSign = false;
         foreach (Transform generated in root.GetComponentsInChildren<Transform>(true))
         {
-            if (generated.name == "Cream village goat"
+            if (generated.name.EndsWith(" bio-tech tray", StringComparison.Ordinal))
+            {
+                bioTechTrayCount++;
+            }
+            else if (generated.name == "Souq BIO TECH wall signboard")
+            {
+                hasBioTechSign = true;
+            }
+            else if (generated.name == "Souq SEEDS wall signboard")
+            {
+                hasSeedsSign = true;
+            }
+            else if (generated.name == "Cream village goat"
                 || generated.name == "Chestnut village goat"
                 || generated.name == "Little village goat")
             {
@@ -131,6 +147,11 @@ public static class JourneyOfDustProjectSetup
                 marketChildCount++;
                 villagerCount++;
             }
+            else if (generated.name.StartsWith("Souq shopper ", StringComparison.Ordinal))
+            {
+                souqShopperCount++;
+                villagerCount++;
+            }
             else if (generated.name == "Woman in teal hijab" || generated.name == "Woman in rust hijab")
             {
                 hijabiWomenCount++;
@@ -152,11 +173,12 @@ public static class JourneyOfDustProjectSetup
 
         if (goatCount != 3
             || !hasCamel
-            || villagerCount != 11
+            || villagerCount != 16
             || fruitStallCount != 2
             || fruitVendorCount != 2
             || cropPlotCount != 2
             || marketChildCount != 2
+            || souqShopperCount != 5
             || hijabiWomenCount != 2
             || !hasFuelStation
             || !hasWashrooms
@@ -165,17 +187,22 @@ public static class JourneyOfDustProjectSetup
             || !hasPetCat
             || !hasFamilyBedroom
             || !hasFamilyPortrait
-            || !hasWife)
+            || !hasWife
+            || bioTechTrayCount != 5
+            || !hasBioTechSign
+            || !hasSeedsSign)
         {
             throw new InvalidOperationException(
                 $"Village center is incomplete: {goatCount} goats, camel: {hasCamel}, {villagerCount} villagers, " +
                 $"{fruitStallCount} fruit stalls, {fruitVendorCount} fruit vendors, {cropPlotCount} crop plots, " +
+                $"{souqShopperCount} souq shoppers, " +
                 $"fuel station: {hasFuelStation}, washrooms: {hasWashrooms}, two-storey home: {hasTwoStoreyHome}, " +
                 $"balcony: {hasBalcony}, pet cat: {hasPetCat}, family bedroom: {hasFamilyBedroom}, " +
-                $"family portrait: {hasFamilyPortrait}, wife: {hasWife}.");
+                $"family portrait: {hasFamilyPortrait}, wife: {hasWife}, bio-tech trays: {bioTechTrayCount}, " +
+                $"BIO TECH sign: {hasBioTechSign}, SEEDS sign: {hasSeedsSign}.");
         }
 
-        Debug.Log($"Scene generation validated: {renderers.Length} renderers, lived-in two-storey home and bedroom, interactive wife, pet cat, village market, fuel station, washrooms, crop plots, 3 goats, 1 camel, and 11 villagers.");
+        Debug.Log($"Scene generation validated: {renderers.Length} renderers, 5 souq shoppers, 5 bio-tech trays and signs, lived-in two-storey home and bedroom, interactive wife, pet cat, village market, fuel station, washrooms, crop plots, 3 goats, 1 camel, and 16 villagers.");
     }
 
     [MenuItem("Journey of Dust/Build Linux Player")]

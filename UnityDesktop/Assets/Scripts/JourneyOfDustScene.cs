@@ -12,6 +12,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float WifeInteractionDistance = 6.5f;
     private const float ObjectiveCompletionDuration = 2.4f;
     private const float ObjectiveFadeDuration = 0.75f;
+    private const float WaterCapacityLitres = 100000f;
+    private const float GameHourDuration = 60f;
+    private const float GameDayDuration = 8f * GameHourDuration;
+    private const float DayEndFadeDuration = 2f;
+    private static readonly Color HudCream = new Color(1f, 0.93f, 0.78f);
     private static readonly string[] WifeDialogue =
     {
         "You made it home. I kept some tea warm for you.",
@@ -56,11 +61,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private GUIStyle inventorySlotStyle;
     private GUIStyle selectedInventorySlotStyle;
     private GUIStyle movingInventorySlotStyle;
+    private GUIStyle meterLabelStyle;
+    private GUIStyle meterValueStyle;
     private readonly List<AnimalRig> animals = new List<AnimalRig>();
     private readonly List<VillagerRig> villagers = new List<VillagerRig>();
     private readonly List<CatRig> cats = new List<CatRig>();
     private readonly List<FarmPickup> farmPickups = new List<FarmPickup>();
-    private readonly FarmItemType[] inventory = new FarmItemType[10];
+    private readonly FarmItemType[] inventory = new FarmItemType[15];
     private readonly Collider[] collisionBuffer = new Collider[512];
     private readonly RaycastHit[] sweepBuffer = new RaycastHit[512];
     private int selectedInventorySlot;
@@ -83,7 +90,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private string objectiveCompletionText;
     private float objectiveCompletionUntil;
     private float notificationUntil;
+    private float gameplayElapsedSeconds;
+    private float dayEndFadeElapsed;
+    private float waterLitres = WaterCapacityLitres;
     private string notification;
+    private bool gameplayEnded;
     private GameObject heldItem;
     private GameObject[] heldItemModels;
     private Vector3 homeEntryStart;
@@ -109,7 +120,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         TomatoSeeds,
         CucumberSeeds,
         PomegranateSeeds,
-        WateringCan
+        WateringCan,
+        DripIrrigation,
+        Mulch,
+        Hydrogel,
+        ShadeNet,
+        BioFertilizer
     }
 
     private sealed class FarmPickup
@@ -181,6 +197,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void Update()
     {
+        UpdateGameplayClock(Time.unscaledDeltaTime);
+        if (gameplayEnded)
+        {
+            return;
+        }
+
+        if (gameplayElapsedSeconds >= GameDayDuration)
+        {
+            driveSpeed = 0f;
+            throttleInput = 0f;
+            steeringInput = 0f;
+            UpdateAudio();
+            return;
+        }
+
         UpdateAudio();
         if (vehicle == null || farmer == null)
         {
@@ -322,7 +353,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (vehicleMode != VehicleMode.Driving || vehicleBody == null)
+        if (gameplayElapsedSeconds >= GameDayDuration
+            || gameplayEnded
+            || vehicleMode != VehicleMode.Driving
+            || vehicleBody == null)
         {
             return;
         }
@@ -697,6 +731,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             case FarmItemType.CucumberSeeds: return "Cucumber Seeds";
             case FarmItemType.PomegranateSeeds: return "Pomegranate Seeds";
             case FarmItemType.WateringCan: return "Watering Can";
+            case FarmItemType.DripIrrigation: return "Drip Irrigation";
+            case FarmItemType.Mulch: return "Mulch";
+            case FarmItemType.Hydrogel: return "Hydrogel";
+            case FarmItemType.ShadeNet: return "Shade Net";
+            case FarmItemType.BioFertilizer: return "Bio Fertilizer";
             default: return string.Empty;
         }
     }
@@ -1004,6 +1043,23 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = new Color(0.35f, 1f, 0.48f) }
             };
+            Font hudFont = Resources.Load<Font>("Fonts/Prata-Regular");
+            meterLabelStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 13,
+                fontStyle = FontStyle.Italic,
+                normal = { textColor = HudCream }
+            };
+            meterValueStyle = new GUIStyle(meterLabelStyle)
+            {
+                fontSize = 15,
+                alignment = TextAnchor.MiddleRight
+            };
+            if (hudFont != null)
+            {
+                meterLabelStyle.font = hudFont;
+                meterValueStyle.font = hudFont;
+            }
         }
 
         float brandWidth = Mathf.Min(260f, Screen.width - 44f);
@@ -1011,10 +1067,18 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GUI.Box(brand, GUIContent.none, panelStyle);
         GUI.Label(new Rect(brand.x + 12f, brand.y + 8f, brand.width - 24f, 32f), "JOURNEY OF DUST", brandStyle);
         GUI.Label(new Rect(38f, 73f, 220f, 20f), "TAB - CONTROLS", hintStyle);
+        DrawSurvivalMeters();
+
+        if (gameplayEnded)
+        {
+            DrawDayEndFade();
+            return;
+        }
 
         if (controlsOpen)
         {
             DrawControlsMenu();
+            DrawDayEndFade();
             return;
         }
 
@@ -1035,10 +1099,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         else if (vehicleMode == VehicleMode.OnFoot && nearestPickup >= 0)
         {
             FarmPickup pickup = farmPickups[nearestPickup];
-            string prompt = pickup.Type == FarmItemType.WateringCan
-                ? "Press 'E' to collect the watering can."
-                : "Press 'E' to collect the seeds.";
-            DrawPrompt(prompt);
+            DrawPrompt($"Press 'E' to collect {pickup.DisplayName}.");
         }
         else if (vehicleMode == VehicleMode.OnFoot && IsWifeInRange())
         {
@@ -1056,7 +1117,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             if (showingObjectiveCompletion || !suppliesObjectiveCompleted)
             {
                 float objectiveWidth = Mathf.Min(460f, Screen.width - 44f);
-                Rect objective = new Rect(Screen.width - objectiveWidth - 22f, 22f, objectiveWidth, 56f);
+                Rect objective = new Rect(Screen.width - objectiveWidth - 22f, 158f, objectiveWidth, 56f);
                 Color previousGuiColor = GUI.color;
                 if (showingObjectiveCompletion)
                 {
@@ -1114,6 +1175,89 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             Application.Quit();
         }
+
+        DrawDayEndFade();
+    }
+
+    private void UpdateGameplayClock(float deltaTime)
+    {
+        if (gameplayEnded)
+        {
+            return;
+        }
+
+        if (gameplayElapsedSeconds < GameDayDuration)
+        {
+            gameplayElapsedSeconds = Mathf.Min(GameDayDuration, gameplayElapsedSeconds + deltaTime);
+        }
+        else
+        {
+            dayEndFadeElapsed += deltaTime;
+            if (dayEndFadeElapsed >= DayEndFadeDuration)
+            {
+                gameplayEnded = true;
+                driveSpeed = 0f;
+                throttleInput = 0f;
+                steeringInput = 0f;
+            }
+        }
+    }
+
+    private void DrawSurvivalMeters()
+    {
+        float width = Mathf.Min(282f, Screen.width - 44f);
+        float x = Screen.width - width - 22f;
+        DrawMeter(
+            new Rect(x, 20f, width, 59f),
+            "WATER",
+            $"{waterLitres:N0} Litre",
+            waterLitres / WaterCapacityLitres,
+            new Color(0.12f, 0.56f, 0.91f));
+
+        int elapsedGameHours = Mathf.Min(8, Mathf.FloorToInt(gameplayElapsedSeconds / GameHourDuration));
+        int hour24 = 7 + elapsedGameHours;
+        string meridiem = hour24 < 12 ? "AM" : "PM";
+        int displayHour = hour24 % 12;
+        if (displayHour == 0)
+        {
+            displayHour = 12;
+        }
+
+        DrawMeter(
+            new Rect(x, 87f, width, 59f),
+            "TIME",
+            $"{displayHour}:00 {meridiem}",
+            gameplayElapsedSeconds / GameDayDuration,
+            new Color(0.88f, 0.68f, 0.34f));
+    }
+
+    private void DrawMeter(Rect rect, string label, string value, float fill, Color fillColor)
+    {
+        GUI.Box(rect, GUIContent.none, panelStyle);
+        GUI.Label(new Rect(rect.x + 12f, rect.y + 5f, rect.width * 0.45f, 21f), label, meterLabelStyle);
+        GUI.Label(new Rect(rect.x + rect.width * 0.4f, rect.y + 4f, rect.width * 0.55f - 10f, 23f), value, meterValueStyle);
+
+        Rect track = new Rect(rect.x + 12f, rect.y + 34f, rect.width - 24f, 12f);
+        Color previousColor = GUI.color;
+        GUI.color = new Color(0.08f, 0.09f, 0.1f, 0.9f);
+        GUI.DrawTexture(track, Texture2D.whiteTexture);
+        GUI.color = fillColor;
+        GUI.DrawTexture(new Rect(track.x, track.y, track.width * Mathf.Clamp01(fill), track.height), Texture2D.whiteTexture);
+        GUI.color = previousColor;
+    }
+
+    private void DrawDayEndFade()
+    {
+        if (gameplayElapsedSeconds < GameDayDuration)
+        {
+            return;
+        }
+
+        Color previousColor = GUI.color;
+        float alpha = Mathf.Clamp01(dayEndFadeElapsed / DayEndFadeDuration);
+        GUI.color = new Color(0f, 0f, 0f, alpha);
+        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+        GUI.color = previousColor;
     }
 
     private void DrawControlsMenu()
@@ -1208,12 +1352,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         const float gap = 7f;
         float totalWidth = slotSize * 5f + gap * 4f;
         float startX = (Screen.width - totalWidth) * 0.5f;
-        float y = Screen.height - slotSize * 2f - 28f;
-        GUI.Box(new Rect(startX - 10f, y - 28f, totalWidth + 20f, slotSize + 38f), GUIContent.none, panelStyle);
+        float y = Screen.height - slotSize * 3f - gap - 24f;
+        GUI.Box(
+            new Rect(startX - 10f, y - 28f, totalWidth + 20f, slotSize * 2f + gap + 38f),
+            GUIContent.none,
+            panelStyle);
         GUI.Label(new Rect(startX, y - 24f, totalWidth, 20f), "BAG - CLICK A SLOT, THEN ANOTHER TO MOVE OR SWAP", hintStyle);
-        for (int i = 5; i < 10; i++)
+        for (int i = 5; i < inventory.Length; i++)
         {
-            DrawInventorySlot(i, new Rect(startX + (i - 5) * (slotSize + gap), y, slotSize, slotSize), i + 1);
+            int backpackIndex = i - 5;
+            int row = backpackIndex / 5;
+            int column = backpackIndex % 5;
+            DrawInventorySlot(
+                i,
+                new Rect(startX + column * (slotSize + gap), y + row * (slotSize + gap), slotSize, slotSize),
+                i + 1);
         }
     }
 
@@ -1421,7 +1574,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
         farmerRenderers = farmer.Root.GetComponentsInChildren<Renderer>(true);
-        CreateHeldItemModels(robeCream, robeRust, robeTeal, robeBlue, warmMetal, fruitRed);
+        CreateHeldItemModels(robeCream, robeRust, robeTeal, robeBlue, warmMetal, fruitRed, dark, glass, palmLeaf, roof);
         farmer.Root.gameObject.SetActive(false);
         sceneCamera = CreateCamera(world);
         cameraYaw = vehicle.eulerAngles.y;
@@ -2080,10 +2233,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Material fruitDate = LoadMaterial("FruitDate");
         Material wall = LoadMaterial("HouseWall");
         Material wood = LoadMaterial("PalmTrunk");
+        Material palmLeaf = LoadMaterial("PalmLeaf");
         Material roof = LoadMaterial("Roof");
         Material dark = LoadMaterial("Dark");
         Material glass = LoadMaterial("Glass");
         Material sign = LoadMaterial("RoadSignFace");
+        Material steel = LoadMaterial("GalvanizedSteel");
         Material metal = LoadMaterial("WarmMetal");
         Material cream = LoadMaterial("RobeCream");
         Material teal = LoadMaterial("RobeTeal");
@@ -2128,6 +2283,42 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateSeedPickup(parent, "Tomato Seeds", FarmItemType.TomatoSeeds, new Vector3(SouqCenterX, 0f, seedTrayZ), wood, rust, fruitRed);
         CreateSeedPickup(parent, "Cucumber Seeds", FarmItemType.CucumberSeeds, new Vector3(SouqCenterX + 3.2f, 0f, seedTrayZ), wood, teal, fruitGreen);
         CreateSeedPickup(parent, "Omani Pomegranate Seeds", FarmItemType.PomegranateSeeds, new Vector3(SouqCenterX + 6.4f, 0f, seedTrayZ), wood, rust, fruitRed);
+        FarmItemType[] bioTechItems =
+        {
+            FarmItemType.DripIrrigation,
+            FarmItemType.Mulch,
+            FarmItemType.Hydrogel,
+            FarmItemType.ShadeNet,
+            FarmItemType.BioFertilizer
+        };
+        string[] bioTechNames =
+        {
+            "Drip Irrigation",
+            "Mulch",
+            "Hydrogel",
+            "Shade Net",
+            "Bio Fertilizer"
+        };
+        float bioTechTrayZ = SouqCenterZ + 13.5f;
+        for (int i = 0; i < bioTechItems.Length; i++)
+        {
+            CreateBioTechPickup(
+                parent,
+                bioTechNames[i],
+                bioTechItems[i],
+                new Vector3(SouqCenterX - 6.4f + i * 3.2f, 0f, bioTechTrayZ),
+                wood,
+                dark,
+                steel,
+                roof,
+                glass,
+                teal,
+                palmLeaf,
+                cream);
+        }
+
+        CreateSouqCategorySign(parent, "Souq BIO TECH wall signboard", "BIO TECH", true, sign, steel);
+        CreateSouqCategorySign(parent, "Souq SEEDS wall signboard", "SEEDS", false, sign, steel);
         CreateWateringCanPickup(parent, new Vector3(34f, 0f, 92.8f), wood, metal, dark);
 
         villagers.Add(CreateVillager(
@@ -2157,6 +2348,59 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         villagers.Add(CreateVillager(
             parent, "Fuel attendant", new Vector3(-10f, 0f, 80f),
             blue, scarf, skin, eyes, eyeWhite, cheeks, false, false, false, 0.9f, 0f));
+
+        villagers.Add(CreateSouqShopper(
+            parent, "Souq shopper one", new Vector3(SouqCenterX - 6f, 0f, SouqCenterZ),
+            cream, scarf, skin, eyes, eyeWhite, cheeks, false, 0.2f, 1.3f));
+        villagers.Add(CreateSouqShopper(
+            parent, "Souq shopper two", new Vector3(SouqCenterX - 3f, 0f, SouqCenterZ),
+            teal, scarf, skin, eyes, eyeWhite, cheeks, true, 1.6f, 1.3f));
+        villagers.Add(CreateSouqShopper(
+            parent, "Souq shopper three", new Vector3(SouqCenterX, 0f, SouqCenterZ),
+            blue, cream, skin, eyes, eyeWhite, cheeks, false, 3.1f, 1.3f));
+        villagers.Add(CreateSouqShopper(
+            parent, "Souq shopper four", new Vector3(SouqCenterX + 3f, 0f, SouqCenterZ),
+            rust, scarf, skin, eyes, eyeWhite, cheeks, false, 4.7f, 1.3f));
+        villagers.Add(CreateSouqShopper(
+            parent, "Souq shopper five", new Vector3(SouqCenterX + 6f, 0f, SouqCenterZ),
+            robeBlue, cream, skin, eyes, eyeWhite, cheeks, true, 5.9f, 1.3f));
+    }
+
+    private VillagerRig CreateSouqShopper(
+        Transform parent,
+        string name,
+        Vector3 position,
+        Material robe,
+        Material headCover,
+        Material skin,
+        Material eyes,
+        Material eyeWhite,
+        Material cheeks,
+        bool wearsHijab,
+        float phase,
+        float wanderRadius)
+    {
+        VillagerRig shopper = CreateVillager(
+            parent,
+            name,
+            position,
+            robe,
+            headCover,
+            skin,
+            eyes,
+            eyeWhite,
+            cheeks,
+            wearsHijab,
+            false,
+            true,
+            phase,
+            wanderRadius);
+        foreach (Collider collider in shopper.Root.GetComponentsInChildren<Collider>(true))
+        {
+            collider.enabled = false;
+        }
+
+        return shopper;
     }
 
     private static void CreateOmaniSouq(
@@ -2378,6 +2622,175 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         });
     }
 
+    private void CreateBioTechPickup(
+        Transform parent,
+        string displayName,
+        FarmItemType item,
+        Vector3 position,
+        Material wood,
+        Material dark,
+        Material steel,
+        Material organic,
+        Material waterGel,
+        Material shadeNet,
+        Material fertilizer,
+        Material packetLabel)
+    {
+        float ground = GetTerrainHeight(position.x, position.z) + 0.24f;
+        Transform tray = new GameObject($"{displayName} bio-tech tray").transform;
+        tray.SetParent(parent, false);
+        tray.localPosition = new Vector3(position.x, ground, position.z);
+
+        CreateBox("Bio-tech tray base", tray, wood, new Vector3(0f, 0.18f, 0f), new Vector3(2f, 0.28f, 1.25f));
+        CreateBox("Bio-tech tray front lip", tray, wood, new Vector3(0f, 0.38f, -0.56f), new Vector3(2f, 0.18f, 0.12f));
+        CreateBox("Bio-tech tray back lip", tray, wood, new Vector3(0f, 0.38f, 0.56f), new Vector3(2f, 0.18f, 0.12f));
+        CreateBox("Bio-tech tray left lip", tray, wood, new Vector3(-0.94f, 0.38f, 0f), new Vector3(0.12f, 0.18f, 1.05f));
+        CreateBox("Bio-tech tray right lip", tray, wood, new Vector3(0.94f, 0.38f, 0f), new Vector3(0.12f, 0.18f, 1.05f));
+        CreateBox("Bio-tech tray label board", tray, wood, new Vector3(0f, 1.02f, -0.72f), new Vector3(2.15f, 0.56f, 0.12f));
+        CreateSignText(tray, $"{displayName} bio-tech label", displayName.ToUpperInvariant(), new Vector3(0f, 1.02f, -0.79f), 18, 0.05f);
+
+        Transform stock = new GameObject($"{displayName} stock").transform;
+        stock.SetParent(tray, false);
+        stock.localPosition = new Vector3(0f, 0.4f, 0f);
+        switch (item)
+        {
+            case FarmItemType.DripIrrigation:
+                for (int pipe = -1; pipe <= 1; pipe++)
+                {
+                    CreateShape(
+                        "Drip irrigation pipe",
+                        stock,
+                        dark,
+                        PrimitiveType.Cylinder,
+                        new Vector3(0f, 0.18f, pipe * 0.24f),
+                        new Vector3(0.065f, 0.62f, 0.065f),
+                        new Vector3(0f, 0f, 90f));
+                }
+                for (int emitter = -2; emitter <= 2; emitter++)
+                {
+                    CreateShape(
+                        "Drip irrigation emitter",
+                        stock,
+                        steel,
+                        PrimitiveType.Cylinder,
+                        new Vector3(emitter * 0.22f, 0.08f, 0f),
+                        new Vector3(0.035f, 0.08f, 0.035f));
+                }
+                break;
+
+            case FarmItemType.Mulch:
+                CreateShape("Mulch organic material", stock, organic, PrimitiveType.Sphere, new Vector3(0f, 0.1f, 0f), new Vector3(0.8f, 0.18f, 0.45f));
+                CreateShape("Mulch bark piece", stock, dark, PrimitiveType.Sphere, new Vector3(-0.28f, 0.22f, 0.08f), new Vector3(0.38f, 0.12f, 0.18f));
+                CreateShape("Mulch straw piece", stock, packetLabel, PrimitiveType.Capsule, new Vector3(0.22f, 0.2f, -0.08f), new Vector3(0.055f, 0.28f, 0.055f), new Vector3(0f, 0f, 65f));
+                CreateShape("Mulch leaf piece", stock, shadeNet, PrimitiveType.Sphere, new Vector3(0.06f, 0.27f, 0.14f), new Vector3(0.24f, 0.07f, 0.14f));
+                break;
+
+            case FarmItemType.Hydrogel:
+                for (int gel = 0; gel < 5; gel++)
+                {
+                    float x = (gel - 2) * 0.22f;
+                    float z = gel % 2 == 0 ? 0.13f : -0.13f;
+                    CreateShape(
+                        "Hydrogel water bead",
+                        stock,
+                        waterGel,
+                        PrimitiveType.Sphere,
+                        new Vector3(x, 0.2f + (gel % 3) * 0.035f, z),
+                        new Vector3(0.22f, 0.22f, 0.22f));
+                }
+                break;
+
+            case FarmItemType.ShadeNet:
+                CreateBox("Folded shade net", stock, shadeNet, new Vector3(0f, 0.1f, 0f), new Vector3(1.3f, 0.08f, 0.78f));
+                for (int line = -3; line <= 3; line++)
+                {
+                    float offset = line * 0.14f;
+                    CreateBox("Shade net weave", stock, dark, new Vector3(0f, 0.15f, offset), new Vector3(1.3f, 0.018f, 0.025f));
+                    if (line < 3)
+                    {
+                        CreateBox("Shade net weave", stock, dark, new Vector3(offset, 0.15f, 0f), new Vector3(0.025f, 0.018f, 0.78f));
+                    }
+                }
+                break;
+
+            case FarmItemType.BioFertilizer:
+                for (int packet = -1; packet <= 1; packet++)
+                {
+                    CreateShape(
+                        "Green bio-fertilizer packet",
+                        stock,
+                        fertilizer,
+                        PrimitiveType.Cube,
+                        new Vector3(packet * 0.48f, 0.28f, 0f),
+                        new Vector3(0.34f, 0.52f, 0.13f));
+                    CreateBox(
+                        "Bio-fertilizer packet label",
+                        stock,
+                        packetLabel,
+                        new Vector3(packet * 0.48f, 0.32f, -0.075f),
+                        new Vector3(0.24f, 0.13f, 0.035f));
+                }
+                break;
+        }
+
+        foreach (Collider collider in stock.GetComponentsInChildren<Collider>(true))
+        {
+            collider.enabled = false;
+        }
+
+        farmPickups.Add(new FarmPickup
+        {
+            Type = item,
+            DisplayName = displayName,
+            Root = stock.gameObject,
+            Position = new Vector3(position.x, ground, position.z)
+        });
+    }
+
+    private static void CreateSouqCategorySign(
+        Transform parent,
+        string objectName,
+        string title,
+        bool northWall,
+        Material sign,
+        Material steel)
+    {
+        float ground = GetTerrainHeight(SouqCenterX, SouqCenterZ);
+        float towardCenter = northWall ? -1f : 1f;
+        float wallZ = northWall ? 19.65f : -19.65f;
+        float centerY = 3.9f;
+        Transform signRoot = new GameObject(objectName).transform;
+        signRoot.SetParent(parent, false);
+        signRoot.localPosition = new Vector3(SouqCenterX, ground, SouqCenterZ);
+
+        CreateBox("Category signboard", signRoot, sign, new Vector3(0f, centerY, wallZ), new Vector3(14.8f, 1.08f, 0.18f));
+        float frontZ = wallZ + towardCenter * 0.105f;
+        CreateBox("Welded steel sign top rail", signRoot, steel, new Vector3(0f, centerY + 0.54f, frontZ), new Vector3(14.95f, 0.08f, 0.08f));
+        CreateBox("Welded steel sign bottom rail", signRoot, steel, new Vector3(0f, centerY - 0.54f, frontZ), new Vector3(14.95f, 0.08f, 0.08f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBox("Welded steel sign side rail", signRoot, steel, new Vector3(side * 7.4f, centerY, frontZ), new Vector3(0.08f, 1.08f, 0.08f));
+        }
+        for (int mount = -1; mount <= 1; mount++)
+        {
+            CreateBox(
+                "Welded wall sign mount",
+                signRoot,
+                steel,
+                new Vector3(mount * 5f, centerY, wallZ - towardCenter * 0.16f),
+                new Vector3(0.18f, 0.34f, 0.42f));
+        }
+
+        string textName = $"{objectName} lettering";
+        CreateSignText(signRoot, textName, title, new Vector3(0f, centerY, frontZ + towardCenter * 0.01f), 68, 0.12f);
+        if (!northWall)
+        {
+            Transform lettering = signRoot.Find(textName);
+            lettering.localRotation = Quaternion.identity;
+            lettering.localScale = new Vector3(-1f, 1f, 1f);
+        }
+    }
+
     private void CreateWateringCanPickup(Transform parent, Vector3 position, Material wood, Material warmMetal, Material dark)
     {
         float ground = GetTerrainHeight(position.x, position.z);
@@ -2404,25 +2817,57 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Material packetTeal,
         Material packetBlue,
         Material metal,
-        Material fruitRed)
+        Material fruitRed,
+        Material dark,
+        Material glass,
+        Material palmLeaf,
+        Material roof)
     {
         Material[] packetMaterials = { null, packetCream, packetCream, packetRust, packetTeal, fruitRed };
-        heldItemModels = new GameObject[7];
+        heldItemModels = new GameObject[Enum.GetValues(typeof(FarmItemType)).Length];
         for (int item = 1; item < heldItemModels.Length; item++)
         {
-            GameObject model = new GameObject($"{GetItemDisplayName((FarmItemType)item)} held model");
+            FarmItemType itemType = (FarmItemType)item;
+            GameObject model = new GameObject($"{GetItemDisplayName(itemType)} held model");
             model.transform.SetParent(farmer.RightArm, false);
             model.transform.localPosition = new Vector3(0f, -0.49f, 0.12f);
-            if ((FarmItemType)item == FarmItemType.WateringCan)
+            if (itemType == FarmItemType.WateringCan)
             {
                 CreateShape("Held watering can body", model.transform, metal, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.28f, 0.19f, 0.22f), new Vector3(0f, 0f, 90f));
                 CreateShape("Held watering can handle", model.transform, packetBlue, PrimitiveType.Capsule, new Vector3(0f, 0.18f, -0.05f), new Vector3(0.05f, 0.16f, 0.05f), new Vector3(0f, 0f, 90f));
                 CreateShape("Held watering can spout", model.transform, metal, PrimitiveType.Capsule, new Vector3(0.25f, 0.03f, 0f), new Vector3(0.05f, 0.18f, 0.05f), new Vector3(0f, 0f, -60f));
             }
-            else
+            else if (IsSeedItem(itemType))
             {
                 CreateBox("Held seed packet", model.transform, packetMaterials[item], new Vector3(0f, 0.03f, 0f), new Vector3(0.22f, 0.28f, 0.07f));
                 CreateBox("Held seed packet label", model.transform, packetCream, new Vector3(0f, 0.02f, 0.039f), new Vector3(0.14f, 0.08f, 0.008f));
+            }
+            else if (itemType == FarmItemType.DripIrrigation)
+            {
+                CreateShape("Held drip irrigation pipe", model.transform, dark, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.06f, 0.24f, 0.06f), new Vector3(0f, 0f, 90f));
+                CreateShape("Held irrigation pipe coupling", model.transform, metal, PrimitiveType.Cylinder, new Vector3(0.19f, 0f, 0f), new Vector3(0.08f, 0.05f, 0.08f), new Vector3(0f, 0f, 90f));
+            }
+            else if (itemType == FarmItemType.Mulch)
+            {
+                CreateShape("Held organic mulch", model.transform, roof, PrimitiveType.Sphere, Vector3.zero, new Vector3(0.34f, 0.15f, 0.24f));
+                CreateShape("Held mulch straw", model.transform, packetCream, PrimitiveType.Capsule, new Vector3(0.08f, 0.08f, 0f), new Vector3(0.03f, 0.16f, 0.03f), new Vector3(0f, 0f, 55f));
+            }
+            else if (itemType == FarmItemType.Hydrogel)
+            {
+                for (int gel = -1; gel <= 1; gel++)
+                {
+                    CreateShape("Held hydrogel bead", model.transform, glass, PrimitiveType.Sphere, new Vector3(gel * 0.13f, 0.04f, 0f), new Vector3(0.16f, 0.16f, 0.16f));
+                }
+            }
+            else if (itemType == FarmItemType.ShadeNet)
+            {
+                CreateBox("Held folded shade net", model.transform, palmLeaf, Vector3.zero, new Vector3(0.34f, 0.18f, 0.07f));
+                CreateBox("Held shade net weave", model.transform, dark, new Vector3(0f, 0.02f, 0.04f), new Vector3(0.3f, 0.015f, 0.01f));
+            }
+            else if (itemType == FarmItemType.BioFertilizer)
+            {
+                CreateBox("Held green bio-fertilizer packet", model.transform, palmLeaf, Vector3.zero, new Vector3(0.22f, 0.28f, 0.07f));
+                CreateBox("Held bio-fertilizer label", model.transform, packetCream, new Vector3(0f, 0.02f, 0.039f), new Vector3(0.14f, 0.08f, 0.008f));
             }
 
             foreach (Collider collider in model.GetComponentsInChildren<Collider>(true))

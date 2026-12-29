@@ -31,12 +31,28 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private float driveSpeed;
     private float throttleInput;
     private float steeringInput;
+    private const float DefaultCameraPitch = 14f;
+    private const float MinCameraPitch = -25f;
+    private const float MaxCameraPitch = 80f;
+    private const float MouseLookSensitivity = 0.28f;
+    private const float TouchLookSensitivity = 0.36f;
+    private const float CameraLookSmoothing = 0.075f;
+    private const float CameraLookMomentumDamping = 7f;
+    private const float MaxLookMomentum = 420f;
     private float cameraYaw;
-    private float cameraPitch = 14f;
+    private float cameraPitch = DefaultCameraPitch;
+    private float targetCameraYaw;
+    private float targetCameraPitch = DefaultCameraPitch;
     private float cameraYawVelocity;
-    private float manualLookUntil;
-    private bool onFootMoving;
-    private Vector3 onFootMoveDirection;
+    private float cameraPitchVelocity;
+    private float lookYawMomentum;
+    private float lookPitchMomentum;
+    private float cameraZoom = 1f;
+    private float targetCameraZoom = 1f;
+    private float cameraZoomVelocity;
+    private bool lookDragging;
+    private int lookTouchFingerId = -1;
+    private Vector2 lookLastPointer;
     private float onFootInputForward;
     private float onFootInputSide;
     private float onFootInputReferenceYaw;
@@ -185,7 +201,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private void Update()
     {
         UpdateAudio();
-        onFootMoving = false;
 
         if (vehicle == null || farmer == null)
         {
@@ -355,7 +370,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         // Keep the movement reference fixed while the same keys are held so the camera can
         // swing behind the travel direction without the character curving into a circle.
-        bool trackCameraLive = firstPersonView || Input.GetMouseButton(1);
+        bool trackCameraLive = firstPersonView || lookDragging;
         if (trackCameraLive || forwardInput != onFootInputForward || sideInput != onFootInputSide)
         {
             onFootInputReferenceYaw = cameraYaw;
@@ -375,8 +390,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (movement.sqrMagnitude > 0.001f)
         {
             farmer.Root.rotation = Quaternion.LookRotation(movement, Vector3.up);
-            onFootMoving = true;
-            onFootMoveDirection = movement.normalized;
         }
 
         bool sprinting = forwardInput > 0f
@@ -841,6 +854,163 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return offset.sqrMagnitude <= WifeInteractionDistance * WifeInteractionDistance;
     }
 
+    private void UpdateCameraLook(bool allowLook, Transform followTarget)
+    {
+        float deltaTime = Mathf.Max(Time.unscaledDeltaTime, 0.0001f);
+        bool draggingNow = false;
+        Vector2 pointer = Vector2.zero;
+        float sensitivity = MouseLookSensitivity;
+
+        if (allowLook && Input.touchCount > 0)
+        {
+            bool foundTouch = false;
+            Touch activeTouch = default;
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+                if (lookTouchFingerId == -1)
+                {
+                    if (touch.phase == TouchPhase.Began)
+                    {
+                        lookTouchFingerId = touch.fingerId;
+                        lookLastPointer = touch.position;
+                        lookYawMomentum = 0f;
+                        lookPitchMomentum = 0f;
+                    }
+                }
+
+                if (touch.fingerId == lookTouchFingerId)
+                {
+                    activeTouch = touch;
+                    foundTouch = true;
+                    break;
+                }
+            }
+
+            if (foundTouch)
+            {
+                if (activeTouch.phase == TouchPhase.Ended || activeTouch.phase == TouchPhase.Canceled)
+                {
+                    lookTouchFingerId = -1;
+                }
+                else if (activeTouch.phase == TouchPhase.Moved || activeTouch.phase == TouchPhase.Stationary)
+                {
+                    draggingNow = true;
+                    pointer = activeTouch.position;
+                    sensitivity = TouchLookSensitivity;
+                }
+            }
+            else
+            {
+                lookTouchFingerId = -1;
+            }
+        }
+        else
+        {
+            if (lookTouchFingerId != -1)
+            {
+                lookTouchFingerId = -1;
+            }
+
+            if (allowLook && (Input.GetMouseButton(0) || Input.GetMouseButton(1)))
+            {
+                if (!lookDragging)
+                {
+                    lookDragging = true;
+                    lookLastPointer = Input.mousePosition;
+                    lookYawMomentum = 0f;
+                    lookPitchMomentum = 0f;
+                }
+
+                draggingNow = true;
+                pointer = Input.mousePosition;
+            }
+            else
+            {
+                lookDragging = false;
+            }
+        }
+
+        if (allowLook && draggingNow)
+        {
+            Vector2 delta = pointer - lookLastPointer;
+            lookLastPointer = pointer;
+            float yawDelta = delta.x * sensitivity;
+            float pitchDelta = delta.y * sensitivity;
+            targetCameraYaw += yawDelta;
+            targetCameraPitch = Mathf.Clamp(targetCameraPitch - pitchDelta, MinCameraPitch, MaxCameraPitch);
+            lookYawMomentum = Mathf.Clamp(
+                Mathf.Lerp(lookYawMomentum, yawDelta / deltaTime, 0.35f),
+                -MaxLookMomentum,
+                MaxLookMomentum);
+            lookPitchMomentum = Mathf.Clamp(
+                Mathf.Lerp(lookPitchMomentum, -pitchDelta / deltaTime, 0.35f),
+                -MaxLookMomentum,
+                MaxLookMomentum);
+        }
+        else if (allowLook)
+        {
+            targetCameraYaw += lookYawMomentum * deltaTime;
+            targetCameraPitch = Mathf.Clamp(
+                targetCameraPitch + lookPitchMomentum * deltaTime,
+                MinCameraPitch,
+                MaxCameraPitch);
+            float damping = Mathf.Exp(-CameraLookMomentumDamping * deltaTime);
+            lookYawMomentum *= damping;
+            lookPitchMomentum *= damping;
+        }
+        else
+        {
+            lookDragging = false;
+            lookTouchFingerId = -1;
+            lookYawMomentum = 0f;
+            lookPitchMomentum = 0f;
+        }
+
+        if (allowLook && (Input.GetKeyDown(KeyCode.R) || Input.GetMouseButtonDown(2)))
+        {
+            targetCameraYaw = followTarget.eulerAngles.y;
+            targetCameraPitch = DefaultCameraPitch;
+            lookYawMomentum = 0f;
+            lookPitchMomentum = 0f;
+        }
+
+        if (allowLook)
+        {
+            float scroll = Input.GetAxis("Mouse ScrollWheel");
+            if (Mathf.Abs(scroll) > 0.0001f)
+            {
+                targetCameraZoom = Mathf.Clamp(targetCameraZoom - scroll * 0.9f, 0.55f, 1.55f);
+            }
+        }
+
+        cameraZoom = Mathf.SmoothDamp(
+            cameraZoom,
+            targetCameraZoom,
+            ref cameraZoomVelocity,
+            0.15f,
+            Mathf.Infinity,
+            deltaTime);
+        targetCameraYaw = Mathf.Repeat(targetCameraYaw + 180f, 360f) - 180f;
+        cameraYaw = Mathf.SmoothDampAngle(
+            cameraYaw,
+            targetCameraYaw,
+            ref cameraYawVelocity,
+            CameraLookSmoothing,
+            Mathf.Infinity,
+            deltaTime);
+        cameraPitch = Mathf.Clamp(
+            Mathf.SmoothDampAngle(
+                cameraPitch,
+                targetCameraPitch,
+                ref cameraPitchVelocity,
+                CameraLookSmoothing,
+                Mathf.Infinity,
+                deltaTime),
+            MinCameraPitch,
+            MaxCameraPitch);
+    }
+
     private void LateUpdate()
     {
         if (vehicle == null || sceneCamera == null)
@@ -851,44 +1021,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Transform followTarget = vehicleMode == VehicleMode.Driving || !farmer.Root.gameObject.activeSelf
             ? vehicle
             : farmer.Root;
-        bool drivingCamera = followTarget == vehicle;
-        bool manualLook = Input.GetMouseButton(1) && !controlsOpen && !cropInfoOpen && !inventoryOpen && wifeDialogueLine < 0;
-        if (manualLook)
-        {
-            cameraYaw += Input.GetAxis("Mouse X") * 3f;
-            cameraPitch = Mathf.Clamp(cameraPitch - Input.GetAxis("Mouse Y") * 2f, -15f, 70f);
-            cameraYawVelocity = 0f;
-            manualLookUntil = Time.time + 1.2f;
-        }
-
-        if (!manualLook && Time.time >= manualLookUntil)
-        {
-            if (drivingCamera)
-            {
-                cameraYaw = Mathf.SmoothDampAngle(
-                    cameraYaw,
-                    followTarget.eulerAngles.y,
-                    ref cameraYawVelocity,
-                    0.35f,
-                    Mathf.Infinity,
-                    Time.deltaTime);
-            }
-            else if (!firstPersonView && onFootMoving)
-            {
-                float moveYaw = Mathf.Atan2(onFootMoveDirection.x, onFootMoveDirection.z) * Mathf.Rad2Deg;
-                cameraYaw = Mathf.SmoothDampAngle(
-                    cameraYaw,
-                    moveYaw,
-                    ref cameraYawVelocity,
-                    0.25f,
-                    Mathf.Infinity,
-                    Time.deltaTime);
-            }
-            else
-            {
-                cameraYawVelocity = 0f;
-            }
-        }
+        bool allowLook = !controlsOpen && !cropInfoOpen && !inventoryOpen && wifeDialogueLine < 0;
+        UpdateCameraLook(allowLook, followTarget);
 
         if (followTarget == farmer.Root && firstPersonView)
         {
@@ -898,7 +1032,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
 
         Vector3 focus = followTarget.position + Vector3.up * (followTarget == vehicle ? 1.3f : 1.35f);
-        float distance = followTarget == vehicle ? 10f : 7f;
+        float distance = (followTarget == vehicle ? 10f : 7f) * cameraZoom;
         Quaternion orbit = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
         Vector3 targetPosition = focus + orbit * Vector3.back * distance;
         sceneCamera.transform.position = Vector3.SmoothDamp(
@@ -1098,8 +1232,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GUI.Box(panel, GUIContent.none, panelStyle);
         GUI.Label(new Rect(panel.x + 24f, panel.y + 20f, panel.width - 48f, 38f), "CONTROLS", titleStyle);
         string controls = vehicleMode == VehicleMode.Driving
-            ? "WASD / Arrow keys  -  Drive\nThe camera swings smoothly behind your direction of travel\nQ  -  Get out of the car\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view on foot\nTAB  -  Close this menu"
-            : "WASD / Arrow keys  -  Walk\nThe camera swings smoothly behind your direction of travel\nW + Shift  -  Sprint\nHold right mouse button and move  -  Look around\nC  -  Switch between first-person and third-person view\nQ  -  Enter the car when nearby\nE  -  Collect, talk, or use nearby village places\n1-5  -  Select a hotbar item\nI  -  Open or close your bag\nTAB  -  Close this menu";
+            ? "WASD / Arrow keys  -  Drive\nDrag with the mouse or touch to rotate the camera freely\nMouse wheel / middle click  -  Zoom or recenter (R also recenters)\nQ  -  Get out of the car\nC  -  Switch between first-person and third-person view on foot\nTAB  -  Close this menu"
+            : "WASD / Arrow keys  -  Walk\nDrag with the mouse or touch to rotate the camera freely\nMouse wheel / middle click  -  Zoom or recenter (R also recenters)\nW + Shift  -  Sprint\nC  -  Switch between first-person and third-person view\nQ  -  Enter the car when nearby\nE  -  Collect, talk, or use nearby village places\n1-5  -  Select a hotbar item\nI  -  Open or close your bag\nTAB  -  Close this menu";
         GUI.Label(new Rect(panel.x + 24f, panel.y + 72f, panel.width - 48f, 202f), controls, controlsStyle);
         GUI.Label(new Rect(panel.x + 24f, panel.y + 280f, 100f, 24f), "MUSIC", hintStyle);
         float adjustedMusicVolume = GUI.HorizontalSlider(
@@ -1269,11 +1403,19 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         vehicleMode = VehicleMode.Driving;
         vehicleModeTimer = 0f;
         cameraYaw = 0f;
-        cameraPitch = 14f;
+        cameraPitch = DefaultCameraPitch;
+        targetCameraYaw = 0f;
+        targetCameraPitch = DefaultCameraPitch;
         cameraYawVelocity = 0f;
-        manualLookUntil = 0f;
-        onFootMoving = false;
-        onFootMoveDirection = Vector3.zero;
+        cameraPitchVelocity = 0f;
+        lookYawMomentum = 0f;
+        lookPitchMomentum = 0f;
+        cameraZoom = 1f;
+        targetCameraZoom = 1f;
+        cameraZoomVelocity = 0f;
+        lookDragging = false;
+        lookTouchFingerId = -1;
+        lookLastPointer = Vector2.zero;
         onFootInputForward = 0f;
         onFootInputSide = 0f;
         onFootInputReferenceYaw = 0f;
@@ -1402,6 +1544,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         farmer.Root.gameObject.SetActive(false);
         sceneCamera = CreateCamera(world);
         cameraYaw = vehicle.eulerAngles.y;
+        targetCameraYaw = cameraYaw;
+        targetCameraPitch = cameraPitch;
         if (Application.isPlaying)
         {
             SetupAudio(world);

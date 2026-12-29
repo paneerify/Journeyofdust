@@ -4020,15 +4020,66 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         house.SetParent(parent, false);
         house.localPosition = new Vector3(center.x, ground, center.z);
 
+        Color[] pastels =
+        {
+            new Color(0.99f, 0.94f, 0.84f),
+            new Color(1f, 0.8f, 0.65f),
+            new Color(0.73f, 0.87f, 0.96f),
+            new Color(0.79f, 0.94f, 0.82f),
+            new Color(1f, 0.7f, 0.6f),
+            new Color(0.97f, 0.88f, 0.58f),
+            new Color(0.9f, 0.8f, 0.95f)
+        };
+        Color[] trims =
+        {
+            new Color(0.86f, 0.3f, 0.26f),
+            new Color(0.14f, 0.55f, 0.62f),
+            new Color(0.93f, 0.62f, 0.16f),
+            new Color(0.22f, 0.38f, 0.72f),
+            new Color(0.56f, 0.3f, 0.64f),
+            new Color(0.2f, 0.62f, 0.4f)
+        };
+        int seed = 0;
+        for (int i = 0; i < name.Length; i++)
+        {
+            seed = seed * 31 + name[i];
+        }
+
+        int paletteIndex = Mathf.Abs(seed) % pastels.Length;
+        int trimIndex = Mathf.Abs(seed / 7) % trims.Length;
+        Material paintedWall = new Material(wall) { color = pastels[paletteIndex] };
+        Material trimPaint = new Material(wall) { color = trims[trimIndex] };
+        Material trimPaint2 = new Material(wall) { color = trims[(trimIndex + 2) % trims.Length] };
+        Material leafGreen = new Material(wall) { color = new Color(0.22f, 0.55f, 0.24f) };
+        Material bloomRed = new Material(wall) { color = new Color(0.95f, 0.28f, 0.34f) };
+        Material bloomYellow = new Material(wall) { color = new Color(0.98f, 0.82f, 0.22f) };
+        Material bloomPink = new Material(wall) { color = new Color(0.95f, 0.45f, 0.72f) };
+        Material[] blooms = { bloomRed, bloomYellow, bloomPink };
+
         CreateBox("House foundation", house, roof, new Vector3(0f, 0.14f, 0f), new Vector3(7.5f, 0.28f, 6.4f));
-        CreateBox("House back wall", house, wall, new Vector3(0f, 1.55f, 3f), new Vector3(7.1f, 2.85f, 0.3f));
-        CreateBox("House west side wall", house, wall, new Vector3(-3.4f, 1.55f, 0f), new Vector3(0.3f, 2.85f, 6.2f));
-        CreateBox("House east side wall", house, wall, new Vector3(3.4f, 1.55f, 0f), new Vector3(0.3f, 2.85f, 6.2f));
-        CreateBox("House front west wall", house, wall, new Vector3(-2.32f, 1.48f, -3f), new Vector3(2.15f, 2.7f, 0.3f));
-        CreateBox("House front east wall", house, wall, new Vector3(2.32f, 1.48f, -3f), new Vector3(2.15f, 2.7f, 0.3f));
+        CreateBox("House back wall", house, paintedWall, new Vector3(0f, 1.55f, 3f), new Vector3(7.1f, 2.85f, 0.3f));
+        CreateBox("House west side wall", house, paintedWall, new Vector3(-3.4f, 1.55f, 0f), new Vector3(0.3f, 2.85f, 6.2f));
+        CreateBox("House east side wall", house, paintedWall, new Vector3(3.4f, 1.55f, 0f), new Vector3(0.3f, 2.85f, 6.2f));
+        CreateBox("House front west wall", house, paintedWall, new Vector3(-2.32f, 1.48f, -3f), new Vector3(2.15f, 2.7f, 0.3f));
+        CreateBox("House front east wall", house, paintedWall, new Vector3(2.32f, 1.48f, -3f), new Vector3(2.15f, 2.7f, 0.3f));
         CreateBox("House front lintel", house, roof, new Vector3(0f, 2.78f, -3f), new Vector3(2.5f, 0.32f, 0.42f));
         CreateBox("House roof slab", house, roof, new Vector3(0f, 3.02f, 0f), new Vector3(7.7f, 0.32f, 6.6f));
-        CreateBox("House roof parapet front", house, wall, new Vector3(0f, 3.35f, -3.2f), new Vector3(7.5f, 0.32f, 0.22f));
+        CreateBox("House roof parapet front", house, paintedWall, new Vector3(0f, 3.35f, -3.2f), new Vector3(7.5f, 0.32f, 0.22f));
+
+        // Painted Omani-style trim: frieze, corner pilasters, tile band and roof crenellations.
+        CreateBox("House painted frieze", house, trimPaint, new Vector3(0f, 2.56f, -3.17f), new Vector3(7.16f, 0.2f, 0.08f));
+        CreateBox("House west corner pilaster", house, trimPaint, new Vector3(-3.48f, 1.5f, -3.12f), new Vector3(0.2f, 2.9f, 0.18f));
+        CreateBox("House east corner pilaster", house, trimPaint, new Vector3(3.48f, 1.5f, -3.12f), new Vector3(0.2f, 2.9f, 0.18f));
+        for (int tile = 0; tile < 10; tile++)
+        {
+            Material tilePaint = tile % 2 == 0 ? trimPaint : trimPaint2;
+            CreateBox("House painted tile", house, tilePaint, new Vector3(-3.15f + tile * 0.7f, 2.56f, -3.19f), new Vector3(0.4f, 0.16f, 0.05f));
+        }
+
+        for (int tooth = -4; tooth <= 4; tooth++)
+        {
+            CreateBox("House roof crenellation", house, trimPaint, new Vector3(tooth * 0.86f, 3.62f, -3.2f), new Vector3(0.44f, 0.28f, 0.22f));
+        }
 
         GameObject door = new GameObject($"{name} front door");
         door.transform.SetParent(house, false);
@@ -4036,12 +4087,16 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateBox("House door inset", door.transform, shutterMaterial, new Vector3(0f, 1.2f, -2.95f), new Vector3(1.25f, 1.65f, 0.04f));
         CreateShape("House door handle", door.transform, metal, PrimitiveType.Sphere, new Vector3(0.55f, 1.1f, -2.91f), new Vector3(0.09f, 0.09f, 0.05f));
         CreateBox("House entry step", house, roof, new Vector3(0f, 0.18f, -3.5f), new Vector3(2.5f, 0.2f, 0.9f));
+        CreateBox("House door frame left", house, trimPaint, new Vector3(-0.98f, 1.16f, -3.13f), new Vector3(0.14f, 2.4f, 0.12f));
+        CreateBox("House door frame right", house, trimPaint, new Vector3(0.98f, 1.16f, -3.13f), new Vector3(0.14f, 2.4f, 0.12f));
+        CreateBox("House door frame top", house, trimPaint, new Vector3(0f, 2.44f, -3.13f), new Vector3(2.1f, 0.2f, 0.14f));
 
         for (int side = -1; side <= 1; side += 2)
         {
             float windowX = side * 2.25f;
             CreateBox("House front window glass", house, dark, new Vector3(windowX, 1.65f, -3.18f), new Vector3(1.15f, 1.2f, 0.08f));
             CreateBox("House front window awning", house, shutterMaterial, new Vector3(windowX, 2.35f, -3.38f), new Vector3(1.55f, 0.16f, 0.55f));
+            CreateBox("House window awning stripe", house, trimPaint2, new Vector3(windowX, 2.19f, -3.5f), new Vector3(1.55f, 0.1f, 0.3f));
             for (int bar = -1; bar <= 1; bar++)
             {
                 CreateBox("House window grille", house, wood, new Vector3(windowX + bar * 0.34f, 1.65f, -3.24f), new Vector3(0.055f, 1.08f, 0.06f));
@@ -4049,7 +4104,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
             CreateBox("House window shutter left", house, shutterMaterial, new Vector3(windowX - 0.72f, 1.65f, -3.23f), new Vector3(0.18f, 1.25f, 0.1f));
             CreateBox("House window shutter right", house, shutterMaterial, new Vector3(windowX + 0.72f, 1.65f, -3.23f), new Vector3(0.18f, 1.25f, 0.1f));
+            CreateBox("House window frame top", house, trimPaint, new Vector3(windowX, 2.3f, -3.2f), new Vector3(1.42f, 0.1f, 0.1f));
+            CreateBox("House window frame bottom", house, trimPaint, new Vector3(windowX, 1.0f, -3.2f), new Vector3(1.42f, 0.1f, 0.1f));
+
+            // Flower box with colourful blooms.
+            CreateBox("House window flower box", house, trimPaint2, new Vector3(windowX, 0.86f, -3.36f), new Vector3(1.1f, 0.18f, 0.24f));
+            for (int bloom = -2; bloom <= 2; bloom++)
+            {
+                Material bloomMaterial = blooms[(Mathf.Abs(seed + bloom + side * 3) + 3) % blooms.Length];
+                CreateShape("House flower leaves", house, leafGreen, PrimitiveType.Sphere, new Vector3(windowX + bloom * 0.2f, 1.0f, -3.34f), new Vector3(0.16f, 0.14f, 0.14f));
+                CreateShape("House flower bloom", house, bloomMaterial, PrimitiveType.Sphere, new Vector3(windowX + bloom * 0.2f, 1.1f, -3.34f), new Vector3(0.11f, 0.11f, 0.11f));
+            }
+
             CreateShape("House entry lantern", house, metal, PrimitiveType.Cube, new Vector3(side * 1.65f, 2.15f, -3.55f), new Vector3(0.3f, 0.48f, 0.28f));
+            CreateShape("House lantern glow", house, bloomYellow, PrimitiveType.Sphere, new Vector3(side * 1.65f, 2.15f, -3.57f), new Vector3(0.18f, 0.3f, 0.16f));
         }
 
         CreateDecorationBox("House woven floor mat", house, shutterMaterial, new Vector3(0f, 0.34f, -0.15f), new Vector3(3.6f, 0.035f, 2.8f));

@@ -2615,6 +2615,11 @@ dialog > p:not(.dialog-kicker) {
   display: none;
 }
 
+/* The Unity build draws its own objective panel; hide the HTML duplicate. */
+.unity-driving-objective {
+  display: none;
+}
+
 .unity-experience__status:empty {
   display: none;
 }

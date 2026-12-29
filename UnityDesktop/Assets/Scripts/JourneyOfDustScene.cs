@@ -13,9 +13,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float ObjectiveCompletionDuration = 2.4f;
     private const float ObjectiveFadeDuration = 0.75f;
     private const float WaterCapacityLitres = 100000f;
-    private const float GameHourDuration = 60f;
-    private const float GameDayDuration = 8f * GameHourDuration;
+    private const float GameHourDuration = 30f;
+    private const float GameDayDuration = 8f * 60f;
+    private const float DayStartHour = 6f;
+    private const float SunsetHour = 19.5f;
     private const float DayEndFadeDuration = 2f;
+    private const float MinCameraZoom = 0.55f;
+    private const float MaxCameraZoom = 1.6f;
     private static readonly Color HudCream = new Color(1f, 0.93f, 0.78f);
     private static readonly string[] WifeDialogue =
     {
@@ -42,11 +46,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float DefaultCameraPitch = 14f;
     private const float MinCameraPitch = -25f;
     private const float MaxCameraPitch = 80f;
-    private const float MouseLookSensitivity = 0.28f;
-    private const float TouchLookSensitivity = 0.36f;
+    private const float MouseLookSensitivity = 0.19f;
+    private const float TouchLookSensitivity = 0.24f;
     private const float CameraLookSmoothing = 0.075f;
     private const float CameraLookMomentumDamping = 7f;
-    private const float MaxLookMomentum = 420f;
+    private const float MaxLookMomentum = 300f;
     private float cameraYaw;
     private float cameraPitch = DefaultCameraPitch;
     private float targetCameraYaw;
@@ -58,6 +62,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private float cameraZoom = 1f;
     private float targetCameraZoom = 1f;
     private float cameraZoomVelocity;
+    private float pinchTouchDistance;
+    private Light sunLight;
+    private Material dayNightSkyMaterial;
     private bool lookDragging;
     private int lookTouchFingerId = -1;
     private Vector2 lookLastPointer;
@@ -1532,8 +1539,25 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Vector2 pointer = Vector2.zero;
         float sensitivity = MouseLookSensitivity;
 
-        if (allowLook && Input.touchCount > 0)
+        if (allowLook && Input.touchCount >= 2)
         {
+            Touch pinchA = Input.GetTouch(0);
+            Touch pinchB = Input.GetTouch(1);
+            float pinchDistance = Vector2.Distance(pinchA.position, pinchB.position);
+            if (pinchTouchDistance > 0f && pinchDistance > 24f)
+            {
+                targetCameraZoom = Mathf.Clamp(
+                    targetCameraZoom * (pinchTouchDistance / pinchDistance),
+                    MinCameraZoom,
+                    MaxCameraZoom);
+            }
+            pinchTouchDistance = pinchDistance;
+            lookTouchFingerId = -1;
+            lookDragging = false;
+        }
+        else if (allowLook && Input.touchCount > 0)
+        {
+            pinchTouchDistance = 0f;
             bool foundTouch = false;
             Touch activeTouch = default;
             for (int i = 0; i < Input.touchCount; i++)
@@ -1583,6 +1607,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
         else
         {
+            pinchTouchDistance = 0f;
             if (lookTouchFingerId != -1)
             {
                 lookTouchFingerId = -1;
@@ -1647,6 +1672,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             targetCameraYaw = followTarget.eulerAngles.y;
             targetCameraPitch = DefaultCameraPitch;
+            targetCameraZoom = 1f;
             lookYawMomentum = 0f;
             lookPitchMomentum = 0f;
         }
@@ -1656,7 +1682,17 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             float scroll = Input.GetAxis("Mouse ScrollWheel");
             if (Mathf.Abs(scroll) > 0.0001f)
             {
-                targetCameraZoom = Mathf.Clamp(targetCameraZoom - scroll * 0.9f, 0.55f, 1.55f);
+                targetCameraZoom = Mathf.Clamp(targetCameraZoom - scroll * 0.9f, MinCameraZoom, MaxCameraZoom);
+            }
+
+            if (Input.GetKey(KeyCode.Equals) || Input.GetKey(KeyCode.KeypadPlus))
+            {
+                targetCameraZoom = Mathf.Clamp(targetCameraZoom - deltaTime * 1.4f, MinCameraZoom, MaxCameraZoom);
+            }
+
+            if (Input.GetKey(KeyCode.Minus) || Input.GetKey(KeyCode.KeypadMinus))
+            {
+                targetCameraZoom = Mathf.Clamp(targetCameraZoom + deltaTime * 1.4f, MinCameraZoom, MaxCameraZoom);
             }
         }
 
@@ -2021,7 +2057,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         if (Input.touchSupported || Application.isMobilePlatform)
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
             GUI.Box(new Rect(Screen.width * 0.04f, Screen.height - 150f, 112f, 112f), "MOVE", inventorySlotStyle);
+#endif
+            Rect zoomInButton = new Rect(Screen.width - 72f, Screen.height - 250f, 58f, 52f);
+            Rect zoomOutButton = new Rect(Screen.width - 72f, Screen.height - 316f, 58f, 52f);
+            if (GUI.RepeatButton(zoomInButton, "+", inventorySlotStyle))
+            {
+                targetCameraZoom = Mathf.Clamp(targetCameraZoom - Time.unscaledDeltaTime * 1.3f, MinCameraZoom, MaxCameraZoom);
+            }
+
+            if (GUI.RepeatButton(zoomOutButton, "-", inventorySlotStyle))
+            {
+                targetCameraZoom = Mathf.Clamp(targetCameraZoom + Time.unscaledDeltaTime * 1.3f, MinCameraZoom, MaxCameraZoom);
+            }
+
             Rect cameraButton = new Rect(Screen.width - 72f, Screen.height - 184f, 58f, 52f);
             if (GUI.Button(cameraButton, "📷", inventorySlotStyle) && vehicleMode == VehicleMode.OnFoot)
             {
@@ -2060,6 +2110,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (gameplayElapsedSeconds < GameDayDuration)
         {
             gameplayElapsedSeconds = Mathf.Min(GameDayDuration, gameplayElapsedSeconds + deltaTime);
+            UpdateDaySky();
         }
         else
         {
@@ -2085,10 +2136,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             waterLitres / WaterCapacityLitres,
             new Color(0.12f, 0.56f, 0.91f));
 
-        int elapsedGameHours = Mathf.Min(8, Mathf.FloorToInt(gameplayElapsedSeconds / GameHourDuration));
-        int hour24 = 7 + elapsedGameHours;
-        string meridiem = hour24 < 12 ? "AM" : "PM";
-        int displayHour = hour24 % 12;
+        float hour24 = DayStartHour + gameplayElapsedSeconds / GameHourDuration;
+        int wholeHour = Mathf.FloorToInt(hour24) % 24;
+        int minutes = Mathf.FloorToInt((hour24 - Mathf.Floor(hour24)) * 60f);
+        string meridiem = wholeHour < 12 ? "AM" : "PM";
+        int displayHour = wholeHour % 12;
         if (displayHour == 0)
         {
             displayHour = 12;
@@ -2097,7 +2149,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         DrawMeter(
             new Rect(x, 87f, width, 59f),
             "TIME",
-            $"{displayHour}:00 {meridiem}",
+            $"{displayHour}:{minutes:00} {meridiem}",
             gameplayElapsedSeconds / GameDayDuration,
             new Color(0.88f, 0.68f, 0.34f));
     }
@@ -2510,15 +2562,215 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         QualitySettings.antiAliasing = 4;
     }
 
-    private static void CreateSunriseSkybox()
+    private void CreateSunriseSkybox()
     {
-        Material sunriseSkybox = Resources.Load<Material>("Materials/SunsetSkybox");
-        if (sunriseSkybox == null)
+        Shader skyShader = Shader.Find("JourneyOfDust/DayNightSkybox");
+        if (skyShader == null)
         {
-            throw new InvalidOperationException("The sunset skybox is missing from Assets/Resources/Materials/SunsetSkybox.mat.");
+            Material sunriseSkybox = Resources.Load<Material>("Materials/SunsetSkybox");
+            if (sunriseSkybox != null)
+            {
+                RenderSettings.skybox = sunriseSkybox;
+            }
+
+            return;
         }
 
-        RenderSettings.skybox = sunriseSkybox;
+        dayNightSkyMaterial = new Material(skyShader)
+        {
+            name = "Day Night Sky"
+        };
+        RenderSettings.skybox = dayNightSkyMaterial;
+
+        GameObject sunObject = GameObject.Find("Desert sunset light");
+        if (sunObject != null)
+        {
+            sunLight = sunObject.GetComponent<Light>();
+        }
+
+        UpdateDaySky();
+    }
+
+    private struct SkyStage
+    {
+        public float Hour;
+        public Color Top;
+        public Color Horizon;
+        public Color Ground;
+        public Color Sun;
+        public Color Fog;
+        public Color Ambient;
+        public Color Light;
+        public float LightIntensity;
+        public float Stars;
+    }
+
+    private static readonly SkyStage[] SkyStages =
+    {
+        new SkyStage
+        {
+            Hour = DayStartHour,
+            Top = new Color(0.20f, 0.31f, 0.61f),
+            Horizon = new Color(0.99f, 0.60f, 0.36f),
+            Ground = new Color(0.33f, 0.23f, 0.19f),
+            Sun = new Color(1f, 0.78f, 0.46f),
+            Fog = new Color(0.85f, 0.58f, 0.42f),
+            Ambient = new Color(0.40f, 0.31f, 0.28f),
+            Light = new Color(1f, 0.72f, 0.45f),
+            LightIntensity = 1.05f,
+            Stars = 0.15f
+        },
+        new SkyStage
+        {
+            Hour = 9f,
+            Top = new Color(0.22f, 0.49f, 0.86f),
+            Horizon = new Color(0.76f, 0.87f, 0.96f),
+            Ground = new Color(0.52f, 0.42f, 0.32f),
+            Sun = new Color(1f, 0.97f, 0.88f),
+            Fog = new Color(0.78f, 0.86f, 0.94f),
+            Ambient = new Color(0.45f, 0.47f, 0.5f),
+            Light = new Color(1f, 0.95f, 0.85f),
+            LightIntensity = 1.35f,
+            Stars = 0f
+        },
+        new SkyStage
+        {
+            Hour = 13f,
+            Top = new Color(0.16f, 0.43f, 0.84f),
+            Horizon = new Color(0.72f, 0.86f, 0.97f),
+            Ground = new Color(0.58f, 0.47f, 0.35f),
+            Sun = new Color(1f, 0.98f, 0.92f),
+            Fog = new Color(0.74f, 0.85f, 0.95f),
+            Ambient = new Color(0.5f, 0.52f, 0.54f),
+            Light = new Color(1f, 0.97f, 0.9f),
+            LightIntensity = 1.45f,
+            Stars = 0f
+        },
+        new SkyStage
+        {
+            Hour = 17f,
+            Top = new Color(0.28f, 0.44f, 0.74f),
+            Horizon = new Color(0.99f, 0.74f, 0.46f),
+            Ground = new Color(0.48f, 0.35f, 0.26f),
+            Sun = new Color(1f, 0.82f, 0.5f),
+            Fog = new Color(0.9f, 0.68f, 0.46f),
+            Ambient = new Color(0.45f, 0.37f, 0.32f),
+            Light = new Color(1f, 0.78f, 0.5f),
+            LightIntensity = 1.15f,
+            Stars = 0f
+        },
+        new SkyStage
+        {
+            Hour = SunsetHour,
+            Top = new Color(0.2f, 0.24f, 0.5f),
+            Horizon = new Color(0.97f, 0.46f, 0.29f),
+            Ground = new Color(0.28f, 0.2f, 0.2f),
+            Sun = new Color(1f, 0.55f, 0.28f),
+            Fog = new Color(0.74f, 0.43f, 0.33f),
+            Ambient = new Color(0.31f, 0.25f, 0.26f),
+            Light = new Color(1f, 0.56f, 0.34f),
+            LightIntensity = 0.7f,
+            Stars = 0.25f
+        },
+        new SkyStage
+        {
+            Hour = 20.4f,
+            Top = new Color(0.07f, 0.09f, 0.22f),
+            Horizon = new Color(0.36f, 0.22f, 0.32f),
+            Ground = new Color(0.09f, 0.08f, 0.11f),
+            Sun = new Color(0.65f, 0.42f, 0.45f),
+            Fog = new Color(0.16f, 0.15f, 0.22f),
+            Ambient = new Color(0.17f, 0.16f, 0.22f),
+            Light = new Color(0.55f, 0.6f, 0.82f),
+            LightIntensity = 0.24f,
+            Stars = 0.85f
+        },
+        new SkyStage
+        {
+            Hour = 22f,
+            Top = new Color(0.02f, 0.04f, 0.12f),
+            Horizon = new Color(0.08f, 0.1f, 0.2f),
+            Ground = new Color(0.04f, 0.04f, 0.07f),
+            Sun = new Color(0.4f, 0.45f, 0.65f),
+            Fog = new Color(0.05f, 0.07f, 0.13f),
+            Ambient = new Color(0.1f, 0.11f, 0.17f),
+            Light = new Color(0.45f, 0.52f, 0.8f),
+            LightIntensity = 0.16f,
+            Stars = 1f
+        }
+    };
+
+    private static SkyStage SampleSkyStage(float hour)
+    {
+        if (hour <= SkyStages[0].Hour)
+        {
+            return SkyStages[0];
+        }
+
+        for (int i = 1; i < SkyStages.Length; i++)
+        {
+            SkyStage next = SkyStages[i];
+            if (hour <= next.Hour)
+            {
+                SkyStage previous = SkyStages[i - 1];
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(previous.Hour, next.Hour, hour));
+                return new SkyStage
+                {
+                    Hour = hour,
+                    Top = Color.Lerp(previous.Top, next.Top, t),
+                    Horizon = Color.Lerp(previous.Horizon, next.Horizon, t),
+                    Ground = Color.Lerp(previous.Ground, next.Ground, t),
+                    Sun = Color.Lerp(previous.Sun, next.Sun, t),
+                    Fog = Color.Lerp(previous.Fog, next.Fog, t),
+                    Ambient = Color.Lerp(previous.Ambient, next.Ambient, t),
+                    Light = Color.Lerp(previous.Light, next.Light, t),
+                    LightIntensity = Mathf.Lerp(previous.LightIntensity, next.LightIntensity, t),
+                    Stars = Mathf.Lerp(previous.Stars, next.Stars, t)
+                };
+            }
+        }
+
+        return SkyStages[SkyStages.Length - 1];
+    }
+
+    private void UpdateDaySky()
+    {
+        float hour24 = DayStartHour + gameplayElapsedSeconds / GameHourDuration;
+        float daylightSpan = SunsetHour - DayStartHour;
+        float dayFraction = (hour24 - DayStartHour) / daylightSpan;
+        float elevation = dayFraction >= 0f && dayFraction <= 1f
+            ? Mathf.Sin(Mathf.PI * dayFraction) * 66f
+            : -Mathf.Clamp((hour24 - SunsetHour) * 26f, 0f, 80f) - 2f;
+        float azimuth = Mathf.Lerp(-105f, 105f, Mathf.Clamp01(dayFraction));
+        Quaternion sunRotation = Quaternion.Euler(elevation, azimuth, 0f);
+
+        if (sunLight != null)
+        {
+            sunLight.transform.rotation = sunRotation;
+        }
+
+        SkyStage stage = SampleSkyStage(hour24);
+
+        if (sunLight != null)
+        {
+            sunLight.color = stage.Light;
+            sunLight.intensity = stage.LightIntensity;
+        }
+
+        RenderSettings.ambientLight = stage.Ambient;
+        RenderSettings.fogColor = stage.Fog;
+
+        if (dayNightSkyMaterial != null)
+        {
+            Vector3 sunDirection = -(sunRotation * Vector3.forward);
+            dayNightSkyMaterial.SetColor("_SkyTop", stage.Top);
+            dayNightSkyMaterial.SetColor("_SkyHorizon", stage.Horizon);
+            dayNightSkyMaterial.SetColor("_GroundColor", stage.Ground);
+            dayNightSkyMaterial.SetColor("_SunColor", stage.Sun);
+            dayNightSkyMaterial.SetVector("_SunDir", sunDirection);
+            dayNightSkyMaterial.SetFloat("_SunVisibility", Mathf.Clamp01(elevation / 6f));
+            dayNightSkyMaterial.SetFloat("_Stars", stage.Stars);
+        }
     }
 
     private static void CreateTerrain(Transform parent, Material sand)
@@ -3394,6 +3646,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         CreateBox("Souq entrance signboard", souq, sign, new Vector3(9.18f, 3.78f, 0f), new Vector3(0.18f, 0.72f, 6.2f));
         CreateSignText(souq, "Omani souq sign", "SOUQ AL-BALAD", new Vector3(9.29f, 3.78f, 0f), 42, 0.12f);
+        Transform souqSignLettering = souq.Find("Omani souq sign");
+        if (souqSignLettering != null)
+        {
+            souqSignLettering.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        }
         souq.Find("Omani souq sign").localRotation = Quaternion.Euler(0f, 90f, 0f);
         CreateBox("Souq central ridge beam", souq, wood, new Vector3(0f, 6.05f, 0f), new Vector3(0.45f, 0.42f, 42f));
 
@@ -3913,12 +4170,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         string textName = $"{objectName} lettering";
         CreateSignText(signRoot, textName, title, new Vector3(0f, centerY, frontZ + towardCenter * 0.01f), 68, 0.12f);
-        if (!northWall)
-        {
-            Transform lettering = signRoot.Find(textName);
-            lettering.localRotation = Quaternion.identity;
-            lettering.localScale = new Vector3(-1f, 1f, 1f);
-        }
     }
 
     private void CreateWateringCanPickup(Transform parent, Vector3 position, Material wood, Material warmMetal, Material dark)
@@ -5133,31 +5384,79 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private static AudioClip CreateAmbientMusicClip()
     {
         const int sampleRate = 22050;
-        const float duration = 16f;
-        float[] roots = { 146.83f, 110f, 130.81f, 98f };
-        float[] thirds = { 174.61f, 138.59f, 164.81f, 123.47f };
-        float[] fifths = { 220f, 164.81f, 196f, 146.83f };
-        float[] sevenths = { 261.63f, 207.65f, 246.94f, 185f };
+        const float barLength = 4f;
+        const int barCount = 6;
+        float duration = barLength * barCount;
+        float[] bassNotes = { 73.42f, 58.27f, 87.31f, 65.41f, 73.42f, 55.00f };
+        float[] chordRoots = { 146.83f, 116.54f, 174.61f, 130.81f, 146.83f, 110.00f };
+        float[] chordThirds = { 174.61f, 146.83f, 220.00f, 164.81f, 174.61f, 138.59f };
+        float[] chordFifths = { 220.00f, 174.61f, 261.63f, 196.00f, 220.00f, 164.81f };
+        float[] chordSevenths = { 261.63f, 220.00f, 329.63f, 246.94f, 261.63f, 196.00f };
+        float[] melody =
+        {
+            0f, 0f, 293.66f, 0f, 349.23f, 0f, 440f, 0f,
+            0f, 392f, 0f, 349.23f, 0f, 293.66f, 261.63f, 0f,
+            0f, 0f, 261.63f, 0f, 329.63f, 0f, 392f, 0f,
+            0f, 349.23f, 0f, 329.63f, 0f, 261.63f, 0f, 0f,
+            0f, 0f, 293.66f, 0f, 349.23f, 0f, 440f, 0f,
+            0f, 523.25f, 0f, 440f, 0f, 349.23f, 293.66f, 0f
+        };
+        const float melodyStep = 0.5f;
+
         float[] samples = new float[sampleRate * (int)duration];
         for (int i = 0; i < samples.Length; i++)
         {
             float time = i / (float)sampleRate;
-            int chord = (int)(time / 4f) % roots.Length;
-            float chordTime = time % 4f;
-            float pad = SampleMusicChord(chord, time, roots, thirds, fifths, sevenths);
-            if (chordTime < 0.24f)
+            int bar = Mathf.Min(barCount - 1, (int)(time / barLength));
+            float local = time - bar * barLength;
+            float attack = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(local / 0.9f));
+            float release = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((barLength - local) / 0.9f));
+            float envelope = Mathf.Min(attack, release);
+
+            float pad = SampleMusicChord(bar, time, chordRoots, chordThirds, chordFifths, chordSevenths);
+            float bassEnvelope = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(local / 0.3f))
+                * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((barLength - local) / 0.5f));
+            float bass = Mathf.Sin(2f * Mathf.PI * bassNotes[bar] * time) * 0.24f
+                + Mathf.Sin(2f * Mathf.PI * bassNotes[bar] * 2f * time) * 0.05f;
+            samples[i] += pad * envelope * 0.5f + bass * bassEnvelope;
+        }
+
+        for (int noteIndex = 0; noteIndex < melody.Length; noteIndex++)
+        {
+            float frequency = melody[noteIndex];
+            if (frequency <= 0f)
             {
-                float previous = SampleMusicChord((chord + roots.Length - 1) % roots.Length, time, roots, thirds, fifths, sevenths);
-                pad = Mathf.Lerp(previous, pad, Mathf.SmoothStep(0f, 1f, chordTime / 0.24f));
+                continue;
             }
 
-            float pluckTime = time % 1.5f;
-            int note = (chord + (int)(time / 1.5f)) % roots.Length;
-            float pluck = Mathf.Sin(2f * Mathf.PI * roots[note] * 2f * time)
-                * Mathf.Exp(-2.2f * pluckTime)
-                * 0.16f;
-            float edgeFade = Mathf.Clamp01(time / 0.25f) * Mathf.Clamp01((duration - time) / 0.25f);
-            samples[i] = Mathf.Clamp((pad * 0.72f + pluck) * edgeFade, -1f, 1f);
+            int start = (int)(noteIndex * melodyStep * sampleRate);
+            int noteLength = (int)(1.5f * sampleRate);
+            for (int i = 0; i < noteLength && start + i < samples.Length; i++)
+            {
+                float t = i / (float)sampleRate;
+                float attack = Mathf.Clamp01(t / 0.012f);
+                float decay = Mathf.Exp(-3.1f * t);
+                float tone = Mathf.Sin(2f * Mathf.PI * frequency * t)
+                    + Mathf.Sin(2f * Mathf.PI * frequency * 2f * t) * Mathf.Exp(-5f * t) * 0.32f
+                    + Mathf.Sin(2f * Mathf.PI * frequency * 3f * t) * Mathf.Exp(-8f * t) * 0.12f;
+                samples[start + i] += tone * attack * decay * 0.15f;
+            }
+        }
+
+        int fadeSamples = (int)(0.12f * sampleRate);
+        for (int i = 0; i < samples.Length; i++)
+        {
+            float edgeFade = 1f;
+            if (i < fadeSamples)
+            {
+                edgeFade = Mathf.SmoothStep(0f, 1f, i / (float)fadeSamples);
+            }
+            else if (i > samples.Length - fadeSamples)
+            {
+                edgeFade = Mathf.SmoothStep(0f, 1f, (samples.Length - i) / (float)fadeSamples);
+            }
+
+            samples[i] = Mathf.Clamp(samples[i] * edgeFade * 0.92f, -1f, 1f);
         }
 
         return CreateProceduralClip("Soft desert evening music", samples, sampleRate);
@@ -5172,10 +5471,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         float[] sevenths)
     {
         float slowDrift = 1f + Mathf.Sin(time * 0.31f) * 0.002f;
-        return Mathf.Sin(2f * Mathf.PI * roots[chord] * time * slowDrift) * 0.38f
-            + Mathf.Sin(2f * Mathf.PI * thirds[chord] * time * slowDrift) * 0.27f
-            + Mathf.Sin(2f * Mathf.PI * fifths[chord] * time * slowDrift) * 0.21f
-            + Mathf.Sin(2f * Mathf.PI * sevenths[chord] * time * slowDrift) * 0.14f;
+        float tremolo = 1f + Mathf.Sin(time * 5.4f) * 0.03f;
+        return (Mathf.Sin(2f * Mathf.PI * roots[chord] * time * slowDrift) * 0.36f
+            + Mathf.Sin(2f * Mathf.PI * thirds[chord] * time * slowDrift) * 0.26f
+            + Mathf.Sin(2f * Mathf.PI * fifths[chord] * time * slowDrift) * 0.2f
+            + Mathf.Sin(2f * Mathf.PI * sevenths[chord] * time * slowDrift) * 0.13f
+            + Mathf.Sin(2f * Mathf.PI * roots[chord] * 2f * time * slowDrift) * 0.05f) * tremolo;
     }
 
     private static AudioClip CreateCrowdChatterClip()

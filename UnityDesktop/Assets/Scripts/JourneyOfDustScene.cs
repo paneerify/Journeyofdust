@@ -63,10 +63,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private GUIStyle movingInventorySlotStyle;
     private GUIStyle meterLabelStyle;
     private GUIStyle meterValueStyle;
+    private GUIStyle maxInventoryStyle;
     private readonly List<AnimalRig> animals = new List<AnimalRig>();
     private readonly List<VillagerRig> villagers = new List<VillagerRig>();
     private readonly List<CatRig> cats = new List<CatRig>();
     private readonly List<FarmPickup> farmPickups = new List<FarmPickup>();
+    private readonly List<GrowingCrop> growingCrops = new List<GrowingCrop>();
     private readonly FarmItemType[] inventory = new FarmItemType[15];
     private readonly Collider[] collisionBuffer = new Collider[512];
     private readonly RaycastHit[] sweepBuffer = new RaycastHit[512];
@@ -97,6 +99,16 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private bool gameplayEnded;
     private GameObject heldItem;
     private GameObject[] heldItemModels;
+    private float nextWaterDropTime;
+    private Vector2 lastTouchPosition;
+    private Vector2 touchStartPosition;
+    private bool touchStartedOnJoystick;
+    private bool touchMoved;
+    private Vector2 mobileMoveInput;
+    private bool mobileInteractPressed;
+    private bool mobileGetInOutPressed;
+    private bool mobileWaterHeld;
+    private int mobilePickupIndex = -1;
     private Vector3 homeEntryStart;
     private Vector3 homeEntryTarget;
 
@@ -120,12 +132,28 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         TomatoSeeds,
         CucumberSeeds,
         PomegranateSeeds,
+        WheatCrop,
+        BarleyCrop,
+        TomatoCrop,
+        CucumberCrop,
+        PomegranateCrop,
         WateringCan,
         DripIrrigation,
         Mulch,
         Hydrogel,
         ShadeNet,
         BioFertilizer
+    }
+
+    private sealed class GrowingCrop
+    {
+        public FarmItemType SeedType;
+        public Vector3 Position;
+        public float Growth;
+        public GameObject Root;
+        public GameObject Soil;
+        public Renderer[] Renderers;
+        public Color[] OriginalColors;
     }
 
     private sealed class FarmPickup
@@ -219,6 +247,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
 
         UpdateHomeDoor(Time.deltaTime);
+        ReadMobileInput();
         if (enteringHome)
         {
             UpdateHomeEntry(Time.deltaTime);
@@ -290,8 +319,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         if (vehicleMode == VehicleMode.Driving)
         {
-            if (Input.GetKeyDown(KeyCode.Q))
+            if (Input.GetKeyDown(KeyCode.Q) || mobileGetInOutPressed)
             {
+                mobileGetInOutPressed = false;
                 driveSpeed = 0f;
                 throttleInput = 0f;
                 vehicleMode = VehicleMode.OpeningDriverDoor;
@@ -300,10 +330,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 return;
             }
 
-            throttleInput = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
-                - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
-            steeringInput = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f)
-                - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
+            throttleInput = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || mobileMoveInput.y > 0.2f ? 1f : 0f)
+                - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || mobileMoveInput.y < -0.2f ? 1f : 0f);
+            steeringInput = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) || mobileMoveInput.x > 0.2f ? 1f : 0f)
+                - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) || mobileMoveInput.x < -0.2f ? 1f : 0f);
         }
         else
         {
@@ -311,14 +341,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             steeringInput = 0f;
             UpdateOnFoot(Time.deltaTime);
 
-            if (Input.GetKeyDown(KeyCode.Q) && IsFarmerNearVehicle())
+            if ((Input.GetKeyDown(KeyCode.Q) || mobileGetInOutPressed) && IsFarmerNearVehicle())
             {
                 vehicleMode = VehicleMode.OpeningForEntry;
                 vehicleModeTimer = 0f;
             }
 
             nearestPickup = FindNearestPickup();
-            if (Input.GetKeyDown(KeyCode.E) && wifeDialogueLine < 0)
+            if (mobilePickupIndex >= 0) nearestPickup = mobilePickupIndex;
+            if ((Input.GetKeyDown(KeyCode.E) || mobileInteractPressed) && wifeDialogueLine < 0)
             {
                 if (IsNearHomeDoor())
                 {
@@ -335,11 +366,29 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 {
                     CollectPickup(nearestPickup);
                 }
+                else if (TryHarvestNearestCrop())
+                {
+                    // Harvested crop added to the backpack.
+                }
                 else if (IsWifeInRange())
                 {
                     wifeDialogueLine = 0;
                 }
             }
+        }
+
+        mobileInteractPressed = false;
+        mobileGetInOutPressed = false;
+        UpdateFarming(Time.deltaTime);
+        if (vehicleMode == VehicleMode.OnFoot && !controlsOpen && !cropInfoOpen && !inventoryOpen
+            && IsSelected(FarmItemType.WateringCan) && (Input.GetMouseButton(0) || mobileWaterHeld))
+        {
+            SprinkleWater();
+        }
+        if (vehicleMode == VehicleMode.OnFoot && !controlsOpen && !cropInfoOpen && !inventoryOpen
+            && Input.GetMouseButtonDown(0) && !IsPointerOverHud(Input.mousePosition))
+        {
+            TrySowAtScreenPoint(Input.mousePosition);
         }
 
         if (Time.time >= notificationUntil)
@@ -389,6 +438,514 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
     }
 
+    private void ReadMobileInput()
+    {
+        mobileWaterHeld = false;
+        mobileMoveInput = Vector2.zero;
+        mobilePickupIndex = -1;
+        if (Input.touchCount == 0)
+        {
+            touchStartedOnJoystick = false;
+            return;
+        }
+
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+            Vector2 p = touch.position;
+            if (touch.phase == TouchPhase.Began)
+            {
+                lastTouchPosition = p;
+                touchStartPosition = p;
+                touchMoved = false;
+                touchStartedOnJoystick = p.x < Screen.width * 0.25f && p.y < Screen.height * 0.3f;
+                if (!IsMobileHudPoint(p))
+                {
+                    lastTouchPosition = p;
+                }
+            }
+            if (touchStartedOnJoystick && p.x < Screen.width * 0.48f && p.y < Screen.height * 0.62f)
+            {
+                Vector2 delta = (p - new Vector2(Screen.width * 0.15f, Screen.height * 0.17f)) / (Screen.height * 0.11f);
+                mobileMoveInput = Vector2.ClampMagnitude(delta, 1f);
+            }
+            else if (touch.phase == TouchPhase.Stationary || touch.phase == TouchPhase.Moved)
+            {
+                if (touch.phase == TouchPhase.Moved && (p - touchStartPosition).sqrMagnitude > 324f) touchMoved = true;
+                if (p.x > Screen.width * 0.45f && !IsMobileHudPoint(p))
+                {
+                    Vector2 delta = p - lastTouchPosition;
+                    cameraYaw += delta.x * 0.22f;
+                    cameraPitch = Mathf.Clamp(cameraPitch - delta.y * 0.18f, -15f, 70f);
+                    lastTouchPosition = p;
+                }
+                if (IsSelected(FarmItemType.WateringCan) && p.x > Screen.width * 0.55f && p.y < Screen.height * 0.82f)
+                {
+                    mobileWaterHeld = true;
+                }
+            }
+            if (touch.phase == TouchPhase.Ended)
+            {
+                if (touchStartedOnJoystick)
+                {
+                    touchStartedOnJoystick = false;
+                }
+                else if (!touchMoved && !IsMobileHudPoint(p))
+                {
+                    HandleMobileTap(p);
+                }
+            }
+        }
+    }
+
+    private void HandleMobileTap(Vector2 screenPoint)
+    {
+        if (vehicleMode == VehicleMode.Driving)
+        {
+            mobileGetInOutPressed = true;
+            return;
+        }
+        if (vehicleMode != VehicleMode.OnFoot || controlsOpen || inventoryOpen || cropInfoOpen)
+        {
+            return;
+        }
+        int tappedPickup = FindPickupAtScreenPoint(screenPoint);
+        if (IsNearHomeDoor())
+        {
+            mobileInteractPressed = true;
+        }
+        else if (tappedPickup >= 0)
+        {
+            mobilePickupIndex = tappedPickup;
+            nearestPickup = tappedPickup;
+            mobileInteractPressed = true;
+        }
+        else if (TryHarvestAtScreenPoint(screenPoint))
+        {
+            return;
+        }
+        else
+        {
+            TrySowAtScreenPoint(screenPoint);
+        }
+    }
+
+    private void UpdateFarming(float deltaTime)
+    {
+        for (int i = growingCrops.Count - 1; i >= 0; i--)
+        {
+            GrowingCrop crop = growingCrops[i];
+            if (crop.Root == null)
+            {
+                growingCrops.RemoveAt(i);
+                continue;
+            }
+            float scale = Mathf.Lerp(0.12f, 0.58f, Mathf.Clamp01(crop.Growth));
+            crop.Root.transform.localScale = Vector3.one * scale;
+            for (int rendererIndex = 0; rendererIndex < crop.Renderers.Length; rendererIndex++)
+            {
+                Renderer renderer = crop.Renderers[rendererIndex];
+                if (renderer != null)
+                {
+                    Color original = crop.OriginalColors[rendererIndex];
+                    original.a = 1f;
+                    Color grownColor = Color.Lerp(new Color(0.25f, 0.16f, 0.08f), original, Mathf.Clamp01(crop.Growth * 1.6f));
+                    Material material = renderer.material;
+                    material.color = grownColor;
+                    if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", grownColor);
+                    if (material.HasProperty("_Color")) material.SetColor("_Color", grownColor);
+                }
+            }
+        }
+    }
+
+    private bool TrySowAtScreenPoint(Vector2 screenPoint)
+    {
+        FarmItemType seed = inventory[selectedInventorySlot];
+        if (!IsSeedItem(seed) || sceneCamera == null)
+        {
+            return false;
+        }
+        Ray ray = sceneCamera.ScreenPointToRay(screenPoint);
+        float groundY = GetTerrainHeight(24f, 99f) + 0.07f;
+        if (!new Plane(Vector3.up, new Vector3(0f, groundY, 0f)).Raycast(ray, out float distance) || distance < 0f)
+        {
+            return false;
+        }
+        Vector3 point = ray.GetPoint(distance);
+        for (int iteration = 0; iteration < 4; iteration++)
+        {
+            groundY = GetTerrainHeight(point.x, point.z) + 0.07f;
+            if (!new Plane(Vector3.up, new Vector3(0f, groundY, 0f)).Raycast(ray, out distance) || distance < 0f)
+            {
+                return false;
+            }
+            point = ray.GetPoint(distance);
+        }
+        bool inWestPlot = Mathf.Abs(point.x - 24f) <= 4.25f && Mathf.Abs(point.z - 99f) <= 4.6f;
+        bool inEastPlot = Mathf.Abs(point.x - 34f) <= 4.25f && Mathf.Abs(point.z - 99f) <= 4.6f;
+        if (!inWestPlot && !inEastPlot) return false;
+        foreach (GrowingCrop existing in growingCrops)
+        {
+            if (Vector3.Distance(existing.Position, point) < 0.8f)
+            {
+                return false;
+            }
+        }
+        point.y = GetTerrainHeight(point.x, point.z) + 0.2f;
+        GameObject soil = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        soil.name = "Sown " + GetItemDisplayName(seed);
+        soil.transform.position = point;
+        soil.transform.localScale = new Vector3(0.58f, 0.035f, 0.58f);
+        soil.GetComponent<Collider>().enabled = false;
+        soil.GetComponent<Renderer>().material.color = new Color(0.12f, 0.075f, 0.045f);
+        GameObject sprout = new GameObject("Growing " + GetItemDisplayName(seed));
+        sprout.transform.position = point + Vector3.up * 0.15f;
+        CreateCropVisual(sprout.transform, seed);
+        foreach (Collider collider in sprout.GetComponentsInChildren<Collider>()) collider.enabled = false;
+        Renderer[] cropRenderers = sprout.GetComponentsInChildren<Renderer>();
+        Color[] originalColors = new Color[cropRenderers.Length];
+        for (int i = 0; i < cropRenderers.Length; i++) originalColors[i] = cropRenderers[i].material.color;
+        growingCrops.Add(new GrowingCrop
+        {
+            SeedType = seed,
+            Position = point,
+            Root = sprout,
+            Soil = soil,
+            Renderers = cropRenderers,
+            OriginalColors = originalColors
+        });
+        inventory[selectedInventorySlot] = FarmItemType.None;
+        UpdateHeldItem();
+        ShowNotification(GetItemDisplayName(seed) + " sown. Water it to help it grow.");
+        return true;
+    }
+
+    private void CreateCropVisual(Transform root, FarmItemType seed)
+    {
+        Color green = new Color(0.24f, 0.62f, 0.18f);
+        Color lightGreen = new Color(0.62f, 0.75f, 0.25f);
+        Color darkGreen = new Color(0.055f, 0.22f, 0.08f);
+        Color earth = new Color(0.34f, 0.21f, 0.14f);
+
+        if (seed == FarmItemType.WheatSeeds)
+        {
+            Color gold = new Color(0.88f, 0.68f, 0.37f);
+            for (int stalk = 0; stalk < 6; stalk++)
+            {
+                float angle = stalk * 2.4f;
+                Vector3 basePoint = new Vector3(Mathf.Cos(angle) * 0.25f, 0.08f, Mathf.Sin(angle) * 0.25f);
+                Vector3 headPoint = basePoint + new Vector3(Mathf.Cos(angle) * 0.1f, 1.75f + (stalk % 3) * 0.08f, Mathf.Sin(angle) * 0.1f);
+                AddCropSegment(root, "Wheat stalk", basePoint, headPoint, 0.045f, gold);
+                for (int row = 0; row < 8; row++)
+                {
+                    float y = 1.12f + row * 0.085f;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Vector3 grain = new Vector3(headPoint.x + side * 0.075f, y, headPoint.z);
+                        AddCropPart(root, "Wheat grain", PrimitiveType.Sphere, grain, new Vector3(0.12f, 0.095f, 0.09f), gold, new Vector3(0f, 0f, side * -22f));
+                    }
+                }
+            }
+            return;
+        }
+
+        if (seed == FarmItemType.BarleySeeds)
+        {
+            AddCropPart(root, "Barley dirt clump", PrimitiveType.Sphere, new Vector3(0f, 0.02f, 0f), new Vector3(1.7f, 0.2f, 1.35f), earth);
+            for (int pebble = 0; pebble < 12; pebble++)
+            {
+                float angle = pebble * 2.4f;
+                Vector3 p = new Vector3(Mathf.Cos(angle) * (0.48f + (pebble % 3) * 0.1f), 0.13f, Mathf.Sin(angle) * (0.38f + (pebble % 2) * 0.12f));
+                AddCropPart(root, "Barley soil pebble", PrimitiveType.Sphere, p, new Vector3(0.09f, 0.06f, 0.08f), new Color(0.48f, 0.46f, 0.4f));
+            }
+            for (int stalk = 0; stalk < 7; stalk++)
+            {
+                float angle = stalk * Mathf.PI * 2f / 7f;
+                Vector3 start = new Vector3(Mathf.Cos(angle) * 0.16f, 0.12f, Mathf.Sin(angle) * 0.16f);
+                Vector3 top = new Vector3(Mathf.Cos(angle) * 0.34f, 1.62f + (stalk % 2) * 0.08f, Mathf.Sin(angle) * 0.34f);
+                AddCropSegment(root, "Barley golden stalk", start, top, 0.04f, new Color(0.77f, 0.6f, 0.29f));
+                for (int leaf = 0; leaf < 3; leaf++)
+                {
+                    float y = 0.25f + leaf * 0.19f;
+                    Vector3 a = new Vector3(start.x, y, start.z);
+                    Vector3 b = a + new Vector3(Mathf.Cos(angle + leaf) * 0.62f, 0.25f + leaf * 0.04f, Mathf.Sin(angle + leaf) * 0.62f);
+                    AddCropSegment(root, "Arching barley leaf", a, b, 0.045f, new Color(0.68f, 0.72f, 0.28f));
+                }
+                for (int grain = 0; grain < 7; grain++)
+                {
+                    float y = 1.08f + grain * 0.09f;
+                    Vector3 kernel = new Vector3(top.x, y, top.z);
+                    AddCropPart(root, "Barley grain", PrimitiveType.Sphere, kernel + Vector3.right * 0.07f, new Vector3(0.1f, 0.12f, 0.095f), new Color(0.91f, 0.69f, 0.32f));
+                    AddCropPart(root, "Barley grain", PrimitiveType.Sphere, kernel + Vector3.left * 0.07f, new Vector3(0.1f, 0.12f, 0.095f), new Color(0.91f, 0.69f, 0.32f));
+                }
+                for (int awn = -2; awn <= 2; awn++)
+                {
+                    AddCropSegment(root, "Barley awn", top + new Vector3(awn * 0.018f, 0.45f, 0f), top + new Vector3(awn * 0.07f, 0.8f, 0f), 0.012f, new Color(0.83f, 0.65f, 0.36f));
+                }
+            }
+            return;
+        }
+
+        if (seed == FarmItemType.CucumberSeeds)
+        {
+            AddCropPart(root, "Cucumber soil mound", PrimitiveType.Sphere, new Vector3(0f, 0.12f, 0f), new Vector3(1.1f, 0.34f, 0.9f), new Color(0.37f, 0.23f, 0.16f));
+            AddCropPart(root, "Cucumber wooden stake", PrimitiveType.Cube, new Vector3(0f, 1.05f, 0f), new Vector3(0.09f, 2.1f, 0.09f), new Color(0.76f, 0.59f, 0.35f));
+            Vector3[] vinePoints =
+            {
+                new Vector3(0f, 0.28f, -0.03f), new Vector3(0.16f, 0.7f, -0.02f), new Vector3(-0.1f, 1.04f, -0.02f),
+                new Vector3(0.14f, 1.39f, -0.02f), new Vector3(-0.08f, 1.75f, -0.02f)
+            };
+            for (int i = 0; i < vinePoints.Length - 1; i++) AddCropSegment(root, "Cucumber climbing vine", vinePoints[i], vinePoints[i + 1], 0.055f, lightGreen);
+            for (int leaf = 0; leaf < 6; leaf++)
+            {
+                float y = 0.55f + leaf * 0.2f;
+                float side = leaf % 2 == 0 ? -1f : 1f;
+                AddCropPart(root, "Broad cucumber leaf", PrimitiveType.Sphere, new Vector3(side * 0.39f, y, 0.02f), new Vector3(0.48f, 0.09f, 0.34f), new Color(0.49f + (leaf % 2) * 0.06f, 0.72f, 0.25f), new Vector3(0f, 0f, side * 24f));
+                AddCropSegment(root, "Cucumber leaf vein", new Vector3(side * 0.1f, y, 0.08f), new Vector3(side * 0.68f, y + 0.05f, 0.08f), 0.016f, new Color(0.64f, 0.74f, 0.34f));
+                if (leaf < 3)
+                {
+                    float fruitSide = leaf == 1 ? 1f : -1f;
+                    Vector3 fruitPos = new Vector3(fruitSide * 0.48f, 1.48f - leaf * 0.36f, -0.1f);
+                    AddCropPart(root, "Bumpy dark cucumber", PrimitiveType.Capsule, fruitPos, new Vector3(0.2f, 0.42f, 0.18f), darkGreen, new Vector3(0f, 0f, fruitSide * 12f));
+                    for (int bump = 0; bump < 7; bump++)
+                    {
+                        float a = bump * 2.4f;
+                        Vector3 bumpPos = fruitPos + new Vector3(Mathf.Cos(a) * 0.1f, (bump % 3 - 1) * 0.18f, Mathf.Sin(a) * 0.08f);
+                        AddCropPart(root, "Cucumber skin bump", PrimitiveType.Sphere, bumpPos, Vector3.one * 0.035f, new Color(0.18f, 0.39f, 0.13f));
+                    }
+                    AddFlower(root, fruitPos + Vector3.down * 0.39f, new Color(1f, 0.78f, 0.17f));
+                }
+            }
+            AddCropPart(root, "Cucumber budding fruit", PrimitiveType.Capsule, new Vector3(0.24f, 0.88f, -0.18f), new Vector3(0.1f, 0.22f, 0.1f), green);
+            AddCropSegment(root, "Curly cucumber tendril one", new Vector3(-0.1f, 1.34f, 0f), new Vector3(-0.45f, 1.62f, 0f), 0.025f, lightGreen);
+            AddCropSegment(root, "Curly cucumber tendril two", new Vector3(0.13f, 1.67f, 0f), new Vector3(0.52f, 1.91f, 0f), 0.025f, lightGreen);
+            AddCropSegment(root, "Cucumber tendril curl one", new Vector3(0.52f, 1.9f, 0f), new Vector3(0.66f, 1.94f, 0f), 0.022f, lightGreen);
+            AddCropSegment(root, "Cucumber tendril curl two", new Vector3(0.66f, 1.94f, 0f), new Vector3(0.68f, 1.8f, 0f), 0.022f, lightGreen);
+            AddCropSegment(root, "Cucumber tendril curl three", new Vector3(0.68f, 1.8f, 0f), new Vector3(0.55f, 1.82f, 0f), 0.022f, lightGreen);
+            return;
+        }
+
+        if (seed == FarmItemType.PomegranateSeeds)
+        {
+            Color bark = new Color(0.24f, 0.25f, 0.25f);
+            AddCropSegment(root, "Pomegranate tree trunk", Vector3.up * 0.12f, Vector3.up * 1.25f, 0.12f, bark);
+            for (int branch = 0; branch < 6; branch++)
+            {
+                float angle = branch * Mathf.PI / 3f;
+                Vector3 end = new Vector3(Mathf.Cos(angle) * 0.55f, 1.72f + (branch % 2) * 0.12f, Mathf.Sin(angle) * 0.55f);
+                AddCropSegment(root, "Pomegranate tree branch", Vector3.up * 0.84f, end, 0.055f, bark);
+                AddCropPart(root, "Pomegranate canopy foliage", PrimitiveType.Sphere, end, new Vector3(0.48f, 0.43f, 0.46f), new Color(0.16f, 0.39f, 0.17f));
+                if (branch % 2 == 0)
+                {
+                    AddCropPart(root, "Pomegranate fruit in canopy", PrimitiveType.Sphere, end + new Vector3(-0.12f, -0.08f, 0.12f), Vector3.one * 0.14f, new Color(0.77f, 0.25f, 0.08f));
+                }
+            }
+            for (int thorn = 0; thorn < 12; thorn++)
+            {
+                float angle = thorn * 2.4f;
+                Vector3 at = new Vector3(Mathf.Cos(angle) * 0.55f, 1.6f + (thorn % 3) * 0.12f, Mathf.Sin(angle) * 0.5f);
+                AddCropPart(root, "Pomegranate canopy tip", PrimitiveType.Capsule, at, new Vector3(0.07f, 0.12f, 0.07f), new Color(0.24f, 0.42f, 0.18f));
+            }
+            AddHangingPomegranate(root, new Vector3(-0.42f, 0.98f, -0.1f));
+            AddHangingPomegranate(root, new Vector3(0.42f, 1.08f, 0.12f));
+            return;
+        }
+
+        Color tomatoGreen = new Color(0.24f, 0.52f, 0.19f);
+        for (int branch = 0; branch < 7; branch++)
+        {
+            float angle = branch * Mathf.PI * 2f / 7f;
+            Vector3 basePoint = new Vector3(0f, 0.15f, 0f);
+            Vector3 endPoint = new Vector3(Mathf.Cos(angle) * 0.55f, 1.35f + (branch % 3) * 0.13f, Mathf.Sin(angle) * 0.55f);
+            AddCropSegment(root, "Branching tomato stem", basePoint, endPoint, 0.045f, tomatoGreen);
+            for (int leaf = 0; leaf < 3; leaf++)
+            {
+                float t = 0.3f + leaf * 0.22f;
+                Vector3 center = Vector3.Lerp(basePoint, endPoint, t);
+                float side = leaf % 2 == 0 ? -1f : 1f;
+                Color tomatoLeaf = leaf % 2 == 0 ? new Color(0.48f, 0.61f, 0.25f) : new Color(0.27f, 0.49f, 0.2f);
+                AddLeaf(root, center, new Vector3(side * 0.38f, 0.12f, 0.04f), tomatoLeaf);
+                for (int lobe = -1; lobe <= 1; lobe++)
+                    AddCropPart(root, "Jagged mottled tomato leaf lobe", PrimitiveType.Sphere, center + new Vector3(side * 0.38f, lobe * 0.09f, lobe * 0.08f), new Vector3(0.2f, 0.055f, 0.12f), leaf % 2 == 0 ? new Color(0.56f, 0.63f, 0.26f) : new Color(0.34f, 0.52f, 0.21f));
+            }
+            for (int tomato = 0; tomato < 2; tomato++)
+            {
+                Vector3 fruit = endPoint + new Vector3((tomato - 0.5f) * 0.2f, -0.25f - tomato * 0.14f, 0.08f);
+                AddCropPart(root, "Ripe tomato", PrimitiveType.Sphere, fruit, Vector3.one * (0.2f + tomato * 0.035f), tomato % 2 == 0 ? new Color(0.94f, 0.31f, 0.11f) : new Color(0.79f, 0.15f, 0.07f));
+                AddCropPart(root, "Tomato calyx", PrimitiveType.Cylinder, fruit + Vector3.up * 0.13f, new Vector3(0.11f, 0.035f, 0.11f), tomatoGreen);
+            }
+        }
+    }
+
+    private static GameObject AddCropPart(Transform parent, string name, PrimitiveType primitive, Vector3 position, Vector3 scale, Color color, Vector3 euler = default(Vector3))
+    {
+        GameObject part = GameObject.CreatePrimitive(primitive);
+        part.name = name;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = position;
+        part.transform.localScale = scale;
+        part.transform.localRotation = Quaternion.Euler(euler);
+        part.GetComponent<Renderer>().material.color = color;
+        return part;
+    }
+
+    private static void AddCropSegment(Transform parent, string name, Vector3 start, Vector3 end, float radius, Color color)
+    {
+        Vector3 direction = end - start;
+        GameObject segment = AddCropPart(parent, name, PrimitiveType.Capsule, (start + end) * 0.5f,
+            new Vector3(radius, direction.magnitude * 0.5f + radius, radius), color);
+        segment.transform.localRotation = Quaternion.FromToRotation(Vector3.up, direction.normalized);
+    }
+
+    private static void AddLeaf(Transform root, Vector3 stem, Vector3 offset, Color color)
+    {
+        AddCropSegment(root, "Leaf stalk", stem, stem + offset * 0.55f, 0.025f, color);
+        Vector3 center = stem + offset;
+        AddCropPart(root, "Pointed leaf", PrimitiveType.Sphere, center, new Vector3(0.39f, 0.065f, 0.2f), color,
+            new Vector3(0f, Mathf.Atan2(offset.z, offset.x) * Mathf.Rad2Deg, -offset.y * 22f));
+        AddCropSegment(root, "Leaf vein", stem + offset * 0.55f, center + offset.normalized * 0.19f, 0.012f, new Color(0.62f, 0.72f, 0.3f));
+    }
+
+    private static void AddFlower(Transform root, Vector3 center, Color color)
+    {
+        for (int petal = 0; petal < 5; petal++)
+        {
+            float angle = petal * Mathf.PI * 2f / 5f;
+            Vector3 offset = new Vector3(Mathf.Cos(angle) * 0.07f, 0f, Mathf.Sin(angle) * 0.07f);
+            AddCropPart(root, "Yellow crop blossom", PrimitiveType.Sphere, center + offset, new Vector3(0.07f, 0.04f, 0.05f), color);
+        }
+    }
+
+    private static void AddHangingPomegranate(Transform root, Vector3 position)
+    {
+        AddCropSegment(root, "Pomegranate fruit stem", position + Vector3.up * 0.23f, position + Vector3.up * 0.42f, 0.025f, new Color(0.2f, 0.42f, 0.16f));
+        AddCropPart(root, "Hanging pomegranate", PrimitiveType.Sphere, position, new Vector3(0.25f, 0.28f, 0.24f), new Color(0.72f, 0.16f, 0.2f));
+        AddCropPart(root, "Green shoulder on pomegranate", PrimitiveType.Sphere, position + new Vector3(0f, 0.12f, -0.08f), new Vector3(0.17f, 0.12f, 0.16f), new Color(0.3f, 0.48f, 0.18f));
+        AddCropPart(root, "Pomegranate crown", PrimitiveType.Cylinder, position + Vector3.up * 0.25f, new Vector3(0.11f, 0.035f, 0.11f), new Color(0.25f, 0.42f, 0.18f));
+    }
+
+    private void SprinkleWater()
+    {
+        if (Time.time < nextWaterDropTime) return;
+        nextWaterDropTime = Time.time + 0.12f;
+        Ray ray = new Ray(sceneCamera.transform.position, sceneCamera.transform.forward);
+        float closest = 7f;
+        GrowingCrop target = null;
+        foreach (GrowingCrop crop in growingCrops)
+        {
+            Vector3 offset = crop.Position - ray.origin;
+            float along = Vector3.Dot(offset, ray.direction);
+            if (along > 0f && along < closest && Vector3.Distance(ray.GetPoint(along), crop.Position) < 0.8f)
+            {
+                closest = along;
+                target = crop;
+            }
+        }
+        Vector3 spout = heldItem != null && heldItem.activeSelf
+            ? heldItem.transform.TransformPoint(new Vector3(0.25f, 0.03f, 0f))
+            : farmer.Root.position + Vector3.up * 1.15f + farmer.Root.forward * 0.35f;
+        Vector3 sprayEnd = ray.GetPoint(target == null ? 3.2f : closest);
+        for (int grain = 0; grain < 5; grain++)
+        {
+            float t = (grain + 1f) / 6f;
+            GameObject drop = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            drop.name = "Fine water spray grain";
+            drop.transform.position = Vector3.Lerp(spout, sprayEnd, t) + UnityEngine.Random.insideUnitSphere * 0.035f;
+            drop.transform.localScale = Vector3.one * UnityEngine.Random.Range(0.018f, 0.034f);
+            drop.GetComponent<Collider>().enabled = false;
+            drop.GetComponent<Renderer>().material.color = new Color(0.24f, 0.7f, 0.95f);
+            Destroy(drop, 0.16f);
+        }
+        if (target != null && target.Growth < 1f)
+        {
+            target.Growth = Mathf.Min(1f, target.Growth + 0.055f);
+            if (target.Growth >= 1f)
+            {
+                ShowNotification("Crop mature! Press E to harvest.");
+            }
+        }
+    }
+
+    private bool TryHarvestNearestCrop()
+    {
+        GrowingCrop nearest = FindNearestMatureCrop();
+        return nearest != null && HarvestCrop(nearest);
+    }
+
+    private GrowingCrop FindNearestMatureCrop()
+    {
+        GrowingCrop nearest = null;
+        float distance = 2.7f;
+        foreach (GrowingCrop crop in growingCrops)
+        {
+            float candidate = Vector3.Distance(farmer.Root.position, crop.Position);
+            if (crop.Growth >= 1f && candidate < distance)
+            {
+                nearest = crop;
+                distance = candidate;
+            }
+        }
+        return nearest;
+    }
+
+    private bool TryHarvestAtScreenPoint(Vector2 screenPoint)
+    {
+        Ray ray = sceneCamera.ScreenPointToRay(screenPoint);
+        GrowingCrop nearest = null;
+        float distance = 3.2f;
+        foreach (GrowingCrop crop in growingCrops)
+        {
+            float along = Vector3.Dot(crop.Position - ray.origin, ray.direction);
+            if (crop.Growth >= 1f && along > 0f && along < distance && Vector3.Distance(ray.GetPoint(along), crop.Position) < 0.8f)
+            { nearest = crop; distance = along; }
+        }
+        return nearest != null && HarvestCrop(nearest);
+    }
+
+    private bool HarvestCrop(GrowingCrop crop)
+    {
+        int slot = Array.IndexOf(inventory, FarmItemType.None);
+        if (slot < 0) { ShowNotification("MAX INVENTORY"); return true; }
+        inventory[slot] = GetCropItem(crop.SeedType);
+        Destroy(crop.Root);
+        Destroy(crop.Soil);
+        growingCrops.Remove(crop);
+        ShowNotification(GetItemDisplayName(inventory[slot]) + " added to your inventory.");
+        return true;
+    }
+
+    private static FarmItemType GetCropItem(FarmItemType seed)
+    {
+        switch (seed)
+        {
+            case FarmItemType.WheatSeeds: return FarmItemType.WheatCrop;
+            case FarmItemType.BarleySeeds: return FarmItemType.BarleyCrop;
+            case FarmItemType.TomatoSeeds: return FarmItemType.TomatoCrop;
+            case FarmItemType.CucumberSeeds: return FarmItemType.CucumberCrop;
+            default: return FarmItemType.PomegranateCrop;
+        }
+    }
+
+    private bool IsSelected(FarmItemType item) { return inventory[selectedInventorySlot] == item; }
+    private bool IsPointerOverHud(Vector2 p)
+    {
+        float hotbarWidth = 5f * 66f + 4f * 7f;
+        float hotbarLeft = (Screen.width - hotbarWidth) * 0.5f;
+        bool overHotbar = p.x >= hotbarLeft - 8f && p.x <= hotbarLeft + hotbarWidth + 8f && p.y <= 94f;
+        bool overSeedInfo = p.x >= Screen.width - 124f
+            && Mathf.Abs(p.y - Screen.height * 0.5f) <= 32f;
+        bool overMeters = p.x >= Screen.width - 310f && p.y >= Screen.height - 158f;
+        return overHotbar || overSeedInfo || overMeters;
+    }
+
+    private bool IsMobileHudPoint(Vector2 p)
+    {
+        bool overMovePad = p.x < Screen.width * 0.25f && p.y < 170f;
+        bool overActionButtons = p.x > Screen.width - 160f && p.y < 205f;
+        return overMovePad || overActionButtons;
+    }
+
     private void UpdateOnFoot(float deltaTime)
     {
         Vector3 forward = sceneCamera.transform.forward;
@@ -398,10 +955,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         right.y = 0f;
         right.Normalize();
 
-        float forwardInput = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
-            - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
-        float sideInput = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f)
-            - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
+        float forwardInput = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || mobileMoveInput.y > 0.2f ? 1f : 0f)
+            - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || mobileMoveInput.y < -0.2f ? 1f : 0f);
+        float sideInput = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) || mobileMoveInput.x > 0.2f ? 1f : 0f)
+            - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) || mobileMoveInput.x < -0.2f ? 1f : 0f);
         Vector3 movement = forward * forwardInput + right * sideInput;
         if (movement.sqrMagnitude > 1f)
         {
@@ -562,6 +1119,24 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return nearest;
     }
 
+    private int FindPickupAtScreenPoint(Vector2 screenPoint)
+    {
+        Ray ray = sceneCamera.ScreenPointToRay(screenPoint);
+        int nearest = -1;
+        float nearestAlong = 40f;
+        for (int i = 0; i < farmPickups.Count; i++)
+        {
+            Vector3 offset = farmPickups[i].Position - ray.origin;
+            float along = Vector3.Dot(offset, ray.direction);
+            if (along > 0f && along < nearestAlong && Vector3.Distance(ray.GetPoint(along), farmPickups[i].Position + Vector3.up * 0.8f) < 1.7f)
+            {
+                nearest = i;
+                nearestAlong = along;
+            }
+        }
+        return nearest;
+    }
+
     private void CollectPickup(int pickupIndex)
     {
         if (pickupIndex < 0 || pickupIndex >= farmPickups.Count)
@@ -573,7 +1148,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         FarmPickup pickup = farmPickups[pickupIndex];
         if (emptySlot < 0)
         {
-            ShowNotification("Inventory full. Press I to move items.");
+            ShowNotification("MAX INVENTORY");
             return;
         }
 
@@ -730,6 +1305,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             case FarmItemType.TomatoSeeds: return "Tomato Seeds";
             case FarmItemType.CucumberSeeds: return "Cucumber Seeds";
             case FarmItemType.PomegranateSeeds: return "Pomegranate Seeds";
+            case FarmItemType.WheatCrop: return "Wheat Crop";
+            case FarmItemType.BarleyCrop: return "Barley Crop";
+            case FarmItemType.TomatoCrop: return "Tomato Crop";
+            case FarmItemType.CucumberCrop: return "Cucumber Crop";
+            case FarmItemType.PomegranateCrop: return "Pomegranate Crop";
             case FarmItemType.WateringCan: return "Watering Can";
             case FarmItemType.DripIrrigation: return "Drip Irrigation";
             case FarmItemType.Mulch: return "Mulch";
@@ -1055,6 +1635,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 fontSize = 15,
                 alignment = TextAnchor.MiddleRight
             };
+            maxInventoryStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 19,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = Color.red }
+            };
             if (hudFont != null)
             {
                 meterLabelStyle.font = hudFont;
@@ -1100,6 +1687,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             FarmPickup pickup = farmPickups[nearestPickup];
             DrawPrompt($"Press 'E' to collect {pickup.DisplayName}.");
+        }
+        else if (vehicleMode == VehicleMode.OnFoot && FindNearestMatureCrop() != null)
+        {
+            DrawPrompt("Press 'E' to harvest your mature crop.");
         }
         else if (vehicleMode == VehicleMode.OnFoot && IsWifeInRange())
         {
@@ -1168,7 +1759,30 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             float noticeWidth = Mathf.Min(440f, Screen.width - 40f);
             Rect notice = new Rect((Screen.width - noticeWidth) * 0.5f, 82f, noticeWidth, 40f);
             GUI.Box(notice, GUIContent.none, panelStyle);
-            GUI.Label(new Rect(notice.x + 12f, notice.y + 9f, notice.width - 24f, 24f), notification, hintStyle);
+            GUI.Label(new Rect(notice.x + 12f, notice.y + 6f, notice.width - 24f, 28f), notification, notification == "MAX INVENTORY" ? maxInventoryStyle : hintStyle);
+        }
+
+        if (Input.touchSupported || Application.isMobilePlatform)
+        {
+            GUI.Box(new Rect(Screen.width * 0.04f, Screen.height - 150f, 112f, 112f), "MOVE", inventorySlotStyle);
+            Rect cameraButton = new Rect(Screen.width - 72f, Screen.height - 184f, 58f, 52f);
+            if (GUI.Button(cameraButton, "📷", inventorySlotStyle) && vehicleMode == VehicleMode.OnFoot)
+            {
+                firstPersonView = !firstPersonView;
+                cameraVelocity = Vector3.zero;
+                UpdateFarmerVisibility();
+            }
+            if (vehicleMode == VehicleMode.OnFoot)
+            {
+                Rect action = new Rect(Screen.width - 146f, Screen.height - 116f, 126f, 56f);
+                string actionLabel = IsNearHomeDoor() ? "ENTER / EXIT" : nearestPickup >= 0 ? "COLLECT" : "HARVEST";
+                if (GUI.Button(action, actionLabel, inventorySlotStyle)) mobileInteractPressed = true;
+                if (IsFarmerNearVehicle() && GUI.Button(new Rect(Screen.width - 146f, Screen.height - 178f, 126f, 50f), "CAR", inventorySlotStyle)) mobileGetInOutPressed = true;
+            }
+            else if (vehicleMode == VehicleMode.Driving)
+            {
+                if (GUI.Button(new Rect(Screen.width - 146f, Screen.height - 116f, 126f, 56f), "EXIT CAR", inventorySlotStyle)) mobileGetInOutPressed = true;
+            }
         }
 
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)

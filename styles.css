@@ -2675,13 +2675,13 @@ dialog > p:not(.dialog-kicker) {
   .unity-joystick {
     left: calc(env(safe-area-inset-left, 0px) + 16px);
     bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
-    width: 112px;
-    height: 112px;
+    width: clamp(140px, 38vw, 176px);
+    height: clamp(140px, 38vw, 176px);
   }
 
   .unity-joystick__handle {
-    width: 40px;
-    height: 40px;
+    width: clamp(56px, 15vw, 68px);
+    height: clamp(56px, 15vw, 68px);
   }
 
   .unity-driving-objective {
@@ -2693,7 +2693,7 @@ dialog > p:not(.dialog-kicker) {
   }
 
   .unity-experience__status {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 150px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 220px);
     width: min(92vw, 420px);
     padding: 10px 12px;
     font-size: 0.78rem;

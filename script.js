@@ -468,16 +468,19 @@ const joystickKeyCodes = {
   KeyA: 65,
   KeyS: 83,
   KeyD: 68,
+  ShiftLeft: 16,
 };
 const joystickPressedKeys = new Set();
 let joystickPointerId = null;
 
 function setJoystickKeys(x, y) {
   const nextKeys = new Set();
-  if (y > 0.3) nextKeys.add("KeyW");
-  if (y < -0.3) nextKeys.add("KeyS");
-  if (x < -0.3) nextKeys.add("KeyA");
-  if (x > 0.3) nextKeys.add("KeyD");
+  const magnitude = Math.hypot(x, y);
+  if (y > 0.25) nextKeys.add("KeyW");
+  if (y < -0.25) nextKeys.add("KeyS");
+  if (x < -0.25) nextKeys.add("KeyA");
+  if (x > 0.25) nextKeys.add("KeyD");
+  if (y > 0.25 && magnitude > 0.8) nextKeys.add("ShiftLeft");
 
   for (const code of joystickPressedKeys) {
     if (!nextKeys.has(code)) {
@@ -494,7 +497,7 @@ function setJoystickKeys(x, y) {
 }
 
 function dispatchJoystickKey(code, type) {
-  const key = code.slice(-1).toLowerCase();
+  const key = code === "ShiftLeft" ? "Shift" : code.slice(-1).toLowerCase();
   const keyCode = joystickKeyCodes[code];
   unityCanvas.dispatchEvent(new KeyboardEvent(type, {
     bubbles: true,
@@ -515,8 +518,9 @@ function updateJoystickFromPointer(clientX, clientY) {
   const scale = magnitude > 1 ? 1 / magnitude : 1;
   const x = rawX * scale;
   const y = rawY * scale;
-  movementJoystick.style.setProperty("--stick-x", `${x * 34}px`);
-  movementJoystick.style.setProperty("--stick-y", `${-y * 34}px`);
+  const travel = bounds.width * 0.3;
+  movementJoystick.style.setProperty("--stick-x", `${x * travel}px`);
+  movementJoystick.style.setProperty("--stick-y", `${-y * travel}px`);
   setJoystickKeys(x, y);
 }
 

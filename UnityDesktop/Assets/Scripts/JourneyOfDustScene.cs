@@ -45,6 +45,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private VillagerRig villageChief;
     private int chiefDialogueIndex = -1;
     private readonly List<Transform> sprinklerHeads = new List<Transform>();
+    private readonly List<Light> streetlightLights = new List<Light>();
     private float nextSprinklerSprayTime;
     private VillagerRig farmer;
     private CharacterController farmerController;
@@ -2548,6 +2549,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         vehicleBody = vehicle.GetComponent<Rigidbody>();
         driverDoorPivot = vehicle.Find("Driver door hinge");
         CreateRoadsideDetails(world, rock, scrub, stem, signFace, signBorder, galvanizedSteel);
+        CreateStreetlights(world);
         CreateVillagePalms(world, palmTrunk, palmLeaf, stem);
         CreateVillageLife(
             world,
@@ -2842,6 +2844,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         RenderSettings.ambientLight = stage.Ambient;
         RenderSettings.fogColor = stage.Fog;
 
+        float nightGlow = Mathf.Clamp01((hour24 - 18.3f) / 1.2f);
+        for (int i = 0; i < streetlightLights.Count; i++)
+        {
+            if (streetlightLights[i] != null)
+            {
+                streetlightLights[i].intensity = nightGlow * 2.6f;
+            }
+        }
+
         if (dayNightSkyMaterial != null)
         {
             Vector3 sunDirection = -(sunRotation * Vector3.forward);
@@ -2851,6 +2862,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             dayNightSkyMaterial.SetColor("_SunColor", stage.Sun);
             dayNightSkyMaterial.SetVector("_SunDir", sunDirection);
             dayNightSkyMaterial.SetFloat("_SunVisibility", Mathf.Clamp01(elevation / 6f));
+            Vector3 moonDirection = -sunDirection;
+            dayNightSkyMaterial.SetVector("_MoonDir", moonDirection);
+            dayNightSkyMaterial.SetFloat("_MoonVisibility", Mathf.Clamp01((-elevation + 4f) / 14f));
             dayNightSkyMaterial.SetFloat("_Stars", stage.Stars);
         }
     }
@@ -3482,9 +3496,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateCropPlot(parent, "West vegetable plot", new Vector3(24f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
         CreateCropPlot(parent, "East vegetable plot", new Vector3(34f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
         villageChief = CreateVillager(
-            parent, "Village chief", new Vector3(20f, 0f, 89.5f),
-            cream, rust, skin, eyes, eyeWhite, cheeks, false, false, true, 2.4f, 0f);
+            parent, "Village chief", new Vector3(5.4f, 0f, 82.5f),
+            rust, cream, skin, eyes, eyeWhite, cheeks, false, false, true, 2.4f, 0f);
         villagers.Add(villageChief);
+        float chiefGround = GetTerrainHeight(5.4f, 82.5f);
+        CreateSignText(parent, "Village chief name tag", "VILLAGE CHIEF", new Vector3(5.4f, chiefGround + 2.25f, 82.5f), 40, 0.13f);
+        Transform chiefStaff = CreateShape("Village chief staff", parent, wood, PrimitiveType.Cylinder, new Vector3(6.0f, chiefGround + 0.85f, 82.5f), new Vector3(0.07f, 0.95f, 0.07f));
+        CreateShape("Village chief staff head", chiefStaff, cream, PrimitiveType.Sphere, new Vector3(0f, 1.05f, 0f), new Vector3(0.2f, 0.16f, 0.2f));
         float seedTrayZ = SouqCenterZ - 16.3f;
         CreateSeedPickup(parent, "Wheat Seeds", FarmItemType.WheatSeeds, new Vector3(SouqCenterX - 6.4f, 0f, seedTrayZ), wood, cream, fruitYellow);
         CreateSeedPickup(parent, "Barley Seeds", FarmItemType.BarleySeeds, new Vector3(SouqCenterX - 3.2f, 0f, seedTrayZ), wood, cream, fruitGreen);
@@ -4739,6 +4757,16 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 new Vector3(0f, 0.53f, 0f),
                 new Vector3(0.43f, 0.38f, 0.36f));
         }
+        else if (!isChild)
+        {
+            CreateShape(
+                $"{name} kandura skirt",
+                rootObject.transform,
+                robe,
+                PrimitiveType.Cylinder,
+                new Vector3(0f, 0.55f, 0f),
+                new Vector3(0.46f, 0.45f, 0.4f));
+        }
         CreateShape(
             $"{name} robe sash", rootObject.transform, headCover, PrimitiveType.Cylinder,
             new Vector3(0f, 0.85f, 0f), new Vector3(0.37f, 0.045f, 0.29f));
@@ -5213,6 +5241,35 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return root.transform;
     }
 
+    private void CreateStreetlights(Transform parent)
+    {
+        Material pole = LoadMaterial("WarmMetal");
+        Material lampGlow = LoadMaterial("Headlight");
+        for (int i = 0; i < 11; i++)
+        {
+            float z = 6f + i * 14.5f;
+            float side = i % 2 == 0 ? 1f : -1f;
+            float x = side * 5.4f;
+            float ground = GetTerrainHeight(x, z);
+            Transform streetlight = new GameObject($"Streetlight {i + 1}").transform;
+            streetlight.SetParent(parent, false);
+            streetlight.localPosition = new Vector3(x, ground, z);
+            CreateShape("Streetlight pole", streetlight, pole, PrimitiveType.Cylinder, new Vector3(0f, 2.7f, 0f), new Vector3(0.15f, 2.7f, 0.15f));
+            CreateShape("Streetlight base", streetlight, pole, PrimitiveType.Cylinder, new Vector3(0f, 0.18f, 0f), new Vector3(0.42f, 0.18f, 0.42f));
+            CreateShape("Streetlight arm", streetlight, pole, PrimitiveType.Cube, new Vector3(-side * 0.72f, 5.35f, 0f), new Vector3(1.5f, 0.1f, 0.12f));
+            CreateShape("Streetlight lamp", streetlight, lampGlow, PrimitiveType.Sphere, new Vector3(-side * 1.45f, 5.18f, 0f), new Vector3(0.4f, 0.24f, 0.4f));
+            Light lampLight = new GameObject("Streetlight glow").AddComponent<Light>();
+            lampLight.transform.SetParent(streetlight, false);
+            lampLight.transform.localPosition = new Vector3(-side * 1.45f, 4.95f, 0f);
+            lampLight.type = LightType.Point;
+            lampLight.range = 15f;
+            lampLight.color = new Color(1f, 0.82f, 0.55f);
+            lampLight.intensity = 0f;
+            lampLight.shadows = LightShadows.None;
+            streetlightLights.Add(lampLight);
+        }
+    }
+
     private static void CreateRoadsideDetails(
         Transform parent,
         Material rockMaterial,
@@ -5637,23 +5694,42 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             {
                 float time = barStart + step * eighth;
                 float note = chord[step % 3 == 0 ? 0 : step % 3 == 1 ? 1 : 2] * 2f;
-                AddPluckedNote(samples, sampleRate, time, note, 0.1f, 5.5f, 0.6f);
+                AddPluckedNote(samples, sampleRate, time, note, 0.07f, 5.5f, 0.55f);
             }
 
-            AddPluckedNote(samples, sampleRate, barStart, bassRoots[bar], 0.3f, 3.2f, 0.15f);
-            AddPluckedNote(samples, sampleRate, barStart + 2f * beat, bassRoots[bar], 0.24f, 3.2f, 0.15f);
+            AddPluckedNote(samples, sampleRate, barStart, bassRoots[bar], 0.27f, 3.2f, 0.12f);
+            AddPluckedNote(samples, sampleRate, barStart + 2f * beat, bassRoots[bar], 0.21f, 3.2f, 0.12f);
 
             for (int beatIndex = 0; beatIndex < beatsPerBar; beatIndex++)
             {
                 float time = barStart + beatIndex * beat;
                 if (beatIndex == 0 || beatIndex == 2)
                 {
-                    AddDrumHit(samples, sampleRate, time, 62f, 0.24f, 9f, 0.12f, ref noiseState);
+                    AddDrumHit(samples, sampleRate, time, 60f, 0.2f, 9f, 0.06f, ref noiseState);
                 }
                 else
                 {
-                    AddDrumHit(samples, sampleRate, time, 190f, 0.11f, 26f, 0.45f, ref noiseState);
+                    AddDrumHit(samples, sampleRate, time, 190f, 0.08f, 26f, 0.16f, ref noiseState);
                 }
+            }
+        }
+
+        for (int bar = 0; bar < bars; bar++)
+        {
+            float barStart = bar * beatsPerBar * beat;
+            float[] chord = chords[bar];
+            int barSamples = (int)((beatsPerBar * beat) * sampleRate);
+            int start = (int)(barStart * sampleRate);
+            for (int i = 0; i < barSamples && start + i < samples.Length; i++)
+            {
+                float local = i / (float)sampleRate;
+                float t = barStart + local;
+                float envelope = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(local / 0.5f))
+                    * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((barSamples / (float)sampleRate - local) / 0.5f));
+                float pad = Mathf.Sin(2f * Mathf.PI * chord[0] * 0.5f * t) * 0.5f
+                    + Mathf.Sin(2f * Mathf.PI * chord[1] * 0.5f * t) * 0.32f
+                    + Mathf.Sin(2f * Mathf.PI * chord[2] * 0.5f * t) * 0.24f;
+                samples[start + i] += pad * envelope * 0.13f;
             }
         }
 
@@ -5665,8 +5741,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 continue;
             }
 
-            AddPluckedNote(samples, sampleRate, noteIndex * eighth, frequency, 0.24f, 3.4f, 0.9f);
-            AddPluckedNote(samples, sampleRate, noteIndex * eighth, frequency * 2f, 0.06f, 5f, 0.5f);
+            AddPluckedNote(samples, sampleRate, noteIndex * eighth, frequency, 0.22f, 3.2f, 0.85f);
+            AddPluckedNote(samples, sampleRate, noteIndex * eighth, frequency * 2f, 0.045f, 5f, 0.45f);
         }
 
         int fadeSamples = (int)(0.06f * sampleRate);
@@ -5682,7 +5758,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 edgeFade = (samples.Length - i) / (float)fadeSamples;
             }
 
-            samples[i] = Mathf.Clamp(samples[i] * edgeFade * 0.8f, -1f, 1f);
+            samples[i] = Mathf.Clamp(samples[i] * edgeFade * 0.86f, -1f, 1f);
         }
 
         return CreateProceduralClip("Desert village melody", samples, sampleRate);

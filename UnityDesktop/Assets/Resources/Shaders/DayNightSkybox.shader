@@ -8,6 +8,9 @@ Shader "JourneyOfDust/DayNightSkybox"
         _SunColor ("Sun Color", Color) = (1, 0.95, 0.82, 1)
         _SunDir ("Sun Direction", Vector) = (0, 1, 0, 0)
         _SunVisibility ("Sun Visibility", Range(0, 1)) = 1
+        _MoonDir ("Moon Direction", Vector) = (0, -1, 0, 0)
+        _MoonColor ("Moon Color", Color) = (0.86, 0.9, 1, 1)
+        _MoonVisibility ("Moon Visibility", Range(0, 1)) = 0
         _Stars ("Night Stars", Range(0, 1)) = 0
     }
     SubShader
@@ -28,6 +31,9 @@ Shader "JourneyOfDust/DayNightSkybox"
             fixed4 _SunColor;
             float4 _SunDir;
             float _SunVisibility;
+            float4 _MoonDir;
+            fixed4 _MoonColor;
+            float _MoonVisibility;
             float _Stars;
 
             struct appdata
@@ -68,10 +74,17 @@ Shader "JourneyOfDust/DayNightSkybox"
 
                 float3 sunDir = normalize(_SunDir.xyz);
                 float sunDot = max(dot(dir, sunDir), 0.0);
-                float glow = pow(sunDot, 24.0) * 0.14 + pow(sunDot, 180.0) * 0.2;
-                float disc = smoothstep(0.9993, 0.9997, sunDot);
+                float glow = pow(sunDot, 20.0) * 0.16 + pow(sunDot, 120.0) * 0.22;
+                float disc = smoothstep(0.9987, 0.9993, sunDot);
                 col += _SunColor.rgb * glow * _SunVisibility;
-                col = lerp(col, _SunColor.rgb * 1.08 + fixed3(0.08, 0.06, 0.02), disc * _SunVisibility);
+                col = lerp(col, _SunColor.rgb * 1.12 + fixed3(0.1, 0.08, 0.03), disc * _SunVisibility);
+
+                float3 moonDir = normalize(_MoonDir.xyz);
+                float moonDot = max(dot(dir, moonDir), 0.0);
+                float moonGlow = pow(moonDot, 60.0) * 0.12;
+                float moonDisc = smoothstep(0.9990, 0.9995, moonDot);
+                col += _MoonColor.rgb * moonGlow * _MoonVisibility;
+                col = lerp(col, _MoonColor.rgb * 1.15, moonDisc * _MoonVisibility);
 
                 if (_Stars > 0.01 && dir.y > 0.02)
                 {

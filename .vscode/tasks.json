@@ -4,7 +4,7 @@
     {
       "label": "Serve Journey of Dust with Unity WebGL",
       "type": "process",
-      "command": "py",
+      "command": "python3",
       "args": [
         "serve_preview.py"
       ],

@@ -8,17 +8,17 @@
             "name": "Launch Chrome",
             "request": "launch",
             "type": "chrome",
-            "url": "http://localhost:8080",
+            "url": "http://127.0.0.1:8767",
             "webRoot": "${workspaceFolder}",
-            "preLaunchTask": "Serve Journey of Dust"
+            "preLaunchTask": "Serve Journey of Dust with Unity WebGL"
         },
         {
             "type": "chrome",
             "request": "launch",
             "name": "Launch Chrome against localhost",
-            "url": "http://localhost:8080",
+            "url": "http://127.0.0.1:8767",
             "webRoot": "${workspaceFolder}",
-            "preLaunchTask": "Serve Journey of Dust"
+            "preLaunchTask": "Serve Journey of Dust with Unity WebGL"
         }
     ]
 }

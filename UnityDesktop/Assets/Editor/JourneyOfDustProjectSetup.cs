@@ -64,8 +64,11 @@ public static class JourneyOfDustProjectSetup
         int fruitVendorCount = 0;
         int cropPlotCount = 0;
         int marketChildCount = 0;
+        int souqShopperCount = 0;
         int hijabiWomenCount = 0;
         int villageHouseCount = 0;
+        int bioTechTrayCount = 0;
+
         bool hasCamel = false;
         bool hasFuelStation = false;
         bool hasWashrooms = false;
@@ -87,6 +90,8 @@ public static class JourneyOfDustProjectSetup
         int villageHouseDoorCount = 0;
         bool hasMaleHeadwear = false;
         bool hasFemaleHeadCover = false;
+        bool hasBioTechSign = false;
+        bool hasSeedsSign = false;
         foreach (Transform generated in root.GetComponentsInChildren<Transform>(true))
         {
             if (generated.name == "Masjid double doors")
@@ -134,6 +139,19 @@ public static class JourneyOfDustProjectSetup
                 || generated.name == "South market home")
             {
                 villageHouseCount++;
+            }
+            else if (generated.name.EndsWith(" bio-tech tray", StringComparison.Ordinal))
+            {
+                bioTechTrayCount++;
+            }
+            else if (generated.name == "Souq BIO TECH wall signboard")
+            {
+                hasBioTechSign = true;
+            }
+            else if (generated.name == "Souq SEEDS wall signboard")
+            {
+                hasSeedsSign = true;
+
             }
             else if (generated.name == "Cream village goat"
                 || generated.name == "Chestnut village goat"
@@ -204,6 +222,11 @@ public static class JourneyOfDustProjectSetup
                 marketChildCount++;
                 villagerCount++;
             }
+            else if (generated.name.StartsWith("Souq shopper ", StringComparison.Ordinal))
+            {
+                souqShopperCount++;
+                villagerCount++;
+            }
             else if (generated.name == "Woman in teal hijab" || generated.name == "Woman in rust hijab")
             {
                 hijabiWomenCount++;
@@ -224,11 +247,12 @@ public static class JourneyOfDustProjectSetup
 
         if (goatCount != 3
             || !hasCamel
-            || villagerCount != 11
+            || villagerCount != 16
             || fruitStallCount != 2
             || fruitVendorCount != 2
             || cropPlotCount != 2
             || marketChildCount != 2
+            || souqShopperCount != 5
             || hijabiWomenCount != 2
             || !hasFuelStation
             || !hasWashrooms
@@ -250,22 +274,28 @@ public static class JourneyOfDustProjectSetup
             || villageHouseDoorCount != 4
             || !hasMaleHeadwear
             || !hasFemaleHeadCover
-            || villageHouseCount != 4)
+            || villageHouseCount != 4
+            || bioTechTrayCount != 5
+            || !hasBioTechSign
+            || !hasSeedsSign)
+
         {
             throw new InvalidOperationException(
                 $"Village center is incomplete: {goatCount} goats, camel: {hasCamel}, {villagerCount} villagers, " +
                 $"{fruitStallCount} fruit stalls, {fruitVendorCount} fruit vendors, {cropPlotCount} crop plots, " +
-                $"{villageHouseCount} extra homes, " +
+                $"{villageHouseCount} extra homes, {souqShopperCount} souq shoppers, {bioTechTrayCount} bio-tech trays, " +
                 $"fuel station: {hasFuelStation}, washrooms: {hasWashrooms}, two-storey home: {hasTwoStoreyHome}, " +
                 $"balcony: {hasBalcony}, pet cat: {hasPetCat}, family bedroom: {hasFamilyBedroom}, " +
                 $"family portrait: {hasFamilyPortrait}, wife: {hasWife}, controlled farmer: {hasControlledFarmer}, " +
                 $"ladies washroom door: {hasLadiesWashroomDoor}, gents washroom door: {hasGentsWashroomDoor}, " +
                 $"masjid: {hasMasjid}/{hasMasjidDoor}, majlis: {hasMajlis}/{hasMajlisEntrance}, " +
                 $"well: {hasVillageWell}/{hasWellBucket}, house doors: {villageHouseDoorCount}, " +
-                $"male headwear: {hasMaleHeadwear}, female head covering: {hasFemaleHeadCover}.");
+                $"male headwear: {hasMaleHeadwear}, female head covering: {hasFemaleHeadCover}, " +
+                $"BIO TECH sign: {hasBioTechSign}, SEEDS sign: {hasSeedsSign}.");
         }
 
-        Debug.Log($"Scene generation validated: {renderers.Length} renderers, interactive farmer, wife, masjid, majlis, well and 4 home entrances, varied village architecture, and 11 villagers with distinct headwear and clothing.");
+        Debug.Log($"Scene generation validated: {renderers.Length} renderers, {souqShopperCount} souq shoppers, {bioTechTrayCount} bio-tech trays and signs, interactive farmer, wife, masjid, majlis, well and 4 home entrances, varied village architecture, lived-in two-storey home and bedroom, pet cat, village market, fuel station, washrooms, crop plots, 3 goats, 1 camel, and {villagerCount} villagers with distinct headwear and clothing.");
+
     }
 
     [MenuItem("Journey of Dust/Build Linux Player")]

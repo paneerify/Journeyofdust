@@ -1,0 +1,18 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Unity transient folders (project-level ignores live in UnityDesktop/.gitignore)
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+
+# Local build logs
+*.log
+UnityDesktop/Journeyofdust

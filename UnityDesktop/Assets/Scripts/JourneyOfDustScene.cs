@@ -2363,7 +2363,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             rust, scarf, skin, eyes, eyeWhite, cheeks, false, 4.7f, 1.3f));
         villagers.Add(CreateSouqShopper(
             parent, "Souq shopper five", new Vector3(SouqCenterX + 6f, 0f, SouqCenterZ),
-            robeBlue, cream, skin, eyes, eyeWhite, cheeks, true, 5.9f, 1.3f));
+            blue, cream, skin, eyes, eyeWhite, cheeks, true, 5.9f, 1.3f));
     }
 
     private VillagerRig CreateSouqShopper(

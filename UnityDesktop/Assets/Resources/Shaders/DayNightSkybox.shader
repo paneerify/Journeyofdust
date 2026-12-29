@@ -68,10 +68,10 @@ Shader "JourneyOfDust/DayNightSkybox"
 
                 float3 sunDir = normalize(_SunDir.xyz);
                 float sunDot = max(dot(dir, sunDir), 0.0);
-                float glow = pow(sunDot, 6.0) * 0.35 + pow(sunDot, 40.0) * 0.55;
-                float disc = smoothstep(0.9985, 0.9994, sunDot);
+                float glow = pow(sunDot, 24.0) * 0.14 + pow(sunDot, 180.0) * 0.2;
+                float disc = smoothstep(0.9993, 0.9997, sunDot);
                 col += _SunColor.rgb * glow * _SunVisibility;
-                col = lerp(col, _SunColor.rgb * 1.3, disc * _SunVisibility);
+                col = lerp(col, _SunColor.rgb * 1.08 + fixed3(0.08, 0.06, 0.02), disc * _SunVisibility);
 
                 if (_Stars > 0.01 && dir.y > 0.02)
                 {

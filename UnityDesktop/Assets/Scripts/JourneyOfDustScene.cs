@@ -21,6 +21,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float MinCameraZoom = 0.55f;
     private const float MaxCameraZoom = 1.6f;
     private static readonly Color HudCream = new Color(1f, 0.93f, 0.78f);
+    private static readonly string[] ChiefDialogue =
+    {
+        "Hmph. You're late. I'm only telling you the objectives because the village needs a farmer, not because I care about you.",
+        "First: find your plot, past the stalls to the east. Even you can't miss a giant sign. Probably.",
+        "Second: grab a seed packet from the souq and the watering can by the east plot. Don't make me say it twice, idiot.",
+        "Third: sow the seeds, water them with the can, and let the sprinklers do the rest. They're the only ones here doing actual work.",
+        "Then harvest when the crops ripen. Do that and maybe I'll admit you're not completely useless... N-not that I've been watching or anything!",
+        "The day ends at ten. Try not to embarrass yourself before then. ...Be careful out there, okay?"
+    };
     private static readonly string[] WifeDialogue =
     {
         "You made it home. I kept some tea warm for you.",
@@ -33,6 +42,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private Transform driverDoorPivot;
     private Transform homeDoorPivot;
     private VillagerRig wife;
+    private VillagerRig villageChief;
+    private int chiefDialogueIndex = -1;
+    private readonly List<Transform> sprinklerHeads = new List<Transform>();
+    private float nextSprinklerSprayTime;
     private VillagerRig farmer;
     private CharacterController farmerController;
     private Camera sceneCamera;
@@ -46,11 +59,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float DefaultCameraPitch = 14f;
     private const float MinCameraPitch = -25f;
     private const float MaxCameraPitch = 80f;
-    private const float MouseLookSensitivity = 0.19f;
-    private const float TouchLookSensitivity = 0.24f;
-    private const float CameraLookSmoothing = 0.075f;
+    private const float MouseLookSensitivity = 0.15f;
+    private const float TouchLookSensitivity = 0.19f;
+    private const float CameraLookSmoothing = 0.11f;
     private const float CameraLookMomentumDamping = 7f;
-    private const float MaxLookMomentum = 300f;
+    private const float MaxLookMomentum = 220f;
     private float cameraYaw;
     private float cameraPitch = DefaultCameraPitch;
     private float targetCameraYaw;
@@ -420,6 +433,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 {
                     InteractWithVillage(nearestVillageInteraction);
                 }
+                else if (IsChiefInRange())
+                {
+                    chiefDialogueIndex = (chiefDialogueIndex + 1) % ChiefDialogue.Length;
+                    notification = ChiefDialogue[chiefDialogueIndex];
+                    notificationUntil = Time.time + 7f;
+                }
                 else if (IsWifeInRange())
                 {
                     wifeDialogueLine = 0;
@@ -575,6 +594,50 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void UpdateFarming(float deltaTime)
     {
+        if (sprinklerHeads.Count > 0)
+        {
+            foreach (Transform head in sprinklerHeads)
+            {
+                if (head != null)
+                {
+                    head.Rotate(Vector3.up, 220f * deltaTime, Space.World);
+                }
+            }
+
+            if (Time.time >= nextSprinklerSprayTime)
+            {
+                nextSprinklerSprayTime = Time.time + 0.22f;
+                foreach (Transform head in sprinklerHeads)
+                {
+                    if (head == null)
+                    {
+                        continue;
+                    }
+
+                    for (int drop = 0; drop < 3; drop++)
+                    {
+                        float angle = UnityEngine.Random.Range(0f, 360f);
+                        Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * UnityEngine.Random.Range(0.6f, 1.6f);
+                        GameObject grain = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                        grain.name = "Sprinkler droplet";
+                        grain.transform.position = head.position + offset + Vector3.down * UnityEngine.Random.Range(0.05f, 0.4f);
+                        grain.transform.localScale = Vector3.one * UnityEngine.Random.Range(0.03f, 0.06f);
+                        grain.GetComponent<Collider>().enabled = false;
+                        grain.GetComponent<Renderer>().material.color = new Color(0.4f, 0.78f, 0.98f);
+                        Destroy(grain, 0.35f);
+                    }
+
+                    foreach (GrowingCrop watered in growingCrops)
+                    {
+                        if (watered.Growth < 1f && Vector3.Distance(watered.Position, head.position) < 6f)
+                        {
+                            watered.Growth = Mathf.Min(1f, watered.Growth + deltaTime * 0.09f);
+                        }
+                    }
+                }
+            }
+        }
+
         for (int i = growingCrops.Count - 1; i >= 0; i--)
         {
             GrowingCrop crop = growingCrops[i];
@@ -1519,6 +1582,18 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             || lowerName.Contains("bush");
     }
 
+    private bool IsChiefInRange()
+    {
+        if (villageChief == null || villageChief.Root == null || vehicleMode != VehicleMode.OnFoot)
+        {
+            return false;
+        }
+
+        Vector3 offset = villageChief.Root.position - farmer.Root.position;
+        offset.y = 0f;
+        return offset.sqrMagnitude <= 5.5f * 5.5f;
+    }
+
     private bool IsWifeInRange()
     {
         if (wife == null || wife.Root == null || vehicle == null)
@@ -1983,6 +2058,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 : interaction.Prompt;
             DrawPrompt(prompt);
         }
+        else if (vehicleMode == VehicleMode.OnFoot && IsChiefInRange())
+        {
+            DrawPrompt("Press 'E' to talk to the village chief.");
+        }
         else if (vehicleMode == VehicleMode.OnFoot && IsWifeInRange())
         {
             DrawPrompt("Press 'E' to talk to your wife.");
@@ -2049,10 +2128,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         if (!string.IsNullOrEmpty(notification) && Time.time < notificationUntil)
         {
-            float noticeWidth = Mathf.Min(440f, Screen.width - 40f);
-            Rect notice = new Rect((Screen.width - noticeWidth) * 0.5f, 82f, noticeWidth, 40f);
+            bool longMessage = notification.Length > 60;
+            float noticeWidth = Mathf.Min(longMessage ? 560f : 440f, Screen.width - 40f);
+            float noticeHeight = longMessage ? 92f : 40f;
+            Rect notice = new Rect((Screen.width - noticeWidth) * 0.5f, 82f, noticeWidth, noticeHeight);
             GUI.Box(notice, GUIContent.none, panelStyle);
-            GUI.Label(new Rect(notice.x + 12f, notice.y + 6f, notice.width - 24f, 28f), notification, notification == "MAX INVENTORY" ? maxInventoryStyle : hintStyle);
+            GUIStyle noticeStyle = longMessage ? dialogueStyle : notification == "MAX INVENTORY" ? maxInventoryStyle : hintStyle;
+            GUI.Label(new Rect(notice.x + 14f, notice.y + 8f, notice.width - 28f, notice.height - 12f), notification, noticeStyle);
         }
 
         if (Input.touchSupported || Application.isMobilePlatform)
@@ -2060,8 +2142,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 #if !UNITY_WEBGL || UNITY_EDITOR
             GUI.Box(new Rect(Screen.width * 0.04f, Screen.height - 150f, 112f, 112f), "MOVE", inventorySlotStyle);
 #endif
-            Rect zoomInButton = new Rect(Screen.width - 72f, Screen.height - 250f, 58f, 52f);
-            Rect zoomOutButton = new Rect(Screen.width - 72f, Screen.height - 316f, 58f, 52f);
+            Rect zoomInButton = new Rect(Screen.width - 84f, Screen.height - 286f, 70f, 62f);
+            Rect zoomOutButton = new Rect(Screen.width - 84f, Screen.height - 356f, 70f, 62f);
             if (GUI.RepeatButton(zoomInButton, "+", inventorySlotStyle))
             {
                 targetCameraZoom = Mathf.Clamp(targetCameraZoom - Time.unscaledDeltaTime * 1.3f, MinCameraZoom, MaxCameraZoom);
@@ -2072,7 +2154,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 targetCameraZoom = Mathf.Clamp(targetCameraZoom + Time.unscaledDeltaTime * 1.3f, MinCameraZoom, MaxCameraZoom);
             }
 
-            Rect cameraButton = new Rect(Screen.width - 72f, Screen.height - 184f, 58f, 52f);
+            Rect cameraButton = new Rect(Screen.width - 84f, Screen.height - 216f, 70f, 62f);
             if (GUI.Button(cameraButton, "📷", inventorySlotStyle) && vehicleMode == VehicleMode.OnFoot)
             {
                 firstPersonView = !firstPersonView;
@@ -2081,14 +2163,14 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
             if (vehicleMode == VehicleMode.OnFoot)
             {
-                Rect action = new Rect(Screen.width - 146f, Screen.height - 116f, 126f, 56f);
+                Rect action = new Rect(Screen.width - 176f, Screen.height - 136f, 156f, 68f);
                 string actionLabel = IsNearHomeDoor() ? "ENTER / EXIT" : nearestPickup >= 0 ? "COLLECT" : FindNearestMatureCrop() != null ? "HARVEST" : nearestVillageInteraction >= 0 ? "USE" : "HARVEST";
                 if (GUI.Button(action, actionLabel, inventorySlotStyle)) mobileInteractPressed = true;
-                if (IsFarmerNearVehicle() && GUI.Button(new Rect(Screen.width - 146f, Screen.height - 178f, 126f, 50f), "CAR", inventorySlotStyle)) mobileGetInOutPressed = true;
+                if (IsFarmerNearVehicle() && GUI.Button(new Rect(Screen.width - 176f, Screen.height - 214f, 156f, 62f), "CAR", inventorySlotStyle)) mobileGetInOutPressed = true;
             }
             else if (vehicleMode == VehicleMode.Driving)
             {
-                if (GUI.Button(new Rect(Screen.width - 146f, Screen.height - 116f, 126f, 56f), "EXIT CAR", inventorySlotStyle)) mobileGetInOutPressed = true;
+                if (GUI.Button(new Rect(Screen.width - 176f, Screen.height - 136f, 156f, 68f), "EXIT CAR", inventorySlotStyle)) mobileGetInOutPressed = true;
             }
         }
 
@@ -2610,38 +2692,38 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         new SkyStage
         {
             Hour = DayStartHour,
-            Top = new Color(0.20f, 0.31f, 0.61f),
-            Horizon = new Color(0.99f, 0.60f, 0.36f),
-            Ground = new Color(0.33f, 0.23f, 0.19f),
-            Sun = new Color(1f, 0.78f, 0.46f),
-            Fog = new Color(0.85f, 0.58f, 0.42f),
-            Ambient = new Color(0.40f, 0.31f, 0.28f),
-            Light = new Color(1f, 0.72f, 0.45f),
+            Top = new Color(0.17f, 0.27f, 0.68f),
+            Horizon = new Color(1f, 0.52f, 0.48f),
+            Ground = new Color(0.4f, 0.26f, 0.22f),
+            Sun = new Color(1f, 0.72f, 0.42f),
+            Fog = new Color(0.93f, 0.6f, 0.5f),
+            Ambient = new Color(0.46f, 0.34f, 0.34f),
+            Light = new Color(1f, 0.7f, 0.48f),
             LightIntensity = 1.05f,
-            Stars = 0.15f
+            Stars = 0.2f
         },
         new SkyStage
         {
             Hour = 9f,
-            Top = new Color(0.22f, 0.49f, 0.86f),
-            Horizon = new Color(0.76f, 0.87f, 0.96f),
-            Ground = new Color(0.52f, 0.42f, 0.32f),
-            Sun = new Color(1f, 0.97f, 0.88f),
-            Fog = new Color(0.78f, 0.86f, 0.94f),
-            Ambient = new Color(0.45f, 0.47f, 0.5f),
-            Light = new Color(1f, 0.95f, 0.85f),
+            Top = new Color(0.13f, 0.46f, 0.94f),
+            Horizon = new Color(0.68f, 0.9f, 1f),
+            Ground = new Color(0.56f, 0.44f, 0.33f),
+            Sun = new Color(1f, 0.96f, 0.84f),
+            Fog = new Color(0.76f, 0.89f, 0.99f),
+            Ambient = new Color(0.48f, 0.5f, 0.54f),
+            Light = new Color(1f, 0.95f, 0.86f),
             LightIntensity = 1.35f,
             Stars = 0f
         },
         new SkyStage
         {
             Hour = 13f,
-            Top = new Color(0.16f, 0.43f, 0.84f),
-            Horizon = new Color(0.72f, 0.86f, 0.97f),
-            Ground = new Color(0.58f, 0.47f, 0.35f),
-            Sun = new Color(1f, 0.98f, 0.92f),
-            Fog = new Color(0.74f, 0.85f, 0.95f),
-            Ambient = new Color(0.5f, 0.52f, 0.54f),
+            Top = new Color(0.08f, 0.4f, 0.92f),
+            Horizon = new Color(0.6f, 0.86f, 1f),
+            Ground = new Color(0.6f, 0.48f, 0.36f),
+            Sun = new Color(1f, 0.98f, 0.9f),
+            Fog = new Color(0.72f, 0.87f, 0.98f),
+            Ambient = new Color(0.52f, 0.54f, 0.56f),
             Light = new Color(1f, 0.97f, 0.9f),
             LightIntensity = 1.45f,
             Stars = 0f
@@ -2649,51 +2731,51 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         new SkyStage
         {
             Hour = 17f,
-            Top = new Color(0.28f, 0.44f, 0.74f),
-            Horizon = new Color(0.99f, 0.74f, 0.46f),
-            Ground = new Color(0.48f, 0.35f, 0.26f),
-            Sun = new Color(1f, 0.82f, 0.5f),
-            Fog = new Color(0.9f, 0.68f, 0.46f),
-            Ambient = new Color(0.45f, 0.37f, 0.32f),
-            Light = new Color(1f, 0.78f, 0.5f),
+            Top = new Color(0.2f, 0.48f, 0.88f),
+            Horizon = new Color(1f, 0.8f, 0.46f),
+            Ground = new Color(0.5f, 0.36f, 0.27f),
+            Sun = new Color(1f, 0.84f, 0.5f),
+            Fog = new Color(0.93f, 0.72f, 0.5f),
+            Ambient = new Color(0.46f, 0.38f, 0.33f),
+            Light = new Color(1f, 0.8f, 0.54f),
             LightIntensity = 1.15f,
             Stars = 0f
         },
         new SkyStage
         {
             Hour = SunsetHour,
-            Top = new Color(0.2f, 0.24f, 0.5f),
-            Horizon = new Color(0.97f, 0.46f, 0.29f),
-            Ground = new Color(0.28f, 0.2f, 0.2f),
-            Sun = new Color(1f, 0.55f, 0.28f),
-            Fog = new Color(0.74f, 0.43f, 0.33f),
-            Ambient = new Color(0.31f, 0.25f, 0.26f),
-            Light = new Color(1f, 0.56f, 0.34f),
-            LightIntensity = 0.7f,
-            Stars = 0.25f
+            Top = new Color(0.3f, 0.22f, 0.58f),
+            Horizon = new Color(1f, 0.42f, 0.3f),
+            Ground = new Color(0.3f, 0.2f, 0.22f),
+            Sun = new Color(1f, 0.56f, 0.3f),
+            Fog = new Color(0.8f, 0.44f, 0.36f),
+            Ambient = new Color(0.32f, 0.25f, 0.28f),
+            Light = new Color(1f, 0.56f, 0.36f),
+            LightIntensity = 0.72f,
+            Stars = 0.3f
         },
         new SkyStage
         {
             Hour = 20.4f,
-            Top = new Color(0.07f, 0.09f, 0.22f),
-            Horizon = new Color(0.36f, 0.22f, 0.32f),
-            Ground = new Color(0.09f, 0.08f, 0.11f),
+            Top = new Color(0.06f, 0.07f, 0.26f),
+            Horizon = new Color(0.42f, 0.22f, 0.44f),
+            Ground = new Color(0.09f, 0.08f, 0.13f),
             Sun = new Color(0.65f, 0.42f, 0.45f),
-            Fog = new Color(0.16f, 0.15f, 0.22f),
-            Ambient = new Color(0.17f, 0.16f, 0.22f),
-            Light = new Color(0.55f, 0.6f, 0.82f),
+            Fog = new Color(0.18f, 0.15f, 0.24f),
+            Ambient = new Color(0.18f, 0.17f, 0.24f),
+            Light = new Color(0.55f, 0.6f, 0.84f),
             LightIntensity = 0.24f,
             Stars = 0.85f
         },
         new SkyStage
         {
             Hour = 22f,
-            Top = new Color(0.02f, 0.04f, 0.12f),
-            Horizon = new Color(0.08f, 0.1f, 0.2f),
-            Ground = new Color(0.04f, 0.04f, 0.07f),
+            Top = new Color(0.02f, 0.03f, 0.13f),
+            Horizon = new Color(0.07f, 0.1f, 0.22f),
+            Ground = new Color(0.04f, 0.04f, 0.08f),
             Sun = new Color(0.4f, 0.45f, 0.65f),
-            Fog = new Color(0.05f, 0.07f, 0.13f),
-            Ambient = new Color(0.1f, 0.11f, 0.17f),
+            Fog = new Color(0.05f, 0.07f, 0.14f),
+            Ambient = new Color(0.1f, 0.11f, 0.18f),
             Light = new Color(0.45f, 0.52f, 0.8f),
             LightIntensity = 0.16f,
             Stars = 1f
@@ -3399,6 +3481,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreatePublicWashrooms(parent, new Vector3(23f, 0f, 86f), wall, roof, dark, teal, sign);
         CreateCropPlot(parent, "West vegetable plot", new Vector3(24f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
         CreateCropPlot(parent, "East vegetable plot", new Vector3(34f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
+        villageChief = CreateVillager(
+            parent, "Village chief", new Vector3(20f, 0f, 89.5f),
+            cream, rust, skin, eyes, eyeWhite, cheeks, false, false, true, 2.4f, 0f);
+        villagers.Add(villageChief);
         float seedTrayZ = SouqCenterZ - 16.3f;
         CreateSeedPickup(parent, "Wheat Seeds", FarmItemType.WheatSeeds, new Vector3(SouqCenterX - 6.4f, 0f, seedTrayZ), wood, cream, fruitYellow);
         CreateSeedPickup(parent, "Barley Seeds", FarmItemType.BarleySeeds, new Vector3(SouqCenterX - 3.2f, 0f, seedTrayZ), wood, cream, fruitGreen);
@@ -4485,7 +4571,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
     }
 
-    private static void CreateCropPlot(
+    private void CreateCropPlot(
         Transform parent,
         string name,
         Vector3 center,
@@ -4497,6 +4583,38 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Transform plot = new GameObject(name).transform;
         plot.SetParent(parent, false);
         plot.localPosition = Vector3.zero;
+
+        Transform sprinkler = new GameObject($"{name} sprinkler").transform;
+        sprinkler.SetParent(plot, false);
+        sprinkler.localPosition = new Vector3(center.x, GetTerrainHeight(center.x, center.z), center.z);
+        CreateShape("Sprinkler post", sprinkler, wood, PrimitiveType.Cylinder, new Vector3(0f, 0.55f, 0f), new Vector3(0.14f, 0.55f, 0.14f));
+        CreateShape("Sprinkler base", sprinkler, wood, PrimitiveType.Cylinder, new Vector3(0f, 0.06f, 0f), new Vector3(0.42f, 0.06f, 0.42f));
+        Transform sprinklerHead = new GameObject("Sprinkler rotating head").transform;
+        sprinklerHead.SetParent(sprinkler, false);
+        sprinklerHead.localPosition = new Vector3(0f, 1.14f, 0f);
+        CreateShape("Sprinkler head hub", sprinklerHead, water, PrimitiveType.Sphere, new Vector3(0f, 0f, 0f), new Vector3(0.24f, 0.16f, 0.24f));
+        for (int arm = 0; arm < 3; arm++)
+        {
+            float angle = arm * 120f;
+            Vector3 direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+            CreateShape(
+                "Sprinkler spray arm",
+                sprinklerHead,
+                water,
+                PrimitiveType.Capsule,
+                direction * 0.42f,
+                new Vector3(0.1f, 0.2f, 0.1f),
+                new Vector3(90f, angle, 0f));
+            CreateShape(
+                "Sprinkler nozzle",
+                sprinklerHead,
+                water,
+                PrimitiveType.Sphere,
+                direction * 0.72f,
+                new Vector3(0.11f, 0.11f, 0.11f));
+        }
+
+        sprinklerHeads.Add(sprinklerHead);
         CreateGroundPatch(plot, "Cultivated soil bed", soil, center, 8.5f, 9.2f, 0.07f, 6);
 
         for (int channel = -1; channel <= 1; channel += 2)
@@ -4596,12 +4714,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         float ground = GetTerrainHeight(position.x, position.z);
         rootObject.transform.localPosition = new Vector3(position.x, ground, position.z);
         rootObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-        rootObject.transform.localScale = Vector3.one * (isChild ? 0.76f : 1f);
+
+        float heightScale = Mathf.Lerp(0.9f, 1.1f, Mathf.Repeat(phase * 1.37f, 1f));
+        float build = Mathf.Lerp(0.88f, 1.14f, Mathf.Repeat(phase * 0.73f + 0.21f, 1f));
+        float baseScale = isChild ? 0.74f : heightScale;
+        rootObject.transform.localScale = new Vector3(baseScale * build, baseScale, baseScale * build);
+
         Material hair = LoadMaterial("Dark");
+        Material skinTone = new Material(skin);
+        float tone = Mathf.Repeat(phase * 0.61f + 0.17f, 1f);
+        skinTone.color = Color.Lerp(new Color(0.88f, 0.64f, 0.47f), new Color(0.52f, 0.34f, 0.22f), tone);
 
         Transform torso = CreateShape(
             $"{name} soft robe", rootObject.transform, robe, PrimitiveType.Capsule,
             new Vector3(0f, 0.88f, 0f), new Vector3(0.68f, 0.76f, 0.46f));
+        CreateShape($"{name} shoulders", rootObject.transform, robe, PrimitiveType.Sphere, new Vector3(0f, 1.34f, 0f), new Vector3(0.78f, 0.32f, 0.46f));
         if (wearsHijab)
         {
             CreateShape(
@@ -4616,14 +4743,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             $"{name} robe sash", rootObject.transform, headCover, PrimitiveType.Cylinder,
             new Vector3(0f, 0.85f, 0f), new Vector3(0.37f, 0.045f, 0.29f));
         CreateShape(
+            $"{name} robe collar", rootObject.transform, headCover, PrimitiveType.Cylinder,
+            new Vector3(0f, 1.5f, 0f), new Vector3(0.25f, 0.05f, 0.21f));
+        CreateShape(
             $"{name} robe detail", rootObject.transform, headCover, PrimitiveType.Cube,
             new Vector3(0f, 1.15f, 0.235f), new Vector3(0.07f, 0.65f, 0.035f));
 
         Transform head = new GameObject($"{name} head pivot").transform;
         head.SetParent(rootObject.transform, false);
         head.localPosition = new Vector3(0f, 1.72f, 0f);
-        CreateShape($"{name} neck", head, skin, PrimitiveType.Capsule, new Vector3(0f, -0.08f, 0f), new Vector3(0.2f, 0.19f, 0.2f));
-        CreateShape($"{name} face", head, skin, PrimitiveType.Sphere, new Vector3(0f, 0.15f, 0.015f), new Vector3(0.39f, 0.45f, 0.36f));
+        head.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.09f, Mathf.Repeat(phase * 0.43f + 0.5f, 1f));
+        CreateShape($"{name} neck", head, skinTone, PrimitiveType.Capsule, new Vector3(0f, -0.09f, 0f), new Vector3(0.21f, 0.2f, 0.21f));
+        CreateShape($"{name} face", head, skinTone, PrimitiveType.Sphere, new Vector3(0f, 0.16f, 0.015f), new Vector3(0.39f, 0.44f, 0.36f));
+        CreateShape($"{name} jaw", head, skinTone, PrimitiveType.Sphere, new Vector3(0f, 0.0f, 0.06f), new Vector3(0.33f, 0.28f, 0.31f));
+        CreateShape($"{name} chin", head, skinTone, PrimitiveType.Sphere, new Vector3(0f, -0.07f, 0.13f), new Vector3(0.16f, 0.11f, 0.13f));
+
         if (wearsHijab)
         {
             CreateShape($"{name} hijab back", head, headCover, PrimitiveType.Sphere, new Vector3(0f, 0.13f, -0.105f), new Vector3(0.45f, 0.53f, 0.34f));
@@ -4638,11 +4772,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     new Vector3(side * 0.24f, -0.48f, -0.01f),
                     new Vector3(0.13f, 0.36f, 0.17f),
                     new Vector3(0f, 0f, side * -10f));
+                CreateShape(
+                    $"{name} hijab frame",
+                    head,
+                    headCover,
+                    PrimitiveType.Capsule,
+                    new Vector3(side * 0.2f, 0.13f, 0.06f),
+                    new Vector3(0.07f, 0.3f, 0.09f),
+                    new Vector3(0f, 0f, side * -6f));
             }
         }
         else
         {
-            CreateShape($"{name} short hair", head, hair, PrimitiveType.Sphere, new Vector3(0f, 0.31f, -0.025f), new Vector3(0.41f, 0.17f, 0.37f));
+            int hairStyle = Mathf.FloorToInt(Mathf.Repeat(phase * 0.37f, 1f) * 4f);
+            float hairBump = hairStyle == 0 ? 0.17f : hairStyle == 1 ? 0.2f : 0.15f;
+            CreateShape($"{name} short hair", head, hair, PrimitiveType.Sphere, new Vector3(0f, 0.31f, -0.025f), new Vector3(0.41f, hairBump, 0.37f));
             for (int side = -1; side <= 1; side += 2)
             {
                 CreateShape(
@@ -4651,39 +4795,73 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     hair,
                     PrimitiveType.Capsule,
                     new Vector3(side * 0.18f, 0.11f, 0.015f),
-                    new Vector3(0.06f, 0.16f, 0.07f),
+                    new Vector3(0.06f, hairStyle == 2 ? 0.26f : 0.16f, 0.07f),
                     new Vector3(0f, 0f, side * 8f));
+                if (hairStyle == 2)
+                {
+                    CreateShape(
+                        $"{name} sideburn",
+                        head,
+                        hair,
+                        PrimitiveType.Capsule,
+                        new Vector3(side * 0.165f, 0.05f, 0.1f),
+                        new Vector3(0.04f, 0.14f, 0.05f));
+                }
             }
 
             if (!isChild)
             {
-                CreateShape($"{name} Omani kummah", head, headCover, PrimitiveType.Sphere, new Vector3(0f, 0.42f, -0.025f), new Vector3(0.43f, 0.17f, 0.4f));
-                CreateShape($"{name} kummah woven band", head, headCover, PrimitiveType.Cylinder, new Vector3(0f, 0.32f, -0.025f), new Vector3(0.43f, 0.035f, 0.4f));
+                if (phase > 2.1f)
+                {
+                    CreateShape($"{name} turban wrap", head, headCover, PrimitiveType.Sphere, new Vector3(0f, 0.42f, -0.02f), new Vector3(0.47f, 0.2f, 0.44f));
+                    CreateShape($"{name} turban fold", head, headCover, PrimitiveType.Capsule, new Vector3(0.06f, 0.47f, -0.02f), new Vector3(0.16f, 0.22f, 0.16f), new Vector3(0f, 0f, 70f));
+                }
+                else
+                {
+                    CreateShape($"{name} Omani kummah", head, headCover, PrimitiveType.Sphere, new Vector3(0f, 0.42f, -0.025f), new Vector3(0.43f, 0.17f, 0.4f));
+                    CreateShape($"{name} kummah woven band", head, headCover, PrimitiveType.Cylinder, new Vector3(0f, 0.32f, -0.025f), new Vector3(0.43f, 0.035f, 0.4f));
+                }
+
                 if (phase < 1f || phase > 3.5f)
                 {
                     CreateShape($"{name} trimmed beard", head, hair, PrimitiveType.Sphere, new Vector3(0f, -0.11f, 0.095f), new Vector3(0.27f, 0.13f, 0.15f));
                     CreateShape($"{name} moustache", head, hair, PrimitiveType.Capsule, new Vector3(0f, 0.045f, 0.19f), new Vector3(0.105f, 0.035f, 0.035f), new Vector3(0f, 0f, 90f));
                 }
+                else if (phase > 1.5f && phase < 2.5f)
+                {
+                    CreateShape($"{name} goatee", head, hair, PrimitiveType.Sphere, new Vector3(0f, -0.13f, 0.15f), new Vector3(0.14f, 0.12f, 0.09f));
+                }
             }
             else
             {
-                CreateShape($"{name} front fringe", head, hair, PrimitiveType.Sphere, new Vector3(0f, 0.27f, 0.13f), new Vector3(0.26f, 0.1f, 0.12f));
+                CreateShape($"{name} front fringe", head, hair, PrimitiveType.Sphere, new Vector3(0f, 0.28f, 0.13f), new Vector3(0.27f, 0.1f, 0.13f));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    CreateShape($"{name} tuft", head, hair, PrimitiveType.Sphere, new Vector3(side * 0.16f, 0.36f, 0.02f), new Vector3(0.11f, 0.1f, 0.11f));
+                }
             }
         }
 
+        float eyeSize = Mathf.Lerp(0.92f, 1.16f, Mathf.Repeat(phase * 0.57f + 0.1f, 1f));
+        float noseLength = Mathf.Lerp(0.9f, 1.28f, Mathf.Repeat(phase * 0.83f + 0.4f, 1f));
         for (int side = -1; side <= 1; side += 2)
         {
-            CreateShape($"{name} ear", head, skin, PrimitiveType.Sphere, new Vector3(side * 0.2f, 0.12f, 0.015f), new Vector3(0.095f, 0.13f, 0.09f));
-            CreateShape($"{name} eyebrow", head, hair, PrimitiveType.Cube, new Vector3(side * 0.093f, 0.265f, 0.19f), new Vector3(0.12f, 0.035f, 0.035f), new Vector3(0f, 0f, side * 7f));
-            CreateShape($"{name} eye", head, eyes, PrimitiveType.Sphere, new Vector3(side * 0.093f, 0.18f, 0.19f), new Vector3(0.06f, 0.065f, 0.035f));
-            CreateShape($"{name} eye glint", head, eyeWhite, PrimitiveType.Sphere, new Vector3(side * 0.093f - 0.015f, 0.192f, 0.21f), new Vector3(0.02f, 0.022f, 0.01f));
+            CreateShape($"{name} ear", head, skinTone, PrimitiveType.Sphere, new Vector3(side * 0.2f, 0.12f, 0.015f), new Vector3(0.095f, 0.13f, 0.09f));
+            CreateShape($"{name} ear lobe", head, skinTone, PrimitiveType.Sphere, new Vector3(side * 0.19f, 0.045f, 0.03f), new Vector3(0.07f, 0.06f, 0.06f));
+            CreateShape($"{name} eyebrow", head, hair, PrimitiveType.Cube, new Vector3(side * 0.097f, 0.278f, 0.185f), new Vector3(0.125f * eyeSize, 0.033f, 0.035f), new Vector3(0f, 0f, side * 8f));
+            CreateShape($"{name} eye white", head, eyeWhite, PrimitiveType.Sphere, new Vector3(side * 0.097f, 0.185f, 0.172f), new Vector3(0.088f * eyeSize, 0.062f * eyeSize, 0.036f));
+            CreateShape($"{name} eye", head, eyes, PrimitiveType.Sphere, new Vector3(side * 0.097f, 0.185f, 0.194f), new Vector3(0.046f * eyeSize, 0.05f * eyeSize, 0.03f));
+            CreateShape($"{name} eye glint", head, eyeWhite, PrimitiveType.Sphere, new Vector3(side * 0.097f - 0.014f, 0.197f, 0.21f), new Vector3(0.017f, 0.019f, 0.01f));
+            CreateShape($"{name} eyelid", head, skinTone, PrimitiveType.Capsule, new Vector3(side * 0.097f, 0.222f, 0.178f), new Vector3(0.09f * eyeSize, 0.014f, 0.03f), new Vector3(0f, 0f, 90f));
             CreateShape($"{name} cheek", head, cheeks, PrimitiveType.Sphere, new Vector3(side * 0.105f, -0.015f, 0.093f), new Vector3(0.048f, 0.032f, 0.024f));
         }
-        CreateShape($"{name} nose", head, skin, PrimitiveType.Sphere, new Vector3(0f, 0.055f, 0.197f), new Vector3(0.05f, 0.065f, 0.045f));
-        CreateShape($"{name} smile", head, eyes, PrimitiveType.Sphere, new Vector3(0f, -0.015f, 0.138f), new Vector3(0.08f, 0.018f, 0.012f));
+        CreateShape($"{name} nose bridge", head, skinTone, PrimitiveType.Capsule, new Vector3(0f, 0.12f, 0.195f), new Vector3(0.05f, 0.085f * noseLength, 0.05f), new Vector3(10f, 0f, 0f));
+        CreateShape($"{name} nose", head, skinTone, PrimitiveType.Sphere, new Vector3(0f, 0.055f, 0.2f), new Vector3(0.06f, 0.06f, 0.05f));
+        CreateShape($"{name} upper lip", head, cheeks, PrimitiveType.Sphere, new Vector3(0f, -0.015f, 0.176f), new Vector3(0.075f, 0.022f, 0.018f));
+        CreateShape($"{name} lower lip", head, cheeks, PrimitiveType.Sphere, new Vector3(0f, -0.04f, 0.172f), new Vector3(0.065f, 0.022f, 0.018f));
 
-        Transform leftArm = CreateVillagerArm(rootObject.transform, name, -1, robe, skin);
-        Transform rightArm = CreateVillagerArm(rootObject.transform, name, 1, robe, skin);
+        Transform leftArm = CreateVillagerArm(rootObject.transform, name, -1, robe, skinTone);
+        Transform rightArm = CreateVillagerArm(rootObject.transform, name, 1, robe, skinTone);
         Material footwear = LoadMaterial("Hoof");
         Transform leftLeg = CreateVillagerLeg(rootObject.transform, name, -1, robe, footwear);
         Transform rightLeg = CreateVillagerLeg(rootObject.transform, name, 1, robe, footwear);
@@ -4709,9 +4887,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     {
         Transform pivot = new GameObject($"{name} arm pivot").transform;
         pivot.SetParent(parent, false);
-        pivot.localPosition = new Vector3(side * 0.38f, 1.45f, 0f);
-        CreateShape($"{name} sleeve", pivot, sleeve, PrimitiveType.Capsule, new Vector3(0f, -0.22f, 0f), new Vector3(0.18f, 0.28f, 0.18f));
-        CreateShape($"{name} hand", pivot, skin, PrimitiveType.Sphere, new Vector3(0f, -0.47f, 0.015f), new Vector3(0.14f, 0.15f, 0.13f));
+        pivot.localPosition = new Vector3(side * 0.4f, 1.44f, 0f);
+        CreateShape($"{name} shoulder cap", pivot, sleeve, PrimitiveType.Sphere, new Vector3(0f, 0.02f, 0f), new Vector3(0.22f, 0.2f, 0.22f));
+        CreateShape($"{name} sleeve", pivot, sleeve, PrimitiveType.Capsule, new Vector3(side * 0.02f, -0.2f, 0.01f), new Vector3(0.17f, 0.24f, 0.17f), new Vector3(0f, 0f, side * -7f));
+        CreateShape($"{name} forearm", pivot, sleeve, PrimitiveType.Capsule, new Vector3(side * 0.05f, -0.43f, 0.05f), new Vector3(0.15f, 0.19f, 0.15f), new Vector3(-16f, 0f, side * -4f));
+        CreateShape($"{name} hand", pivot, skin, PrimitiveType.Sphere, new Vector3(side * 0.06f, -0.61f, 0.11f), new Vector3(0.13f, 0.16f, 0.11f));
         return pivot;
     }
 
@@ -4719,9 +4899,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     {
         Transform pivot = new GameObject($"{name} leg pivot").transform;
         pivot.SetParent(parent, false);
-        pivot.localPosition = new Vector3(side * 0.16f, 0.45f, 0f);
-        CreateShape($"{name} lower leg", pivot, legMaterial, PrimitiveType.Capsule, new Vector3(0f, -0.17f, 0f), new Vector3(0.14f, 0.2f, 0.14f));
-        CreateShape($"{name} sandal", pivot, footwear, PrimitiveType.Sphere, new Vector3(0f, -0.39f, 0.06f), new Vector3(0.18f, 0.08f, 0.27f));
+        pivot.localPosition = new Vector3(side * 0.17f, 0.5f, 0f);
+        CreateShape($"{name} thigh", pivot, legMaterial, PrimitiveType.Capsule, new Vector3(0f, -0.14f, 0f), new Vector3(0.17f, 0.2f, 0.17f));
+        CreateShape($"{name} lower leg", pivot, legMaterial, PrimitiveType.Capsule, new Vector3(0f, -0.34f, 0.02f), new Vector3(0.14f, 0.18f, 0.14f));
+        CreateShape($"{name} sandal", pivot, footwear, PrimitiveType.Sphere, new Vector3(0f, -0.5f, 0.07f), new Vector3(0.18f, 0.075f, 0.28f));
         return pivot;
     }
 
@@ -5381,44 +5562,99 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return source;
     }
 
+    private static void AddPluckedNote(float[] samples, int sampleRate, float startTime, float frequency, float amplitude, float decay, float brightness)
+    {
+        int start = (int)(startTime * sampleRate);
+        int length = (int)(1.9f * sampleRate);
+        for (int i = 0; i < length && start + i < samples.Length; i++)
+        {
+            float t = i / (float)sampleRate;
+            float attack = Mathf.Clamp01(t / 0.008f);
+            float env = Mathf.Exp(-decay * t) * attack;
+            float w = 2f * Mathf.PI * frequency * t;
+            float tone = Mathf.Sin(w)
+                + Mathf.Sin(w * 2f) * 0.34f * brightness * Mathf.Exp(-4f * t)
+                + Mathf.Sin(w * 3f) * 0.16f * brightness * Mathf.Exp(-7f * t)
+                + Mathf.Sin(w * 4f) * 0.07f * brightness * Mathf.Exp(-10f * t);
+            samples[start + i] += tone * env * amplitude;
+        }
+    }
+
+    private static void AddDrumHit(float[] samples, int sampleRate, float startTime, float frequency, float amplitude, float decay, float noiseAmount, ref uint noiseState)
+    {
+        int start = (int)(startTime * sampleRate);
+        int length = (int)(0.4f * sampleRate);
+        for (int i = 0; i < length && start + i < samples.Length; i++)
+        {
+            float t = i / (float)sampleRate;
+            float env = Mathf.Exp(-decay * t);
+            float body = Mathf.Sin(2f * Mathf.PI * (frequency + frequency * 0.45f * Mathf.Exp(-28f * t)) * t);
+            float noise = NextNoise(ref noiseState) * noiseAmount * Mathf.Exp(-55f * t);
+            samples[start + i] += (body + noise) * env * amplitude;
+        }
+    }
+
     private static AudioClip CreateAmbientMusicClip()
     {
         const int sampleRate = 22050;
-        const float barLength = 4f;
-        const int barCount = 6;
-        float duration = barLength * barCount;
-        float[] bassNotes = { 73.42f, 58.27f, 87.31f, 65.41f, 73.42f, 55.00f };
-        float[] chordRoots = { 146.83f, 116.54f, 174.61f, 130.81f, 146.83f, 110.00f };
-        float[] chordThirds = { 174.61f, 146.83f, 220.00f, 164.81f, 174.61f, 138.59f };
-        float[] chordFifths = { 220.00f, 174.61f, 261.63f, 196.00f, 220.00f, 164.81f };
-        float[] chordSevenths = { 261.63f, 220.00f, 329.63f, 246.94f, 261.63f, 196.00f };
+        const float beat = 0.52f;
+        const int bars = 8;
+        const int beatsPerBar = 4;
+        float duration = bars * beatsPerBar * beat;
+        float[] bassRoots = { 73.42f, 58.27f, 87.31f, 65.41f, 73.42f, 58.27f, 49.00f, 55.00f };
+        float[][] chords =
+        {
+            new[] { 146.83f, 174.61f, 220.00f },
+            new[] { 116.54f, 146.83f, 174.61f },
+            new[] { 174.61f, 220.00f, 261.63f },
+            new[] { 130.81f, 164.81f, 196.00f },
+            new[] { 146.83f, 174.61f, 220.00f },
+            new[] { 116.54f, 146.83f, 174.61f },
+            new[] { 98.00f, 116.54f, 146.83f },
+            new[] { 110.00f, 138.59f, 164.81f }
+        };
         float[] melody =
         {
-            0f, 0f, 293.66f, 0f, 349.23f, 0f, 440f, 0f,
-            0f, 392f, 0f, 349.23f, 0f, 293.66f, 261.63f, 0f,
-            0f, 0f, 261.63f, 0f, 329.63f, 0f, 392f, 0f,
-            0f, 349.23f, 0f, 329.63f, 0f, 261.63f, 0f, 0f,
-            0f, 0f, 293.66f, 0f, 349.23f, 0f, 440f, 0f,
-            0f, 523.25f, 0f, 440f, 0f, 349.23f, 293.66f, 0f
+            293.66f, 0f, 349.23f, 440.00f, 0f, 349.23f, 329.63f, 293.66f,
+            349.23f, 0f, 293.66f, 0f, 349.23f, 392.00f, 0f, 349.23f,
+            440.00f, 0f, 523.25f, 440.00f, 0f, 392.00f, 349.23f, 0f,
+            392.00f, 0f, 329.63f, 392.00f, 0f, 440.00f, 392.00f, 0f,
+            293.66f, 0f, 349.23f, 440.00f, 0f, 587.33f, 523.25f, 440.00f,
+            466.16f, 0f, 440.00f, 349.23f, 0f, 392.00f, 349.23f, 0f,
+            392.00f, 0f, 466.16f, 392.00f, 0f, 349.23f, 329.63f, 293.66f,
+            329.63f, 0f, 277.18f, 329.63f, 0f, 440.00f, 0f, 0f
         };
-        const float melodyStep = 0.5f;
+        const float eighth = 0.26f;
 
         float[] samples = new float[sampleRate * (int)duration];
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float time = i / (float)sampleRate;
-            int bar = Mathf.Min(barCount - 1, (int)(time / barLength));
-            float local = time - bar * barLength;
-            float attack = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(local / 0.9f));
-            float release = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((barLength - local) / 0.9f));
-            float envelope = Mathf.Min(attack, release);
+        uint noiseState = 0x9e3779b9u;
 
-            float pad = SampleMusicChord(bar, time, chordRoots, chordThirds, chordFifths, chordSevenths);
-            float bassEnvelope = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(local / 0.3f))
-                * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((barLength - local) / 0.5f));
-            float bass = Mathf.Sin(2f * Mathf.PI * bassNotes[bar] * time) * 0.24f
-                + Mathf.Sin(2f * Mathf.PI * bassNotes[bar] * 2f * time) * 0.05f;
-            samples[i] += pad * envelope * 0.5f + bass * bassEnvelope;
+        for (int bar = 0; bar < bars; bar++)
+        {
+            float barStart = bar * beatsPerBar * beat;
+            float[] chord = chords[bar];
+            for (int step = 0; step < 8; step++)
+            {
+                float time = barStart + step * eighth;
+                float note = chord[step % 3 == 0 ? 0 : step % 3 == 1 ? 1 : 2] * 2f;
+                AddPluckedNote(samples, sampleRate, time, note, 0.1f, 5.5f, 0.6f);
+            }
+
+            AddPluckedNote(samples, sampleRate, barStart, bassRoots[bar], 0.3f, 3.2f, 0.15f);
+            AddPluckedNote(samples, sampleRate, barStart + 2f * beat, bassRoots[bar], 0.24f, 3.2f, 0.15f);
+
+            for (int beatIndex = 0; beatIndex < beatsPerBar; beatIndex++)
+            {
+                float time = barStart + beatIndex * beat;
+                if (beatIndex == 0 || beatIndex == 2)
+                {
+                    AddDrumHit(samples, sampleRate, time, 62f, 0.24f, 9f, 0.12f, ref noiseState);
+                }
+                else
+                {
+                    AddDrumHit(samples, sampleRate, time, 190f, 0.11f, 26f, 0.45f, ref noiseState);
+                }
+            }
         }
 
         for (int noteIndex = 0; noteIndex < melody.Length; noteIndex++)
@@ -5429,54 +5665,27 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 continue;
             }
 
-            int start = (int)(noteIndex * melodyStep * sampleRate);
-            int noteLength = (int)(1.5f * sampleRate);
-            for (int i = 0; i < noteLength && start + i < samples.Length; i++)
-            {
-                float t = i / (float)sampleRate;
-                float attack = Mathf.Clamp01(t / 0.012f);
-                float decay = Mathf.Exp(-3.1f * t);
-                float tone = Mathf.Sin(2f * Mathf.PI * frequency * t)
-                    + Mathf.Sin(2f * Mathf.PI * frequency * 2f * t) * Mathf.Exp(-5f * t) * 0.32f
-                    + Mathf.Sin(2f * Mathf.PI * frequency * 3f * t) * Mathf.Exp(-8f * t) * 0.12f;
-                samples[start + i] += tone * attack * decay * 0.15f;
-            }
+            AddPluckedNote(samples, sampleRate, noteIndex * eighth, frequency, 0.24f, 3.4f, 0.9f);
+            AddPluckedNote(samples, sampleRate, noteIndex * eighth, frequency * 2f, 0.06f, 5f, 0.5f);
         }
 
-        int fadeSamples = (int)(0.12f * sampleRate);
+        int fadeSamples = (int)(0.06f * sampleRate);
         for (int i = 0; i < samples.Length; i++)
         {
             float edgeFade = 1f;
             if (i < fadeSamples)
             {
-                edgeFade = Mathf.SmoothStep(0f, 1f, i / (float)fadeSamples);
+                edgeFade = i / (float)fadeSamples;
             }
             else if (i > samples.Length - fadeSamples)
             {
-                edgeFade = Mathf.SmoothStep(0f, 1f, (samples.Length - i) / (float)fadeSamples);
+                edgeFade = (samples.Length - i) / (float)fadeSamples;
             }
 
-            samples[i] = Mathf.Clamp(samples[i] * edgeFade * 0.92f, -1f, 1f);
+            samples[i] = Mathf.Clamp(samples[i] * edgeFade * 0.8f, -1f, 1f);
         }
 
-        return CreateProceduralClip("Soft desert evening music", samples, sampleRate);
-    }
-
-    private static float SampleMusicChord(
-        int chord,
-        float time,
-        float[] roots,
-        float[] thirds,
-        float[] fifths,
-        float[] sevenths)
-    {
-        float slowDrift = 1f + Mathf.Sin(time * 0.31f) * 0.002f;
-        float tremolo = 1f + Mathf.Sin(time * 5.4f) * 0.03f;
-        return (Mathf.Sin(2f * Mathf.PI * roots[chord] * time * slowDrift) * 0.36f
-            + Mathf.Sin(2f * Mathf.PI * thirds[chord] * time * slowDrift) * 0.26f
-            + Mathf.Sin(2f * Mathf.PI * fifths[chord] * time * slowDrift) * 0.2f
-            + Mathf.Sin(2f * Mathf.PI * sevenths[chord] * time * slowDrift) * 0.13f
-            + Mathf.Sin(2f * Mathf.PI * roots[chord] * 2f * time * slowDrift) * 0.05f) * tremolo;
+        return CreateProceduralClip("Desert village melody", samples, sampleRate);
     }
 
     private static AudioClip CreateCrowdChatterClip()

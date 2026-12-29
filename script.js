@@ -476,11 +476,11 @@ let joystickPointerId = null;
 function setJoystickKeys(x, y) {
   const nextKeys = new Set();
   const magnitude = Math.hypot(x, y);
-  if (y > 0.25) nextKeys.add("KeyW");
-  if (y < -0.25) nextKeys.add("KeyS");
-  if (x < -0.25) nextKeys.add("KeyA");
-  if (x > 0.25) nextKeys.add("KeyD");
-  if (y > 0.25 && magnitude > 0.8) nextKeys.add("ShiftLeft");
+  if (y > 0.18) nextKeys.add("KeyW");
+  if (y < -0.18) nextKeys.add("KeyS");
+  if (x < -0.18) nextKeys.add("KeyA");
+  if (x > 0.18) nextKeys.add("KeyD");
+  if (y > 0.18 && magnitude > 0.7) nextKeys.add("ShiftLeft");
 
   for (const code of joystickPressedKeys) {
     if (!nextKeys.has(code)) {

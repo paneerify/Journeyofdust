@@ -63,6 +63,7 @@ public static class JourneyOfDustProjectSetup
         int fruitStallCount = 0;
         int fruitVendorCount = 0;
         int cropPlotCount = 0;
+        int irrigationHoseCount = 0;
         int marketChildCount = 0;
         int souqShopperCount = 0;
         int hijabiWomenCount = 0;
@@ -94,6 +95,11 @@ public static class JourneyOfDustProjectSetup
         bool hasSeedsSign = false;
         foreach (Transform generated in root.GetComponentsInChildren<Transform>(true))
         {
+            if (generated.name == "Irrigation hose")
+            {
+                irrigationHoseCount++;
+            }
+
             if (generated.name == "Masjid double doors")
             {
                 hasMasjidDoor = true;
@@ -251,6 +257,7 @@ public static class JourneyOfDustProjectSetup
             || fruitStallCount != 2
             || fruitVendorCount != 2
             || cropPlotCount != 2
+            || irrigationHoseCount != 2
             || marketChildCount != 2
             || souqShopperCount != 5
             || hijabiWomenCount != 2
@@ -283,6 +290,7 @@ public static class JourneyOfDustProjectSetup
             throw new InvalidOperationException(
                 $"Village center is incomplete: {goatCount} goats, camel: {hasCamel}, {villagerCount} villagers, " +
                 $"{fruitStallCount} fruit stalls, {fruitVendorCount} fruit vendors, {cropPlotCount} crop plots, " +
+                $"{irrigationHoseCount} sprinkler hoses, " +
                 $"{villageHouseCount} extra homes, {souqShopperCount} souq shoppers, {bioTechTrayCount} bio-tech trays, " +
                 $"fuel station: {hasFuelStation}, washrooms: {hasWashrooms}, two-storey home: {hasTwoStoreyHome}, " +
                 $"balcony: {hasBalcony}, pet cat: {hasPetCat}, family bedroom: {hasFamilyBedroom}, " +

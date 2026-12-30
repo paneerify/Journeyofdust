@@ -45,6 +45,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private VillagerRig villageChief;
     private int chiefDialogueIndex = -1;
     private readonly List<Transform> sprinklerHeads = new List<Transform>();
+    private Material irrigationHoseMaterial;
     private readonly List<Light> streetlightLights = new List<Light>();
     private float nextSprinklerSprayTime;
     private VillagerRig farmer;
@@ -2437,6 +2438,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     public void BuildScene()
     {
+        DestroyIrrigationHoseMaterial();
         animals.Clear();
         villagers.Clear();
         cats.Clear();
@@ -3430,6 +3432,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Material dirt = LoadMaterial("VillageDirt");
         Material cropSoil = LoadMaterial("CropSoil");
         Material irrigationWater = LoadMaterial("IrrigationWater");
+        irrigationHoseMaterial = new Material(irrigationWater)
+        {
+            name = "Irrigation Hose",
+            color = new Color(0.06f, 0.48f, 0.95f)
+        };
         Material fruitRed = LoadMaterial("FruitRed");
         Material fruitOrange = LoadMaterial("FruitOrange");
         Material fruitYellow = LoadMaterial("FruitYellow");
@@ -3493,8 +3500,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateFruitStall(parent, "West fruit stall", new Vector3(6f, 0f, 85f), wood, dirt, cream, rust, teal, sign, fruitMaterials);
         CreateFruitStall(parent, "East fruit stall", new Vector3(12f, 0f, 85f), wood, dirt, cream, teal, rust, sign, fruitMaterials);
         CreatePublicWashrooms(parent, new Vector3(23f, 0f, 86f), wall, roof, dark, teal, sign);
-        CreateCropPlot(parent, "West vegetable plot", new Vector3(24f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
-        CreateCropPlot(parent, "East vegetable plot", new Vector3(34f, 0f, 99f), cropSoil, irrigationWater, wood, sign);
+        CreateCropPlot(parent, "West vegetable plot", new Vector3(24f, 0f, 99f), cropSoil, irrigationWater, irrigationHoseMaterial, wood, sign);
+        CreateCropPlot(parent, "East vegetable plot", new Vector3(34f, 0f, 99f), cropSoil, irrigationWater, irrigationHoseMaterial, wood, sign);
         villageChief = CreateVillager(
             parent, "Village chief", new Vector3(5.4f, 0f, 82.5f),
             rust, cream, skin, eyes, eyeWhite, cheeks, false, false, true, 2.4f, 0f);
@@ -4663,6 +4670,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Vector3 center,
         Material soil,
         Material water,
+        Material hoseMaterial,
         Material wood,
         Material sign)
     {
@@ -4701,6 +4709,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
 
         sprinklerHeads.Add(sprinklerHead);
+        CreateIrrigationHose(plot, center, hoseMaterial);
         CreateGroundPatch(plot, "Cultivated soil bed", soil, center, 8.5f, 9.2f, 0.07f, 6);
 
         for (int channel = -1; channel <= 1; channel += 2)
@@ -4721,6 +4730,33 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
         CreateBox("Local growers plot sign", plot, wood, new Vector3(center.x, signGround + 0.82f, center.z - 5.15f), new Vector3(2.4f, 0.9f, 0.14f));
         CreateSignText(plot, "Local growers sign text", "LOCAL GROWERS", new Vector3(center.x, signGround + 0.83f, center.z - 5.24f), 24, 0.075f);
+    }
+
+    private static void CreateIrrigationHose(Transform parent, Vector3 center, Material material)
+    {
+        const int pointCount = 13;
+        const float startOffset = -0.22f;
+        const float endOffset = -4.1f;
+        GameObject hoseObject = new GameObject("Irrigation hose");
+        hoseObject.transform.SetParent(parent, false);
+
+        LineRenderer hose = hoseObject.AddComponent<LineRenderer>();
+        hose.useWorldSpace = false;
+        hose.sharedMaterial = material;
+        hose.startWidth = 0.24f;
+        hose.endWidth = 0.24f;
+        hose.numCornerVertices = 4;
+        hose.numCapVertices = 6;
+        hose.positionCount = pointCount;
+
+        for (int point = 0; point < pointCount; point++)
+        {
+            float t = point / (float)(pointCount - 1);
+            float z = center.z + Mathf.Lerp(startOffset, endOffset, t);
+            hose.SetPosition(
+                point,
+                new Vector3(center.x, GetTerrainHeight(center.x, z) + 0.13f, z));
+        }
     }
 
     private static void CreateGroundPatch(
@@ -6172,6 +6208,30 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
 
         return material;
+    }
+
+    private void OnDestroy()
+    {
+        DestroyIrrigationHoseMaterial();
+    }
+
+    private void DestroyIrrigationHoseMaterial()
+    {
+        if (irrigationHoseMaterial == null)
+        {
+            return;
+        }
+
+        if (Application.isPlaying)
+        {
+            Destroy(irrigationHoseMaterial);
+        }
+        else
+        {
+            DestroyImmediate(irrigationHoseMaterial);
+        }
+
+        irrigationHoseMaterial = null;
     }
 
     private static void DestroyObject(GameObject target)

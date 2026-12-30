@@ -14,11 +14,18 @@ const journeyOpening = document.getElementById("journey-opening");
 const villageChiefContinueButton = document.querySelector(".village-chief-continue");
 const unityExperience = document.getElementById("unity-experience");
 const unityCanvas = document.getElementById("unity-canvas");
+const movementJoystick = document.getElementById("unity-joystick");
+const drivingObjective = document.getElementById("unity-driving-objective");
 const unityStatus = document.getElementById("unity-status");
+let drivingObjectiveDismissed = false;
 unityCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
 unityCanvas.addEventListener("keydown", (event) => {
   if (event.key === "Tab") {
     event.preventDefault();
+  }
+  if (event.code === "KeyQ" && !drivingObjectiveDismissed) {
+    drivingObjectiveDismissed = true;
+    drivingObjective.hidden = true;
   }
 });
 const exploreControls = document.getElementById("explore-controls");
@@ -82,7 +89,7 @@ function setSunriseProgress(progress) {
   sunriseProgress = Math.max(0, Math.min(1, progress));
   const sunY = 25 - sunriseProgress * 14;
   const sunScale = 0.74 + sunriseProgress * 0.04;
-  journeyCutscene.style.setProperty("--sun-x", "70%");
+  journeyCutscene.style.setProperty("--sun-x", "50%");
   journeyCutscene.style.setProperty("--sun-y", `${sunY}%`);
   journeyCutscene.style.setProperty("--sun-scale", sunScale.toFixed(3));
   journeyCutscene.style.setProperty("--sun-glow", `rgba(255, 153, 99, ${0.2 + sunriseProgress * 0.28})`);
@@ -247,41 +254,13 @@ async function beginJourneyCutscene() {
   journeyOpening.setAttribute("aria-hidden", "false");
   journeyOpening.classList.add("is-visible");
   await wait(reduceMotion ? 100 : 1600);
+  journeyOpening.classList.add("is-dark");
+  await wait(reduceMotion ? 100 : 1300);
   journeyOpening.classList.add("has-text");
-  await wait(2800);
+  await wait(reduceMotion ? 100 : 5600);
   journeyOpening.classList.remove("has-text");
   await wait(reduceMotion ? 100 : 750);
-  setJourneyStage("road");
-  journeyOpening.classList.remove("is-visible");
-  await wait(reduceMotion ? 100 : 1000);
-  journeyOpening.hidden = true;
-  journeyOpening.setAttribute("aria-hidden", "true");
-
-  await wait(journeyTimings.drive);
-  setJourneyStage("arrival");
-  await wait(journeyTimings.arrival);
-  setJourneyStage("entering");
-  await wait(journeyTimings.entering);
-  setJourneyStage("explore");
-  const exploreFinished = waitForExploreContinue();
-  exploreControls.hidden = false;
-  await exploreFinished;
-  setJourneyStage("family");
-
-  for (const line of dialogueLines) {
-    setJourneySpeaker(line.speaker);
-    storySpeaker.textContent = line.speaker;
-    storyText.textContent = line.text;
-    await wait(dialogueDuration(line));
-  }
-
-  setJourneyStage("goodbye");
-  await wait(journeyTimings.goodbye);
-  setJourneyStage("leaving");
-  await wait(journeyTimings.leaving);
-  setJourneyStage("fading");
-  await wait(journeyTimings.fade);
-  setJourneyStage("title");
+  launchUnityExperience();
 }
 
 async function beginVillageChiefMeeting() {
@@ -483,3 +462,95 @@ villageChiefContinueButton.addEventListener("click", () => {
 
 exploreTalkButton.addEventListener("click", continueFromExplore);
 window.addEventListener("journey:explore-confirm", continueFromExplore);
+
+const joystickKeyCodes = {
+  KeyW: 87,
+  KeyA: 65,
+  KeyS: 83,
+  KeyD: 68,
+  ShiftLeft: 16,
+};
+const joystickPressedKeys = new Set();
+let joystickPointerId = null;
+
+function setJoystickKeys(x, y) {
+  const nextKeys = new Set();
+  const magnitude = Math.hypot(x, y);
+  if (y > 0.18) nextKeys.add("KeyW");
+  if (y < -0.18) nextKeys.add("KeyS");
+  if (x < -0.18) nextKeys.add("KeyA");
+  if (x > 0.18) nextKeys.add("KeyD");
+  if (y > 0.18 && magnitude > 0.7) nextKeys.add("ShiftLeft");
+
+  for (const code of joystickPressedKeys) {
+    if (!nextKeys.has(code)) {
+      dispatchJoystickKey(code, "keyup");
+      joystickPressedKeys.delete(code);
+    }
+  }
+  for (const code of nextKeys) {
+    if (!joystickPressedKeys.has(code)) {
+      dispatchJoystickKey(code, "keydown");
+      joystickPressedKeys.add(code);
+    }
+  }
+}
+
+function dispatchJoystickKey(code, type) {
+  const key = code === "ShiftLeft" ? "Shift" : code.slice(-1).toLowerCase();
+  const keyCode = joystickKeyCodes[code];
+  unityCanvas.dispatchEvent(new KeyboardEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    code,
+    key,
+    keyCode,
+    which: keyCode,
+  }));
+}
+
+function updateJoystickFromPointer(clientX, clientY) {
+  const bounds = movementJoystick.getBoundingClientRect();
+  const radius = bounds.width * 0.36;
+  const rawX = (clientX - (bounds.left + bounds.width / 2)) / radius;
+  const rawY = ((bounds.top + bounds.height / 2) - clientY) / radius;
+  const magnitude = Math.hypot(rawX, rawY);
+  const scale = magnitude > 1 ? 1 / magnitude : 1;
+  const x = rawX * scale;
+  const y = rawY * scale;
+  const travel = bounds.width * 0.3;
+  movementJoystick.style.setProperty("--stick-x", `${x * travel}px`);
+  movementJoystick.style.setProperty("--stick-y", `${-y * travel}px`);
+  setJoystickKeys(x, y);
+}
+
+function releaseJoystick() {
+  joystickPointerId = null;
+  movementJoystick.classList.remove("is-active");
+  movementJoystick.style.setProperty("--stick-x", "0px");
+  movementJoystick.style.setProperty("--stick-y", "0px");
+  setJoystickKeys(0, 0);
+}
+
+movementJoystick.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  if (joystickPointerId !== null) return;
+  joystickPointerId = event.pointerId;
+  movementJoystick.classList.add("is-active");
+  movementJoystick.setPointerCapture(event.pointerId);
+  unityCanvas.focus({ preventScroll: true });
+  updateJoystickFromPointer(event.clientX, event.clientY);
+});
+movementJoystick.addEventListener("pointermove", (event) => {
+  if (event.pointerId === joystickPointerId) {
+    event.preventDefault();
+    updateJoystickFromPointer(event.clientX, event.clientY);
+  }
+});
+movementJoystick.addEventListener("pointerup", (event) => {
+  if (event.pointerId === joystickPointerId) releaseJoystick();
+});
+movementJoystick.addEventListener("pointercancel", (event) => {
+  if (event.pointerId === joystickPointerId) releaseJoystick();
+});
+window.addEventListener("blur", releaseJoystick);

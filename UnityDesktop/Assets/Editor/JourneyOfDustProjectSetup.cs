@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -24,20 +25,20 @@ public static class JourneyOfDustProjectSetup
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         GameObject root = new GameObject("Journey of Dust");
         root.AddComponent<JourneyOfDustScene>();
-        EditorSceneManager.SaveScene(scene, ScenePath);
+        if (!EditorSceneManager.SaveScene(scene, ScenePath))
+        {
+            throw new InvalidOperationException($"Could not save the starter scene at {ScenePath}.");
+        }
         AssetDatabase.SaveAssets();
 
-        EditorBuildSettings.scenes = new[]
-        {
-            new EditorBuildSettingsScene(ScenePath, true)
-        };
-        Debug.Log("Journey of Dust starter scene created. Press Play to drive the SUV.");
+        EnsureStarterSceneIncluded();
+        Debug.Log("Journey of Dust starter scene created. Press Play to explore and drive the SUV.");
     }
 
     [MenuItem("Journey of Dust/Validate Scene Generation")]
     public static void ValidateSceneGeneration()
     {
-        EnsureMaterialAssets();
+        EnsureStarterScene();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         GameObject root = new GameObject("Journey of Dust validation");
         root.AddComponent<JourneyOfDustScene>().BuildScene();
@@ -65,7 +66,9 @@ public static class JourneyOfDustProjectSetup
         int marketChildCount = 0;
         int souqShopperCount = 0;
         int hijabiWomenCount = 0;
+        int villageHouseCount = 0;
         int bioTechTrayCount = 0;
+
         bool hasCamel = false;
         bool hasFuelStation = false;
         bool hasWashrooms = false;
@@ -75,11 +78,69 @@ public static class JourneyOfDustProjectSetup
         bool hasFamilyBedroom = false;
         bool hasFamilyPortrait = false;
         bool hasWife = false;
+        bool hasControlledFarmer = false;
+        bool hasLadiesWashroomDoor = false;
+        bool hasGentsWashroomDoor = false;
+        bool hasMasjid = false;
+        bool hasMajlis = false;
+        bool hasVillageWell = false;
+        bool hasMasjidDoor = false;
+        bool hasMajlisEntrance = false;
+        bool hasWellBucket = false;
+        int villageHouseDoorCount = 0;
+        bool hasMaleHeadwear = false;
+        bool hasFemaleHeadCover = false;
         bool hasBioTechSign = false;
         bool hasSeedsSign = false;
         foreach (Transform generated in root.GetComponentsInChildren<Transform>(true))
         {
-            if (generated.name.EndsWith(" bio-tech tray", StringComparison.Ordinal))
+            if (generated.name == "Masjid double doors")
+            {
+                hasMasjidDoor = true;
+            }
+            else if (generated.name == "Majlis front entry curtain")
+            {
+                hasMajlisEntrance = true;
+            }
+            else if (generated.name == "Village well bucket")
+            {
+                hasWellBucket = true;
+            }
+            else if (generated.name == "West edge home front door"
+                || generated.name == "East road home front door"
+                || generated.name == "West market home front door"
+                || generated.name == "South market home front door")
+            {
+                villageHouseDoorCount++;
+            }
+            else if (generated.name == "Village masjid")
+            {
+                hasMasjid = true;
+            }
+            else if (generated.name == "Village majlis")
+            {
+                hasMajlis = true;
+            }
+            else if (generated.name == "Village well")
+            {
+                hasVillageWell = true;
+            }
+            else if (generated.name.Contains("Omani kummah"))
+            {
+                hasMaleHeadwear = true;
+            }
+            else if (generated.name.Contains("hijab drape"))
+            {
+                hasFemaleHeadCover = true;
+            }
+            else if (generated.name == "West edge home"
+                || generated.name == "East road home"
+                || generated.name == "West market home"
+                || generated.name == "South market home")
+            {
+                villageHouseCount++;
+            }
+            else if (generated.name.EndsWith(" bio-tech tray", StringComparison.Ordinal))
             {
                 bioTechTrayCount++;
             }
@@ -90,6 +151,7 @@ public static class JourneyOfDustProjectSetup
             else if (generated.name == "Souq SEEDS wall signboard")
             {
                 hasSeedsSign = true;
+
             }
             else if (generated.name == "Cream village goat"
                 || generated.name == "Chestnut village goat"
@@ -137,12 +199,25 @@ public static class JourneyOfDustProjectSetup
             {
                 hasFamilyPortrait = true;
             }
+            else if (generated.name == "Farmer")
+            {
+                hasControlledFarmer = true;
+                villagerCount++;
+            }
+            else if (generated.name == "Ladies washroom door")
+            {
+                hasLadiesWashroomDoor = true;
+            }
+            else if (generated.name == "Gents washroom door")
+            {
+                hasGentsWashroomDoor = true;
+            }
             else if (generated.name == "Wife")
             {
                 hasWife = true;
                 villagerCount++;
             }
-            else if (generated.name == "Market child runner one" || generated.name == "Market child runner two")
+            else if (generated.name == "Market child runner one" || generated.name == "Market girl runner")
             {
                 marketChildCount++;
                 villagerCount++;
@@ -162,8 +237,7 @@ public static class JourneyOfDustProjectSetup
                 fruitVendorCount++;
                 villagerCount++;
             }
-            else if (generated.name == "Farmer"
-                || generated.name == "Playing child"
+            else if (generated.name == "Playing child"
                 || generated.name == "Village neighbor"
                 || generated.name == "Fuel attendant")
             {
@@ -188,27 +262,46 @@ public static class JourneyOfDustProjectSetup
             || !hasFamilyBedroom
             || !hasFamilyPortrait
             || !hasWife
+            || !hasControlledFarmer
+            || !hasLadiesWashroomDoor
+            || !hasGentsWashroomDoor
+            || !hasMasjid
+            || !hasMajlis
+            || !hasVillageWell
+            || !hasMasjidDoor
+            || !hasMajlisEntrance
+            || !hasWellBucket
+            || villageHouseDoorCount != 4
+            || !hasMaleHeadwear
+            || !hasFemaleHeadCover
+            || villageHouseCount != 4
             || bioTechTrayCount != 5
             || !hasBioTechSign
             || !hasSeedsSign)
+
         {
             throw new InvalidOperationException(
                 $"Village center is incomplete: {goatCount} goats, camel: {hasCamel}, {villagerCount} villagers, " +
                 $"{fruitStallCount} fruit stalls, {fruitVendorCount} fruit vendors, {cropPlotCount} crop plots, " +
-                $"{souqShopperCount} souq shoppers, " +
+                $"{villageHouseCount} extra homes, {souqShopperCount} souq shoppers, {bioTechTrayCount} bio-tech trays, " +
                 $"fuel station: {hasFuelStation}, washrooms: {hasWashrooms}, two-storey home: {hasTwoStoreyHome}, " +
                 $"balcony: {hasBalcony}, pet cat: {hasPetCat}, family bedroom: {hasFamilyBedroom}, " +
-                $"family portrait: {hasFamilyPortrait}, wife: {hasWife}, bio-tech trays: {bioTechTrayCount}, " +
+                $"family portrait: {hasFamilyPortrait}, wife: {hasWife}, controlled farmer: {hasControlledFarmer}, " +
+                $"ladies washroom door: {hasLadiesWashroomDoor}, gents washroom door: {hasGentsWashroomDoor}, " +
+                $"masjid: {hasMasjid}/{hasMasjidDoor}, majlis: {hasMajlis}/{hasMajlisEntrance}, " +
+                $"well: {hasVillageWell}/{hasWellBucket}, house doors: {villageHouseDoorCount}, " +
+                $"male headwear: {hasMaleHeadwear}, female head covering: {hasFemaleHeadCover}, " +
                 $"BIO TECH sign: {hasBioTechSign}, SEEDS sign: {hasSeedsSign}.");
         }
 
-        Debug.Log($"Scene generation validated: {renderers.Length} renderers, 5 souq shoppers, 5 bio-tech trays and signs, lived-in two-storey home and bedroom, interactive wife, pet cat, village market, fuel station, washrooms, crop plots, 3 goats, 1 camel, and 16 villagers.");
+        Debug.Log($"Scene generation validated: {renderers.Length} renderers, {souqShopperCount} souq shoppers, {bioTechTrayCount} bio-tech trays and signs, interactive farmer, wife, masjid, majlis, well and 4 home entrances, varied village architecture, lived-in two-storey home and bedroom, pet cat, village market, fuel station, washrooms, crop plots, 3 goats, 1 camel, and {villagerCount} villagers with distinct headwear and clothing.");
+
     }
 
     [MenuItem("Journey of Dust/Build Linux Player")]
     public static void BuildLinuxPlayer()
     {
-        EnsureMaterialAssets();
+        EnsureStarterScene();
         const string outputPath = "Build/JourneyOfDust.x86_64";
         Directory.CreateDirectory("Build");
 
@@ -231,7 +324,7 @@ public static class JourneyOfDustProjectSetup
     [MenuItem("Journey of Dust/Build WebGL Player")]
     public static void BuildWebGLPlayer()
     {
-        EnsureMaterialAssets();
+        EnsureStarterScene();
         const string outputPath = "Build/WebGL";
         Directory.CreateDirectory(outputPath);
 
@@ -314,8 +407,44 @@ public static class JourneyOfDustProjectSetup
         EnsureMaterialAsset("FruitGreen", new Color(0.3f, 0.55f, 0.14f), 0.22f);
         EnsureMaterialAsset("FruitDate", new Color(0.31f, 0.13f, 0.07f), 0.18f);
         EnsureMaterialAsset("Backdrop", new Color(0.88f, 0.82f, 0.76f), 0f, 0f, null, null, 0f, default, "Unlit/Texture");
+        EnsureSunsetSkyboxAsset();
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         AssetDatabase.SaveAssets();
+    }
+
+    private static void EnsureSunsetSkyboxAsset()
+    {
+        const string materialPath = "Assets/Resources/Materials/SunsetSkybox.mat";
+        const string texturePath = "Assets/Resources/Sunset.png";
+        Shader shader = Shader.Find("Skybox/Panoramic");
+        TextureImporter textureImporter = AssetImporter.GetAtPath(texturePath) as TextureImporter;
+        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        if (shader == null || textureImporter == null || texture == null)
+        {
+            throw new InvalidOperationException("The panoramic skybox shader or sunset texture is unavailable.");
+        }
+
+        if (textureImporter.wrapModeU != TextureWrapMode.Repeat || textureImporter.wrapModeV != TextureWrapMode.Clamp)
+        {
+            textureImporter.wrapModeU = TextureWrapMode.Repeat;
+            textureImporter.wrapModeV = TextureWrapMode.Clamp;
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
+            texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        }
+
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+        if (material == null)
+        {
+            material = new Material(shader);
+            AssetDatabase.CreateAsset(material, materialPath);
+        }
+
+        material.shader = shader;
+        material.SetTexture("_MainTex", texture);
+        material.SetFloat("_ImageType", 0f);
+        material.SetFloat("_Exposure", 0.85f);
+        material.SetColor("_Tint", Color.white);
+        EditorUtility.SetDirty(material);
     }
 
     private static void EnsureMaterialAsset(
@@ -483,9 +612,47 @@ public static class JourneyOfDustProjectSetup
         if (File.Exists(absoluteScenePath))
         {
             EnsureMaterialAssets();
-            return;
+        }
+        else
+        {
+            CreateStarterScene();
         }
 
-        CreateStarterScene();
+        EnsureStarterSceneIncluded();
+    }
+
+    private static void EnsureStarterSceneIncluded()
+    {
+        string projectPath = Directory.GetParent(Application.dataPath).FullName;
+        List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>();
+        bool starterSceneIncluded = false;
+        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+        {
+            string absoluteScenePath = Path.Combine(projectPath, scene.path);
+            if (!File.Exists(absoluteScenePath))
+            {
+                Debug.LogWarning($"Removed missing scene from Build Settings: {scene.path}");
+                continue;
+            }
+
+            if (scene.path == ScenePath)
+            {
+                if (!starterSceneIncluded)
+                {
+                    scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+                    starterSceneIncluded = true;
+                }
+                continue;
+            }
+
+            scenes.Add(scene);
+        }
+
+        if (!starterSceneIncluded)
+        {
+            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+        }
+
+        EditorBuildSettings.scenes = scenes.ToArray();
     }
 }

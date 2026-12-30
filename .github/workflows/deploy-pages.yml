@@ -1,0 +1,50 @@
+name: Deploy Journey of Dust to GitHub Pages
+
+on:
+  push:
+    branches:
+      - feature/unity-village-interactions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare static site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/web-unity/Build _site/assets _site/UnityDesktop/Assets/Resources/Fonts
+          cp index.html styles.css script.js journey3d.js _site/
+          cp assets/* _site/assets/
+          cp UnityDesktop/Assets/Resources/Fonts/Prata-Regular.ttf _site/UnityDesktop/Assets/Resources/Fonts/
+          cp web-unity/Build/WebGL.loader.js _site/web-unity/Build/
+          # GitHub Pages cannot send Content-Encoding: gzip, so serve the Unity build uncompressed.
+          gzip -dc web-unity/Build/WebGL.data.gz > _site/web-unity/Build/WebGL.data
+          gzip -dc web-unity/Build/WebGL.framework.js.gz > _site/web-unity/Build/WebGL.framework.js
+          gzip -dc web-unity/Build/WebGL.wasm.gz > _site/web-unity/Build/WebGL.wasm
+          sed -i \
+            -e 's|WebGL\.data\.gz|WebGL.data|g' \
+            -e 's|WebGL\.framework\.js\.gz|WebGL.framework.js|g' \
+            -e 's|WebGL\.wasm\.gz|WebGL.wasm|g' \
+            _site/script.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

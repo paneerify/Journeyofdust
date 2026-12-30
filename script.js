@@ -197,6 +197,8 @@ function launchUnityExperience() {
       companyName: "DefaultCompany",
       productName: "UnityDesktop",
       productVersion: "1.0",
+      // Keep the Unity IMGUI HUD at CSS-pixel scale on high-DPI phones.
+      devicePixelRatio: 1,
       showBanner(message, type) {
         if (type === "error") {
           showUnityError(new Error(message));

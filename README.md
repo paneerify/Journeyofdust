@@ -21,7 +21,7 @@ Then open <http://127.0.0.1:8767/> and click **Begin expedition**.
 | `W A S D` / arrows | Drive or walk |
 | `Q` | Exit the SUV / re-enter when nearby |
 | `C` | Toggle first-/third-person camera on foot |
-| Right mouse (hold) | Look around |
+| Right mouse (hold and drag) / touch drag | Look around |
 | `Shift` + `W` | Sprint |
 | `E` | Interact: collect items, open the front door, talk |
 | `1–5` | Select hotbar item |

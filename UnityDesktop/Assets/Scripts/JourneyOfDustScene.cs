@@ -60,11 +60,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float DefaultCameraPitch = 14f;
     private const float MinCameraPitch = -25f;
     private const float MaxCameraPitch = 80f;
-    private const float MouseLookSensitivity = 0.15f;
-    private const float TouchLookSensitivity = 0.19f;
-    private const float CameraLookSmoothing = 0.11f;
+    private const float MouseLookSensitivity = 0.28f;
+    private const float TouchLookSensitivity = 0.36f;
+    private const float CameraLookSmoothing = 0.075f;
     private const float CameraLookMomentumDamping = 7f;
-    private const float MaxLookMomentum = 220f;
+    private const float MaxLookMomentum = 420f;
     private float cameraYaw;
     private float cameraPitch = DefaultCameraPitch;
     private float targetCameraYaw;

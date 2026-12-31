@@ -3501,14 +3501,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
 
-        if (!helpOpen && !controlsOpen && !gameplayEnded && IsNightTime() && vehicleMode == VehicleMode.OnFoot)
+        if (!helpOpen && !controlsOpen && !gameplayEnded && IsNightTime())
         {
-            float nightWidth = Mathf.Min(460f, Screen.width - 32f);
-            Rect nightRect = new Rect((Screen.width - nightWidth) * 0.5f, 128f, nightWidth, 44f);
+            float nightWidth = Mathf.Min(500f, Screen.width - 32f);
+            Rect nightRect = new Rect((Screen.width - nightWidth) * 0.5f, 128f, nightWidth, 92f);
             GUI.Box(nightRect, GUIContent.none, panelStyle);
             GUIStyle nightStyle = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleCenter };
             DrawLabelWithShadow(new Rect(nightRect.x + 8f, nightRect.y + 8f, nightRect.width - 16f, 30f),
-                "It's night, go to rest to start next day", nightStyle, hintShadowStyle);
+                "It's night - rest to start the next day", nightStyle, hintShadowStyle);
+            Rect restButton = new Rect(nightRect.x + (nightRect.width - 190f) * 0.5f, nightRect.y + 40f, 190f, 42f);
+            if (GUI.Button(restButton, "REST UNTIL MORNING", selectedInventorySlotStyle))
+            {
+                RestartDay();
+                return;
+            }
         }
 
         bool notificationVisible = !string.IsNullOrEmpty(notification) && Time.time < notificationUntil;
@@ -3995,8 +4001,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Rect again = new Rect(panel.x + panel.width - 190f, panel.y + panel.height - 78f, 160f, 60f);
         if (GUI.Button(again, "PLAY AGAIN", tutorialButtonStyle))
         {
-            PlaySfx("click");
-            WebFxReload();
+            RestartDay();
         }
     }
 
@@ -4032,6 +4037,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (GUI.Button(new Rect(panel.x + panel.width - 156f, panel.y + panel.height - 72f, 132f, 60f), "RESUME", selectedInventorySlotStyle))
         {
             controlsOpen = false;
+        }
+        if (GUI.Button(new Rect(panel.x + 24f, panel.y + panel.height - 72f, 150f, 60f), "RESTART DAY", tutorialSkipStyle))
+        {
+            controlsOpen = false;
+            RestartDay();
         }
     }
 
@@ -4305,25 +4315,19 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private void ApplyImportedSkinTint()
     {
         if (farmer == null || farmer.ImportedModel == null) return;
-        foreach (Texture2D tinted in playerTintedTextures)
-        {
-            if (tinted != null) DestroyObject(tinted);
-        }
-        playerTintedTextures.Clear();
+        // Tint the whole photo-textured model gently toward the chosen complexion instead of
+        // recolouring pixels, which used to merge beige clothing into bare skin.
         Color target = PlayerSkinTones[Mathf.Clamp(playerSkinIndex, 0, PlayerSkinTones.Length - 1)];
+        Color tint = new Color(
+            Mathf.Lerp(1f, target.r / 0.78f, 0.45f),
+            Mathf.Lerp(1f, target.g / 0.62f, 0.45f),
+            Mathf.Lerp(1f, target.b / 0.45f, 0.45f));
         foreach (Renderer renderer in farmer.ImportedModel.GetComponentsInChildren<Renderer>(true))
         {
             if (renderer == null) continue;
             Material material = renderer.material;
-            if (material == null || !material.HasProperty("_MainTex")) continue;
-            Texture2D source = material.mainTexture as Texture2D;
-            if (source == null) continue;
-            Texture2D tinted = CreateSkinTintedTexture(source, target);
-            if (tinted != null)
-            {
-                material.mainTexture = tinted;
-                playerTintedTextures.Add(tinted);
-            }
+            if (material == null) continue;
+            material.color = tint;
         }
     }
 
@@ -4723,6 +4727,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return CreateRoundedMeterTexture(topColor, bottomColor, borderColor, rounded);
     }
 
+    private void RestartDay()
+    {
+        PlaySfx("click");
+        BuildScene();
+    }
+
     public void BuildScene()
     {
         DestroyIrrigationHoseMaterial();
@@ -4731,6 +4741,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         cats.Clear();
         importedTownspeople.Clear();
         wavingDecor.Clear();
+        sprinklerHeads.Clear();
+        streetlightLights.Clear();
+        growingCrops.Clear();
         farmerImportedModel = null;
         farmPickups.Clear();
         villageInteractions.Clear();

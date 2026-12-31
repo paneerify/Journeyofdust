@@ -32,7 +32,7 @@ The game synthesizes its normal loop, event music, ambient weather and UI/farmin
 
 ## Look and feel
 
-At the Souq tailor you choose your skin tone (fair, light brown, medium brown or dark brown) and your clothes (Arabic dishdasha or T-shirt and jeans). Your skin tone stays the same all day — only the light changes. Planting, watering and harvesting zoom the camera onto the plot with a soft vignette around the edges.
+The player now uses a CC0 realistic human model with a skeleton that walks, and the Souq tailor swaps between the dishdasha and casual T-shirt/jeans models and re-tints the skin pixels of the model's texture (fair, light brown, medium brown or dark brown) so the chosen tone stays the same all day — only the light changes. The **?** button opens the how-to steps plus a FIELD GUIDE listing every seed, tool and weather event with its one-line effect and protection. Planting, watering and harvesting zoom the camera onto the plot with a soft vignette around the edges.
 
 The HUD uses wooden signboard buttons with a thin gold trim and dark wood panels with a gold edge and diamond pattern, so the interface blends with the Omani farm and souq.
 

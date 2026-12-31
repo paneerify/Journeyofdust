@@ -254,6 +254,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private GUIStyle sectionStyle;
     private GUIStyle tooltipStyle;
     private GUIStyle objectiveTickStyle;
+    private GUIStyle guideLineStyle;
     private GUIStyle hintShadowStyle;
     private GUIStyle dialogueShadowStyle;
     private GUIStyle objectiveShadowStyle;
@@ -300,6 +301,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private Material playerSkinMaterial;
     private Material playerRobeMaterial;
     private Material playerLegMaterial;
+    private string playerImportedResource;
+    private readonly List<Texture2D> playerTintedTextures = new List<Texture2D>();
     private static readonly Color[] PlayerSkinTones =
     {
         new Color(0.93f, 0.76f, 0.63f),
@@ -1511,6 +1514,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 ? Mathf.Abs(Mathf.Sin(farmerGaitPhase)) * (sprinting ? 0.045f : 0.028f)
                 : Mathf.Sin(Time.time * 1.6f) * 0.006f;
             farmerImportedModel.localPosition = farmerImportedBasePosition + Vector3.up * visualBob;
+            if (farmer.ImportedLeftLeg != null)
+            {
+                float swing = movement.sqrMagnitude > 0.001f ? Mathf.Sin(farmerGaitPhase) * (sprinting ? 30f : 22f) : 0f;
+                farmer.ImportedLeftLeg.localRotation = farmer.ImportedLeftLegRest * Quaternion.Euler(swing, 0f, 0f);
+                farmer.ImportedRightLeg.localRotation = farmer.ImportedRightLegRest * Quaternion.Euler(-swing, 0f, 0f);
+                if (farmer.ImportedLeftArm != null)
+                {
+                    farmer.ImportedLeftArm.localRotation = farmer.ImportedLeftArmRest * Quaternion.Euler(-swing * 0.7f, 0f, 0f);
+                }
+                if (farmer.ImportedRightArm != null)
+                {
+                    farmer.ImportedRightArm.localRotation = farmer.ImportedRightArmRest * Quaternion.Euler(swing * 0.7f, 0f, 0f);
+                }
+            }
         }
         farmer.LeftLeg.localRotation = Quaternion.Euler(stride, 0f, 0f);
         farmer.RightLeg.localRotation = Quaternion.Euler(-stride, 0f, 0f);
@@ -3206,6 +3223,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = new Color(1f, 0.82f, 0.35f) }
             };
+            guideLineStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 18,
+                wordWrap = true,
+                normal = { textColor = new Color(0.98f, 0.95f, 0.88f) }
+            };
             objectiveTickStyle = new GUIStyle(hintStyle)
             {
                 fontSize = 26,
@@ -4038,7 +4061,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GUI.color = previous;
         bool chiefMode = helpPanelMode == 1;
         float width = Mathf.Min(620f, Screen.width - 28f);
-        float height = Mathf.Min(chiefMode ? 300f : 400f, Screen.height - 28f);
+        float height = Mathf.Min(chiefMode ? 300f : 560f, Screen.height - 28f);
         Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
         GUI.Box(panel, GUIContent.none, panelStyle);
 
@@ -4065,17 +4088,48 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
         else
         {
-            Rect contentRect = new Rect(0f, 0f, Mathf.Max(120f, panel.width - 44f), 34f + TutorialSteps.Length * 40f);
-            GUI.BeginGroup(new Rect(panel.x + 22f, panel.y + 68f, contentRect.width, panel.height - 150f));
+            float contentWidth = Mathf.Max(140f, panel.width - 56f);
+            Rect scrollRect = new Rect(panel.x + 20f, panel.y + 64f, panel.width - 40f, panel.height - 128f);
+            helpScrollPosition = GUI.BeginScrollView(scrollRect, helpScrollPosition, new Rect(0f, 0f, contentWidth, 1500f), false, true);
+            float rowY = 0f;
             for (int i = 0; i < TutorialSteps.Length; i++)
             {
                 string marker = i < tutorialStep || !tutorialOpen ? "\u2713" : (i == tutorialStep ? "\u25B6" : " ");
-                GUI.Label(
-                    new Rect(0f, i * 40f, contentRect.width, 34f),
-                    marker + "  " + (i + 1) + ". " + TutorialSteps[i],
-                    controlsStyle);
+                GUI.Label(new Rect(0f, rowY, contentWidth, 30f), marker + "  " + (i + 1) + ". " + TutorialSteps[i], controlsStyle);
+                rowY += 34f;
             }
-            GUI.EndGroup();
+            rowY += 10f;
+            GUI.Label(new Rect(0f, rowY, contentWidth, 30f), "FIELD GUIDE - SEEDS", sectionStyle);
+            rowY += 32f;
+            foreach (KeyValuePair<FarmItemType, string> entry in ItemTooltips)
+            {
+                if (!IsSeedItem(entry.Key)) continue;
+                GUI.Label(new Rect(0f, rowY, contentWidth, 44f), GetItemDisplayName(entry.Key) + " - " + entry.Value, guideLineStyle);
+                rowY += 44f;
+            }
+            rowY += 10f;
+            GUI.Label(new Rect(0f, rowY, contentWidth, 30f), "FIELD GUIDE - TOOLS AND BIOTECH", sectionStyle);
+            rowY += 32f;
+            foreach (KeyValuePair<FarmItemType, string> entry in ItemTooltips)
+            {
+                if (IsSeedItem(entry.Key)) continue;
+                GUI.Label(new Rect(0f, rowY, contentWidth, 44f), GetItemDisplayName(entry.Key) + " - " + entry.Value, guideLineStyle);
+                rowY += 44f;
+            }
+            rowY += 10f;
+            GUI.Label(new Rect(0f, rowY, contentWidth, 30f), "FIELD GUIDE - WEATHER EVENTS", sectionStyle);
+            rowY += 32f;
+            WeatherEvent[] guideEvents =
+            {
+                WeatherEvent.Heatwave, WeatherEvent.Sandstorm, WeatherEvent.Rain,
+                WeatherEvent.MorningDew, WeatherEvent.Goat, WeatherEvent.PumpBroke, WeatherEvent.SaltyWater
+            };
+            foreach (WeatherEvent guideEvent in guideEvents)
+            {
+                GUI.Label(new Rect(0f, rowY, contentWidth, 44f), GetEventDisplayName(guideEvent) + " - " + GetEventProtectionHint(guideEvent), guideLineStyle);
+                rowY += 44f;
+            }
+            GUI.EndScrollView();
         }
 
         if (GUI.Button(new Rect(panel.x + panel.width - 132f, panel.y + panel.height - 62f, 112f, 46f), "Close", selectedInventorySlotStyle))
@@ -4214,6 +4268,101 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 }
             }
         }
+
+        string wantedModel = arabic ? "middle-aged-man" : "man-in-casual-clothes";
+        if (farmer.ImportedModel != null && playerImportedResource != wantedModel)
+        {
+            DestroyObject(farmer.ImportedModel.gameObject);
+            farmer.ImportedModel = null;
+            AttachImportedVillagerVisual(farmer, wantedModel, 1.78f);
+            farmerImportedModel = farmer.ImportedModel;
+            farmerImportedBasePosition = farmer.ImportedBaseLocalPosition;
+            playerImportedResource = wantedModel;
+        }
+        ApplyImportedSkinTint();
+    }
+
+    private void ApplyImportedSkinTint()
+    {
+        if (farmer == null || farmer.ImportedModel == null) return;
+        foreach (Texture2D tinted in playerTintedTextures)
+        {
+            if (tinted != null) DestroyObject(tinted);
+        }
+        playerTintedTextures.Clear();
+        Color target = PlayerSkinTones[Mathf.Clamp(playerSkinIndex, 0, PlayerSkinTones.Length - 1)];
+        foreach (Renderer renderer in farmer.ImportedModel.GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer == null) continue;
+            Material material = renderer.material;
+            if (material == null || !material.HasProperty("_MainTex")) continue;
+            Texture2D source = material.mainTexture as Texture2D;
+            if (source == null) continue;
+            Texture2D tinted = CreateSkinTintedTexture(source, target);
+            if (tinted != null)
+            {
+                material.mainTexture = tinted;
+                playerTintedTextures.Add(tinted);
+            }
+        }
+    }
+
+    private static bool IsSkinPixel(Color pixel)
+    {
+        float max = Mathf.Max(pixel.r, Mathf.Max(pixel.g, pixel.b));
+        if (max < 0.2f) return false;
+        return pixel.r > 0.32f
+            && pixel.r > pixel.g
+            && pixel.g >= pixel.b
+            && (pixel.r - pixel.b) > 0.1f
+            && (pixel.r - pixel.g) < 0.32f
+            && (pixel.g - pixel.b) < 0.32f;
+    }
+
+    private static Texture2D CreateSkinTintedTexture(Texture2D source, Color targetSkin)
+    {
+        if (source == null) return null;
+        int width = Mathf.Min(source.width, 1024);
+        int height = Mathf.Min(source.height, 1024);
+        RenderTexture temporary = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        Graphics.Blit(source, temporary);
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = temporary;
+        Texture2D copy = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        copy.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+        copy.Apply();
+        RenderTexture.active = previous;
+        RenderTexture.ReleaseTemporary(temporary);
+
+        Color[] pixels = copy.GetPixels();
+        Color skinSum = Color.black;
+        int skinCount = 0;
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            if (!IsSkinPixel(pixels[i])) continue;
+            skinSum += pixels[i];
+            skinCount++;
+        }
+        if (skinCount > 64)
+        {
+            Color baseSkin = skinSum / skinCount;
+            float scaleR = Mathf.Clamp(targetSkin.r / Mathf.Max(0.05f, baseSkin.r), 0.5f, 2.4f);
+            float scaleG = Mathf.Clamp(targetSkin.g / Mathf.Max(0.05f, baseSkin.g), 0.5f, 2.4f);
+            float scaleB = Mathf.Clamp(targetSkin.b / Mathf.Max(0.05f, baseSkin.b), 0.5f, 2.4f);
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color pixel = pixels[i];
+                if (!IsSkinPixel(pixel)) continue;
+                pixel.r = Mathf.Clamp01(pixel.r * scaleR);
+                pixel.g = Mathf.Clamp01(pixel.g * scaleG);
+                pixel.b = Mathf.Clamp01(pixel.b * scaleB);
+                pixels[i] = pixel;
+            }
+            copy.SetPixels(pixels);
+            copy.Apply();
+        }
+        copy.name = "Player tinted texture";
+        return copy;
     }
 
     private void DrawTailorPanel()
@@ -4610,6 +4759,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         playerSkinMaterial = null;
         playerRobeMaterial = null;
         playerLegMaterial = null;
+        playerImportedResource = null;
+        foreach (Texture2D tinted in playerTintedTextures)
+        {
+            if (tinted != null) DestroyObject(tinted);
+        }
+        playerTintedTextures.Clear();
         hasWateredAnyCrop = false;
         souqCashierDone = false;
         objectiveMarker = null;
@@ -4792,7 +4947,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 }
             }
         }
-        ApplyPlayerAppearance();
         farmer.Root.localRotation = Quaternion.identity;
         farmer.Root.localScale = new Vector3(0.98f, 1.03f, 0.98f);
         farmerController = farmer.Root.gameObject.AddComponent<CharacterController>();
@@ -4809,6 +4963,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
         farmerImportedModel = null;
+        AttachImportedVillagerVisual(farmer, "middle-aged-man", 1.78f);
+        farmerImportedModel = farmer.ImportedModel;
+        farmerImportedBasePosition = farmer.ImportedBaseLocalPosition;
+        playerImportedResource = "middle-aged-man";
+        ApplyPlayerAppearance();
         farmerRenderers = farmer.Root.GetComponentsInChildren<Renderer>(true);
         CreateHeldItemModels(robeCream, robeRust, robeTeal, robeBlue, warmMetal, fruitRed, dark, glass, palmLeaf, roof);
         farmer.Root.gameObject.SetActive(false);
@@ -5807,7 +5966,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         villageChief = CreateVillager(
             parent, "Village chief", new Vector3(5.4f, 0f, 82.5f),
             rust, cream, skin, eyes, eyeWhite, cheeks, false, false, true, 2.4f, 0f);
-        AttachImportedVillagerVisual(villageChief, "middle-aged-man", 1.76f);
+        AttachImportedVillagerVisual(villageChief, "realistic-old-man", 1.72f);
         villagers.Add(villageChief);
         float chiefGround = GetTerrainHeight(5.4f, 82.5f);
         CreateSignText(parent, "Village chief name tag", "VILLAGE CHIEF", new Vector3(5.4f, chiefGround + 2.25f, 82.5f), 40, 0.13f);

@@ -57,6 +57,11 @@
     uniform vec3 uFogColor;
     uniform float uAlpha;
     uniform float uEmission;
+    uniform float uMetalness;
+    uniform float uRoughness;
+    uniform float uClearcoat;
+    uniform float uClearcoatRoughness;
+    uniform float uEnvironmentIntensity;
     varying vec3 vNormal;
     varying vec3 vWorldPosition;
     varying vec3 vColor;
@@ -68,17 +73,25 @@
       float diffuse = max(dot(normal, lightDirection), 0.0);
       float wrapLight = max((dot(normal, lightDirection) + 0.28) / 1.28, 0.0);
       vec3 halfDirection = normalize(lightDirection + viewDirection);
-      float specular = pow(max(dot(normal, halfDirection), 0.0), 28.0) * 0.16;
-      vec3 ambient = mix(vec3(0.39, 0.44, 0.5), vec3(0.55, 0.45, 0.34), max(normal.y, 0.0));
-      vec3 litColor = vColor * (ambient + diffuse * 0.52 + wrapLight * 0.12);
+      float roughness = clamp(uRoughness, 0.045, 1.0);
+      float specularPower = mix(112.0, 5.0, roughness);
+      float specular = pow(max(dot(normal, halfDirection), 0.0), specularPower) * (0.2 + (1.0 - roughness) * 0.34);
+      vec3 ambient = mix(vec3(0.24, 0.29, 0.36), vec3(0.56, 0.43, 0.29), max(normal.y, 0.0));
+      vec3 baseColor = vColor;
+      vec3 f0 = mix(vec3(0.045), baseColor, clamp(uMetalness, 0.0, 1.0));
+      vec3 litColor = baseColor * (ambient + diffuse * 0.56 + wrapLight * 0.1) * (1.0 - uMetalness * 0.7);
+      vec3 reflectedDirection = reflect(-viewDirection, normal);
+      float skyBlend = smoothstep(-0.28, 0.78, reflectedDirection.y);
+      vec3 environmentColor = mix(vec3(0.12, 0.1, 0.085), vec3(0.9, 0.78, 0.62), skyBlend);
+      litColor += environmentColor * f0 * uEnvironmentIntensity * (0.26 + 0.74 * pow(1.0 - max(dot(normal, viewDirection), 0.0), 4.0));
+      litColor += f0 * specular;
+      float coatPower = mix(128.0, 12.0, clamp(uClearcoatRoughness, 0.04, 1.0));
+      float coat = pow(max(dot(normal, halfDirection), 0.0), coatPower) * uClearcoat;
+      litColor += vec3(0.92, 0.96, 1.0) * coat * (0.2 + uEnvironmentIntensity * 0.16);
       float rim = pow(1.0 - max(dot(normal, viewDirection), 0.0), 3.0);
-      litColor += vColor * specular + vColor * uEmission;
+      litColor += vColor * uEmission;
       litColor += vec3(1.0, 0.57, 0.31) * rim * 0.11;
-      float luminance = dot(litColor, vec3(0.2126, 0.7152, 0.0722));
-      vec3 shadowTint = vec3(0.94, 0.97, 1.04);
-      vec3 highlightTint = vec3(1.06, 0.98, 0.88);
-      litColor *= mix(shadowTint, highlightTint, smoothstep(0.12, 0.9, luminance));
-      litColor = litColor / (vec3(1.0) + max(litColor - 0.78, 0.0) * 0.45);
+      litColor = (litColor * (2.51 * litColor + 0.03)) / (litColor * (2.43 * litColor + 0.59) + 0.14);
       float distanceToCamera = length(uCamera - vWorldPosition);
       float fog = smoothstep(24.0, 74.0, distanceToCamera) * 0.74;
       litColor = mix(litColor, uFogColor, fog);
@@ -324,6 +337,159 @@
       }
     }
 
+    return { positions, normals, indices };
+  }
+
+  function latheGeometry(profile, segments = 96, treaded = false) {
+    const positions = [];
+    const normals = [];
+    const indices = [];
+    const ringSize = segments + 1;
+    profile.forEach(([radius, y], ring) => {
+      const previous = profile[Math.max(0, ring - 1)];
+      const next = profile[Math.min(profile.length - 1, ring + 1)];
+      const radiusSlope = (next[0] - previous[0]) / Math.max(next[1] - previous[1], 0.001);
+      for (let segment = 0; segment <= segments; segment += 1) {
+        const angle = (segment / segments) * Math.PI * 2;
+        const groove = treaded && Math.abs(y) < 0.095
+          ? 0.007 * (0.5 + 0.5 * Math.cos(angle * 24))
+          : 0;
+        const treadRadius = radius - groove;
+        const normal = normalize([Math.cos(angle), -radiusSlope, Math.sin(angle)]);
+        positions.push(Math.cos(angle) * treadRadius, y, Math.sin(angle) * treadRadius);
+        normals.push(...normal);
+      }
+    });
+    for (let ring = 0; ring < profile.length - 1; ring += 1) {
+      for (let segment = 0; segment < segments; segment += 1) {
+        const a = ring * ringSize + segment;
+        const b = a + 1;
+        const c = a + ringSize;
+        const d = c + 1;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    const firstCenter = positions.length / 3;
+    positions.push(0, profile[0][1], 0);
+    normals.push(0, -1, 0);
+    const lastCenter = positions.length / 3;
+    positions.push(0, profile[profile.length - 1][1], 0);
+    normals.push(0, 1, 0);
+    const lastRing = (profile.length - 1) * ringSize;
+    for (let segment = 0; segment < segments; segment += 1) {
+      indices.push(firstCenter, segment + 1, segment);
+      indices.push(lastCenter, lastRing + segment, lastRing + segment + 1);
+    }
+    return { positions, normals, indices };
+  }
+
+  function radialShadowGeometry(segments = 64, rings = 8) {
+    const positions = [0, 0, 0];
+    const normals = [0, 1, 0];
+    const colors = [0.28, 0.25, 0.22];
+    const indices = [];
+    for (let ring = 1; ring <= rings; ring += 1) {
+      const radius = ring / rings;
+      const fade = (1 - radius) * (1 - radius);
+      for (let segment = 0; segment <= segments; segment += 1) {
+        const angle = segment / segments * Math.PI * 2;
+        positions.push(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+        normals.push(0, 1, 0);
+        colors.push(0.12 + fade * 0.72, 0.1 + fade * 0.68, 0.09 + fade * 0.62);
+      }
+    }
+    for (let segment = 0; segment < segments; segment += 1) {
+      indices.push(0, 1 + segment, 2 + segment);
+    }
+    for (let ring = 1; ring < rings; ring += 1) {
+      const innerStart = 1 + (ring - 1) * (segments + 1);
+      const outerStart = innerStart + segments + 1;
+      for (let segment = 0; segment < segments; segment += 1) {
+        const a = innerStart + segment;
+        const b = outerStart + segment;
+        indices.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    }
+    return { positions, normals, colors, indices };
+  }
+
+  function sculptedSuvBodyGeometry() {
+    const sections = [
+      [-2.38, 0.38, 0.82, 1.43, 0.9, 0.76],
+      [-2.18, 0.37, 0.91, 1.62, 1.0, 0.84],
+      [-1.7, 0.36, 1.01, 1.84, 1.08, 0.87],
+      [-1.16, 0.36, 1.06, 1.91, 1.1, 0.86],
+      [-0.55, 0.36, 1.09, 1.91, 1.1, 0.82],
+      [0.05, 0.36, 1.12, 1.82, 1.11, 0.78],
+      [0.48, 0.36, 1.15, 1.55, 1.1, 0.76],
+      [0.94, 0.36, 1.14, 1.24, 1.08, 0.82],
+      [1.42, 0.37, 1.08, 1.12, 1.03, 0.9],
+      [1.9, 0.38, 0.99, 1.08, 0.96, 0.85],
+      [2.24, 0.39, 0.9, 1.04, 0.87, 0.74],
+      [2.38, 0.4, 0.83, 1.0, 0.78, 0.68],
+    ];
+    const perimeter = 10;
+    const positions = [];
+    const indices = [];
+    sections.forEach(([z, bottom, shoulder, roof, bodyWidth, roofWidth]) => {
+      const points = [
+        [-bodyWidth * 0.88, bottom], [bodyWidth * 0.88, bottom],
+        [bodyWidth, shoulder - 0.14], [bodyWidth * 0.97, shoulder],
+        [roofWidth * 1.08, shoulder + 0.12], [roofWidth, roof - 0.055],
+        [roofWidth * 0.76, roof], [-roofWidth * 0.76, roof],
+        [-roofWidth, roof - 0.055], [-roofWidth * 1.08, shoulder + 0.12],
+      ];
+      points.forEach(([x, y]) => positions.push(x, y, z));
+    });
+    for (let section = 0; section < sections.length - 1; section += 1) {
+      for (let edge = 0; edge < perimeter; edge += 1) {
+        const nextEdge = (edge + 1) % perimeter;
+        const a = section * perimeter + edge;
+        const b = section * perimeter + nextEdge;
+        const c = (section + 1) * perimeter + edge;
+        const d = (section + 1) * perimeter + nextEdge;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    const cap = (section, reverse) => {
+      const center = positions.length / 3;
+      const z = sections[section][0];
+      const roof = sections[section][3];
+      positions.push(0, (sections[section][1] + roof) * 0.5, z);
+      const ring = section * perimeter;
+      for (let edge = 0; edge < perimeter; edge += 1) {
+        const nextEdge = (edge + 1) % perimeter;
+        if (reverse) indices.push(center, ring + nextEdge, ring + edge);
+        else indices.push(center, ring + edge, ring + nextEdge);
+      }
+    };
+    cap(0, true);
+    cap(sections.length - 1, false);
+
+    const normals = new Array(positions.length).fill(0);
+    for (let index = 0; index < indices.length; index += 3) {
+      const ia = indices[index] * 3;
+      const ib = indices[index + 1] * 3;
+      const ic = indices[index + 2] * 3;
+      const ab = [positions[ib] - positions[ia], positions[ib + 1] - positions[ia + 1], positions[ib + 2] - positions[ia + 2]];
+      const ac = [positions[ic] - positions[ia], positions[ic + 1] - positions[ia + 1], positions[ic + 2] - positions[ia + 2]];
+      const face = [
+        ab[1] * ac[2] - ab[2] * ac[1],
+        ab[2] * ac[0] - ab[0] * ac[2],
+        ab[0] * ac[1] - ab[1] * ac[0],
+      ];
+      [ia, ib, ic].forEach((vertex) => {
+        normals[vertex] += face[0];
+        normals[vertex + 1] += face[1];
+        normals[vertex + 2] += face[2];
+      });
+    }
+    for (let vertex = 0; vertex < normals.length; vertex += 3) {
+      const normal = normalize([normals[vertex], normals[vertex + 1], normals[vertex + 2]]);
+      normals[vertex] = normal[0];
+      normals[vertex + 1] = normal[1];
+      normals[vertex + 2] = normal[2];
+    }
     return { positions, normals, indices };
   }
 
@@ -855,6 +1021,11 @@
       alpha,
       baseAlpha: alpha,
       emission,
+      metalness: 0,
+      roughness: 0.72,
+      clearcoat: 0,
+      clearcoatRoughness: 0.1,
+      environmentIntensity: 0.25,
       model: new Float32Array(16),
       normal: new Float32Array(9),
     };
@@ -880,7 +1051,7 @@
     }
   }
 
-  function addCar(list, meshes, basePosition, hasDriver = false) {
+  function addLegacyCar(list, meshes, basePosition, hasDriver = false) {
     const parts = [];
     const wheels = [];
     const driverParts = [];
@@ -1023,6 +1194,218 @@
             object.rotation[0] = angle;
           });
         });
+      },
+    };
+  }
+
+  function addCar(list, meshes, basePosition, hasDriver = false) {
+    const parts = [];
+    const wheels = [];
+    const driverParts = [];
+    const paintColor = [0.58, 0.23, 0.12];
+    const black = [0.035, 0.045, 0.052];
+    const alloy = [0.68, 0.73, 0.77];
+    const part = (mesh, color, offset, scale, rotation = [0, 0, 0], alpha = 1, emission = 0) => {
+      const object = addObject(
+        list,
+        mesh,
+        color,
+        [basePosition[0] + offset[0], basePosition[1] + offset[1], basePosition[2] + offset[2]],
+        scale,
+        rotation,
+        alpha,
+        emission,
+      );
+      parts.push({ object, offset: [...offset], rotation: [...rotation] });
+      return object;
+    };
+    const painted = (object) => {
+      object.metalness = 0.85;
+      object.roughness = 0.18;
+      object.clearcoat = 1;
+      object.clearcoatRoughness = 0.06;
+      object.environmentIntensity = 1.5;
+      return object;
+    };
+    const glass = (offset, scale, tint, alpha, rotation = [0, 0, 0]) => {
+      const pane = part(meshes.body, tint, offset, scale, rotation, alpha);
+      pane.metalness = 0.22;
+      pane.roughness = 0.05;
+      pane.clearcoat = 1;
+      pane.clearcoatRoughness = 0.035;
+      pane.environmentIntensity = 1.25;
+      return pane;
+    };
+
+    painted(part(meshes.suvBody, paintColor, [0, 0, 0], [1, 1, 1]));
+    // Hood power domes sit on the lofted shoulder and follow the chassis roll.
+    [-1, 1].forEach((side) => {
+      painted(part(meshes.sphere, [0.71, 0.32, 0.17], [side * 0.43, 1.105, 1.45], [0.19, 0.035, 0.58]));
+      part(meshes.box, [0.17, 0.19, 0.2], [side * 0.59, 1.58, 0.7], [0.085, 0.2, 0.12]);
+      part(meshes.cylinder, [0.73, 0.78, 0.79], [side * 0.57, 1.94, -0.2], [0.035, 1.42, 0.035], [Math.PI / 2, 0, 0]);
+      part(meshes.cylinder, [0.73, 0.78, 0.79], [side * 0.57, 1.94, -1.03], [0.035, 0.035, 0.035]);
+    });
+
+    // Flush, dark privacy glazing with lighter laminated windshield glass.
+    glass([0, 1.49, 1.02], [1.48, 0.55, 0.055], [0.105, 0.16, 0.2], 0.92, [0.18, 0, 0]);
+    glass([0, 1.47, -1.92], [1.4, 0.44, 0.055], [0.045, 0.07, 0.085], 0.86, [-0.2, 0, 0]);
+    [-1, 1].forEach((side) => {
+      glass([side * 0.91, 1.5, 0.53], [0.045, 0.48, 0.78], [0.19, 0.28, 0.32], 0.91);
+      glass([side * 0.89, 1.52, -0.52], [0.045, 0.46, 0.82], [0.055, 0.085, 0.1], 0.86);
+      glass([side * 0.86, 1.53, -1.42], [0.045, 0.39, 0.55], [0.05, 0.075, 0.09], 0.86);
+      part(meshes.box, black, [side * 0.91, 1.46, -0.06], [0.07, 0.61, 0.075]);
+      part(meshes.box, [0.76, 0.79, 0.8], [side * 1.06, 1.3, 0.95], [0.2, 0.12, 0.27]);
+      part(meshes.box, black, [side * 1.03, 0.53, -0.05], [0.17, 0.19, 3.2]);
+      part(meshes.box, [0.74, 0.78, 0.79], [side * 1.06, 0.61, -0.1], [0.09, 0.1, 2.9]);
+    });
+    part(meshes.box, black, [0, 1.91, -2.14], [1.68, 0.11, 0.38]);
+    [-1, 1].forEach((side) => {
+      part(meshes.box, black, [side * 0.49, 1.78, -1.95], [0.08, 0.25, 0.08]);
+    });
+
+    // Grille recess, satin slats, front skid, projector lenses and crisp DRLs.
+    part(meshes.box, [0.018, 0.025, 0.03], [0, 0.79, 2.27], [0.82, 0.34, 0.08]);
+    part(meshes.box, alloy, [0, 0.99, 2.315], [0.84, 0.045, 0.045]);
+    part(meshes.box, alloy, [0, 0.59, 2.315], [0.84, 0.045, 0.045]);
+    for (let slat = -4; slat <= 4; slat += 1) {
+      part(meshes.box, [0.53, 0.59, 0.62], [slat * 0.09, 0.79, 2.32], [0.026, 0.27, 0.035]);
+    }
+    part(meshes.box, [0.73, 0.77, 0.78], [0, 0.42, 2.33], [1.72, 0.14, 0.19]);
+    part(meshes.box, [0.16, 0.18, 0.2], [0, 0.34, 2.39], [1.08, 0.07, 0.065]);
+    const projectorLights = [];
+    [-1, 1].forEach((side) => {
+      const lens = part(meshes.sphere, [0.72, 0.9, 1], [side * 0.78, 0.95, 2.3], [0.19, 0.11, 0.07], [0, 0, 0], 1, 1.25);
+      lens.roughness = 0.12;
+      lens.clearcoat = 1;
+      part(meshes.box, [0.72, 0.94, 1], [side * 0.78, 1.105, 2.31], [0.42, 0.035, 0.045], [0, 0, side * 0.035], 1, 2.1);
+      const cone = part(meshes.cone, [0.68, 0.82, 1], [side * 0.78, 0.9, 4.45], [0.26, 4.1, 0.26], [Math.PI / 2, 0, 0], 0.045, 0.32);
+      projectorLights.push(cone);
+    });
+    const tailBar = part(meshes.box, [1, 0.025, 0.035], [0, 1.02, -2.4], [1.78, 0.075, 0.045], [0, 0, 0], 1, 2.2);
+    part(meshes.box, [0.35, 0.015, 0.02], [0, 0.84, -2.36], [1.72, 0.14, 0.07]);
+    [-1, 1].forEach((side) => {
+      part(meshes.box, [1, 0.07, 0.035], [side * 0.8, 0.95, -2.38], [0.15, 0.3, 0.08], [0, 0, side * -0.08], 1, 1.1);
+      part(meshes.cylinder, [0.61, 0.64, 0.66], [side * 0.66, 0.37, -2.37], [0.075, 0.13, 0.13], [Math.PI / 2, 0, 0]);
+    });
+
+    // Two shallow roof rails and a sporty, raised rear spoiler.
+    [-1, 1].forEach((side) => {
+      part(meshes.cylinder, [0.72, 0.76, 0.78], [side * 0.59, 1.94, -0.54], [0.035, 0.74, 0.035], [Math.PI / 2, 0, 0]);
+      part(meshes.cylinder, [0.72, 0.76, 0.78], [side * 0.59, 1.94, -1.3], [0.035, 0.035, 0.035]);
+      part(meshes.box, [0.68, 0.71, 0.74], [side * 0.66, 1.83, -2.15], [0.055, 0.2, 0.08]);
+    });
+    part(meshes.box, black, [0, 1.98, -2.21], [1.82, 0.1, 0.42], [0.08, 0, 0]);
+    part(meshes.box, alloy, [0, 0.4, -2.4], [1.54, 0.2, 0.1]);
+
+    const tireBlack = [0.025, 0.03, 0.035];
+    const caliperRed = [0.78, 0.08, 0.035];
+    [-1, 1].forEach((side) => {
+      [-1, 1].forEach((end) => {
+        const z = end * 1.42;
+        const wheelParts = [];
+        const wheelPart = (mesh, color, offset, scale, rotation = [0, 0, Math.PI / 2]) => {
+          const object = part(mesh, color, offset, scale, rotation);
+          wheelParts.push({ object, offset: [...offset], rotation: [...rotation] });
+          return object;
+        };
+        part(meshes.torus, black, [side * 1.09, 0.57, z], [1.18, 0.13, 1.2], [0, 0, Math.PI / 2]);
+        const tire = wheelPart(meshes.tire, tireBlack, [side * 1.12, 0.55, z], [1, 1, 1]);
+        const rotor = wheelPart(meshes.cylinder, [0.42, 0.45, 0.47], [side * 1.34, 0.55, z], [0.3, 0.035, 0.3]);
+        const rotorRing = wheelPart(meshes.torus, [0.62, 0.64, 0.66], [side * 1.36, 0.55, z], [0.76, 0.07, 0.76]);
+        const caliper = part(meshes.box, caliperRed, [side * 1.38, 0.68, z + 0.2], [0.11, 0.19, 0.14]);
+        const rim = wheelPart(meshes.cylinder, alloy, [side * 1.385, 0.55, z], [0.315, 0.055, 0.315]);
+        const hub = wheelPart(meshes.cylinder, [0.82, 0.86, 0.88], [side * 1.45, 0.55, z], [0.115, 0.04, 0.115]);
+        const spokes = [];
+        for (let spokeIndex = 0; spokeIndex < 10; spokeIndex += 1) {
+          const angle = (spokeIndex / 10) * Math.PI * 2;
+          const spoke = wheelPart(
+            meshes.box,
+            [0.78, 0.82, 0.84],
+            [side * 1.45, 0.55 + Math.cos(angle) * 0.17, z + Math.sin(angle) * 0.17],
+            [0.035, 0.21, 0.045],
+            [angle, 0, Math.PI / 2],
+          );
+          spokes.push({ object: spoke, baseAngle: angle });
+        }
+        wheels.push({ side, end, z, wheelParts, tire, rotor, rotorRing, caliper, rim, hub, spokes });
+      });
+    });
+
+    const shadow = part(meshes.shadow, [1, 1, 1], [0, 0.025, 0], [1.85, 1, 2.75]);
+    shadow.alpha = 0.28;
+    shadow.baseAlpha = 0.28;
+    const driverHead = part(meshes.sphere, [0.69, 0.48, 0.35], [0.35, 1.53, 0.48], [0.2, 0.24, 0.2]);
+    const driverHeadwear = part(meshes.sphere, [0.1, 0.08, 0.06], [0.35, 1.73, 0.47], [0.21, 0.065, 0.21]);
+    driverParts.push(driverHead, driverHeadwear);
+    driverParts.forEach((object) => {
+      object.alpha = hasDriver ? object.baseAlpha : 0;
+    });
+
+    let previousProgress = 0;
+    let previousVelocity = 0;
+    let previousTime = 0;
+    let bodyRollState = 0;
+    let pitchState = 0;
+    let suspensionState = 0;
+    return {
+      position: [...basePosition],
+      parts,
+      wheels,
+      driver: { parts: driverParts },
+      setPosition(x, y, z, progress = 0, travelDistance = 29, now = performance.now()) {
+        this.position[0] = x;
+        this.position[1] = y;
+        this.position[2] = z;
+        const dt = previousTime === 0 ? 1 / 30 : Math.max(0.001, (now - previousTime) / 1000);
+        const velocity = (progress - previousProgress) / dt;
+        const acceleration = (velocity - previousVelocity) / dt;
+        const damping = 1 - Math.exp(-dt * 5.5);
+        const rollTarget = Math.sin(progress * Math.PI * 3.2) * 0.07;
+        const pitchTarget = Math.max(-0.09, Math.min(0.13, -acceleration * 1.5));
+        const suspensionTarget = Math.sin(progress * Math.PI * 6) * 0.018;
+        bodyRollState += (rollTarget - bodyRollState) * damping;
+        pitchState += (pitchTarget - pitchState) * damping;
+        suspensionState += (suspensionTarget - suspensionState) * damping;
+        const bodyRoll = bodyRollState;
+        const pitch = pitchState;
+        parts.forEach(({ object, offset, rotation }) => {
+          const localY = offset[1] - 0.96;
+          const rolledX = offset[0] * Math.cos(bodyRoll) - localY * Math.sin(bodyRoll);
+          const rolledY = offset[0] * Math.sin(bodyRoll) + localY * Math.cos(bodyRoll) + 0.96;
+          const chassisHeight = rolledY - 0.96;
+          const pitchedY = 0.96 + chassisHeight * Math.cos(pitch) - offset[2] * Math.sin(pitch);
+          const pitchedZ = chassisHeight * Math.sin(pitch) + offset[2] * Math.cos(pitch);
+          object.position[0] = x + rolledX;
+          object.position[1] = y + pitchedY + suspensionState;
+          object.position[2] = z + pitchedZ;
+          object.rotation[0] = rotation[0] + pitch;
+          object.rotation[1] = rotation[1];
+          object.rotation[2] = rotation[2] + bodyRoll;
+        });
+        const rollAngle = -progress * travelDistance / 0.53;
+        const steerAngle = Math.sin(progress * Math.PI * 2) * 0.035;
+        wheels.forEach((wheel) => {
+          const { side, end, z: wheelZ, wheelParts } = wheel;
+          const centerX = x + side * 1.12;
+          const centerY = y + 0.55;
+          const centerZ = z + wheelZ;
+          wheelParts.forEach(({ object, offset, rotation }) => {
+            const localY = offset[1] - 0.55;
+            const localZ = offset[2] - wheelZ;
+            const steeredY = localY * Math.cos(end > 0 ? steerAngle : 0) - localZ * Math.sin(end > 0 ? steerAngle : 0);
+            const steeredZ = localY * Math.sin(end > 0 ? steerAngle : 0) + localZ * Math.cos(end > 0 ? steerAngle : 0);
+            object.position[0] = x + offset[0];
+            object.position[1] = centerY + steeredY - 0.55;
+            object.position[2] = centerZ + steeredZ - wheelZ;
+            object.rotation[0] = rotation[0] + rollAngle;
+            object.rotation[1] = rotation[1] + (end > 0 ? steerAngle : 0);
+            object.rotation[2] = rotation[2];
+          });
+        });
+        tailBar.emission = 3 + Math.max(0, -acceleration) * 2;
+        previousProgress = progress;
+        previousVelocity = velocity;
+        previousTime = now;
       },
     };
   }
@@ -1326,6 +1709,11 @@
         gl.uniform3fv(locations.colorUniform, object.color);
         gl.uniform1f(locations.alpha, object.alpha);
         gl.uniform1f(locations.emission, object.emission);
+        gl.uniform1f(locations.metalness, object.metalness || 0);
+        gl.uniform1f(locations.roughness, object.roughness || 0.72);
+        gl.uniform1f(locations.clearcoat, object.clearcoat || 0);
+        gl.uniform1f(locations.clearcoatRoughness, object.clearcoatRoughness || 0.1);
+        gl.uniform1f(locations.environmentIntensity, object.environmentIntensity || 0.25);
         gl.drawElements(gl.TRIANGLES, object.mesh.indexCount, gl.UNSIGNED_SHORT, 0);
       });
     }
@@ -1616,6 +2004,11 @@
       fogColor: gl.getUniformLocation(program, "uFogColor"),
       alpha: gl.getUniformLocation(program, "uAlpha"),
       emission: gl.getUniformLocation(program, "uEmission"),
+      metalness: gl.getUniformLocation(program, "uMetalness"),
+      roughness: gl.getUniformLocation(program, "uRoughness"),
+      clearcoat: gl.getUniformLocation(program, "uClearcoat"),
+      clearcoatRoughness: gl.getUniformLocation(program, "uClearcoatRoughness"),
+      environmentIntensity: gl.getUniformLocation(program, "uEnvironmentIntensity"),
     };
 
     gl.enableVertexAttribArray(locations.position);
@@ -1634,6 +2027,13 @@
     const coneMesh = createMesh(coneGeometry(24, 0.28, 0.5));
     const robeMesh = createMesh(robeGeometry());
     const torusMesh = createMesh(torusGeometry());
+    const suvBodyMesh = createMesh(sculptedSuvBodyGeometry());
+    const tireMesh = createMesh(latheGeometry([
+      [0.34, -0.2], [0.43, -0.185], [0.49, -0.15], [0.525, -0.105],
+      [0.535, -0.055], [0.535, 0.055], [0.525, 0.105], [0.49, 0.15],
+      [0.43, 0.185], [0.34, 0.2],
+    ], 96, true));
+    const shadowMesh = createMesh(radialShadowGeometry());
     const palmCrownMesh = createMesh(palmCrownGeometry());
     const roadTerrainMesh = createMesh(terrainGeometry(terrainHeight, -102, 38));
     const homeDunesMesh = createMesh(terrainGeometry(homeDuneHeight, -102, 38, 100));
@@ -1645,6 +2045,9 @@
       cone: coneMesh,
       robe: robeMesh,
       torus: torusMesh,
+      suvBody: suvBodyMesh,
+      tire: tireMesh,
+      shadow: shadowMesh,
       palmCrown: palmCrownMesh,
     };
 

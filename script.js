@@ -451,11 +451,7 @@ if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
 }
 
 embarkButton.addEventListener("click", () => {
-  if (arrivalComplete) {
-    beginJourneyCutscene();
-  } else {
-    beginArrival();
-  }
+  launchUnityExperience();
 });
 
 villageChiefContinueButton.addEventListener("click", () => {

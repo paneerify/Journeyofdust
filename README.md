@@ -2,7 +2,7 @@
 
 A browser-playable story game set in the Omani desert. You arrive in **Haima** (320 km from Adam) as a farmer trying to make it home with harvested crops and a well-fed family in 50°C+ heat — with just hope.
 
-The game starts as an animated browser story (title screen, journey cutscene, village exploration and family dialogue), then transitions seamlessly into a playable **Unity WebGL** village: drive the SUV, walk the souq, collect seed trays and a watering can, and talk to your family and the village chief. The village chief opens the game with a three-step farming tutorial, then helps you choose a crop, a biotech seed and two biotech tools before you set out.
+The game opens in a playable **Unity WebGL** farm. A short tutorial explains the goal, then the farmer exits the car and follows the Village Chief's steps to plant, water, survive two weather events, and harvest food for the family. The same build supports touch controls on phones and keyboard, mouse, and clicks on computers.
 
 ## Quick start
 
@@ -10,7 +10,7 @@ The game starts as an animated browser story (title screen, journey cutscene, vi
 python3 serve_preview.py
 ```
 
-Then open <http://127.0.0.1:8767/> and click **Begin expedition**.
+Then open <http://127.0.0.1:8767/> and click **Start farming**.
 
 > Do not open `index.html` directly as a `file://` URL — browsers require HTTP to load the Unity WebGL player. The preview server also supplies the gzip `Content-Encoding` headers required by the compressed Unity build in `web-unity/Build`.
 
@@ -39,14 +39,15 @@ The town now has eight enterable lane homes, warm house interiors, a resident po
 | Key | Action |
 |---|---|
 | `W A S D` / arrows | Drive or walk |
-| `Q` | Exit the SUV / re-enter when nearby |
+| `Q`, `Enter`, or **Get Out of Car** | Exit the SUV |
 | `C` | Toggle first-/third-person camera on foot |
 | Right mouse (hold and drag) / touch drag | Look around |
 | `Shift` + `W` | Sprint |
-| `E` | Interact: collect items, open the front door, talk |
+| `E`, `Enter`, `Space`, tap, or click | Interact, collect, harvest, or select |
 | `1–5` | Select hotbar item |
 | `I` | Open the bag |
 | `Tab` | Controls / settings menu |
+| **Need Help?** | Ask the Chief for the current step |
 
 ## Project structure
 

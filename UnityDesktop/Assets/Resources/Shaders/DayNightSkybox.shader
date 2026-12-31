@@ -72,9 +72,23 @@ Shader "JourneyOfDust/DayNightSkybox"
                 float3 ground = lerp(_SkyHorizon.rgb * 0.72, _GroundColor.rgb, saturate(-dir.y * 6.0));
                 float3 col = dir.y >= 0.0 ? sky : ground;
 
+                if (dir.y > 0.0)
+                {
+                    // High thin cirrus streaks drifting in the upper sky.
+                    float2 cloudUv = dir.xz / max(dir.y + 0.22, 0.16);
+                    float n1 = sin(cloudUv.x * 1.35 + cloudUv.y * 0.9) * 0.5 + 0.5;
+                    float n2 = sin(cloudUv.x * 3.1 - cloudUv.y * 2.2 + 1.3) * 0.5 + 0.5;
+                    float n3 = sin(cloudUv.x * 5.7 + cloudUv.y * 4.1 + 2.7) * 0.5 + 0.5;
+                    float cloud = smoothstep(0.58, 0.95, n1 * 0.55 + n2 * 0.3 + n3 * 0.15);
+                    float band = saturate(dir.y * 2.6) * saturate(1.15 - dir.y * 1.25);
+                    float day = 1.0 - saturate(_Stars);
+                    fixed3 cloudColor = lerp(_SkyHorizon.rgb, fixed3(1.0, 1.0, 0.98), 0.45) * 1.02;
+                    col = lerp(col, cloudColor, cloud * band * 0.42 * day);
+                }
+
                 float3 sunDir = normalize(_SunDir.xyz);
                 float sunDot = max(dot(dir, sunDir), 0.0);
-                float glow = pow(sunDot, 20.0) * 0.16 + pow(sunDot, 120.0) * 0.22;
+                float glow = pow(sunDot, 6.0) * 0.1 + pow(sunDot, 20.0) * 0.16 + pow(sunDot, 120.0) * 0.22;
                 float disc = smoothstep(0.9987, 0.9993, sunDot);
                 col += _SunColor.rgb * glow * _SunVisibility;
                 col = lerp(col, _SunColor.rgb * 1.12 + fixed3(0.1, 0.08, 0.03), disc * _SunVisibility);

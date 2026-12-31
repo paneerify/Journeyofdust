@@ -4773,8 +4773,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GameObject lightObject = new GameObject("Desert sunset light");
         Light sun = lightObject.AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.color = new Color(1f, 0.82f, 0.66f);
-        sun.intensity = 1.32f;
+        sun.color = new Color(1f, 0.87f, 0.74f);
+        sun.intensity = 1.22f;
         sun.shadows = LightShadows.Soft;
         sun.shadowStrength = 0.92f;
         sun.shadowResolution = UnityEngine.Rendering.LightShadowResolution.VeryHigh;
@@ -6486,6 +6486,22 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             CreateShape("House lantern glow", house, bloomYellow, PrimitiveType.Sphere, new Vector3(side * 1.65f, 2.15f, -3.57f), new Vector3(0.18f, 0.3f, 0.16f));
         }
 
+        // Rooftop life: water tank, satellite dish and a wall-mounted AC unit.
+        CreateCylinder("House rooftop water tank", house, roof, new Vector3(-2.6f, 3.78f, 1.5f), new Vector3(0.62f, 0.46f, 0.62f), Vector3.zero, null, false);
+        CreateBox("House rooftop tank base", house, dark, new Vector3(-2.6f, 3.24f, 1.5f), new Vector3(1.1f, 0.14f, 1.1f));
+        Transform dish = new GameObject("House satellite dish").transform;
+        dish.SetParent(house, false);
+        dish.localPosition = new Vector3(2.3f, 3.62f, 1.9f);
+        dish.localRotation = Quaternion.Euler(-32f, -28f, 0f);
+        CreateShape("House dish reflector", dish, metal, PrimitiveType.Cylinder, new Vector3(0f, 0.4f, 0f), new Vector3(0.95f, 0.035f, 0.95f), new Vector3(90f, 0f, 0f));
+        CreateShape("House dish feed arm", dish, metal, PrimitiveType.Cylinder, new Vector3(0f, 0.62f, 0f), new Vector3(0.04f, 0.26f, 0.04f));
+        CreateShape("House dish feed horn", dish, dark, PrimitiveType.Sphere, new Vector3(0f, 0.86f, 0f), new Vector3(0.11f, 0.11f, 0.11f));
+        CreateBox("House dish mast", house, metal, new Vector3(2.3f, 3.28f, 1.9f), new Vector3(0.1f, 0.5f, 0.1f));
+        CreateBox("House AC unit", house, shutterMaterial, new Vector3(3.56f, 2.5f, -1.6f), new Vector3(0.3f, 0.6f, 0.95f));
+        for (int vent = -2; vent <= 2; vent++)
+        {
+            CreateBox("House AC vent", house, dark, new Vector3(3.72f, 2.5f, -1.6f + vent * 0.15f), new Vector3(0.04f, 0.46f, 0.06f));
+        }
         CreateDecorationBox("House woven floor mat", house, shutterMaterial, new Vector3(0f, 0.34f, -0.15f), new Vector3(3.6f, 0.035f, 2.8f));
         GameObject houseLightObject = new GameObject("House warm interior light");
         houseLightObject.transform.SetParent(house, false);
@@ -8783,6 +8799,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         camera.allowMSAA = true;
         camera.clearFlags = CameraClearFlags.Skybox;
         camera.backgroundColor = new Color(0.26f, 0.3f, 0.38f);
+        cameraObject.AddComponent<JourneyColorGrade>();
         return camera;
     }
 

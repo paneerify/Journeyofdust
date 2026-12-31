@@ -175,6 +175,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private float cameraPitchVelocity;
     private float lookYawMomentum;
     private float lookPitchMomentum;
+    private float cameraAutoFollowResumeAt;
     private float cameraZoom = 1f;
     private float targetCameraZoom = 1f;
     private float cameraZoomVelocity;
@@ -2884,6 +2885,25 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             lookPitchMomentum = 0f;
         }
 
+        if (draggingNow)
+        {
+            cameraAutoFollowResumeAt = Time.time + 1.6f;
+        }
+
+        // The camera turns to stay behind the car or the farmer as soon as they move,
+        // so no manual recentering (R) is needed during normal play.
+        bool actorMoving = followTarget == vehicle
+            ? Mathf.Abs(driveSpeed) > 0.4f
+            : (Mathf.Abs(onFootInputForward) > 0.05f || Mathf.Abs(onFootInputSide) > 0.05f);
+        if (allowLook && !draggingNow && actorMoving && Time.time >= cameraAutoFollowResumeAt)
+        {
+            float followYaw = followTarget == vehicle ? vehicle.eulerAngles.y : followTarget.eulerAngles.y;
+            float followRate = followTarget == vehicle ? 42f : 70f;
+            targetCameraYaw = Mathf.MoveTowardsAngle(targetCameraYaw, followYaw, followRate * deltaTime);
+            lookYawMomentum = 0f;
+            lookPitchMomentum = 0f;
+        }
+
         if (allowLook && (Input.GetKeyDown(KeyCode.R) || Input.GetMouseButtonDown(2)))
         {
             targetCameraYaw = followTarget.eulerAngles.y;
@@ -4143,7 +4163,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (!hasExitedCar) return "Get out of the car first. Then walk to the Souq.";
         if (!HasCollectedSeedPacket()) return "Walk to the glowing Souq marker and tap the seeds you want.";
         if (!HasCollected(FarmItemType.WateringCan)) return "Pick up the watering can beside the east farm plot.";
-        if (growingCrops.Count == 0) return "Select a seed and tap the soil to plant it.";
+        if (growingCrops.Count == 0) return "The farm is on the right side of the road past the Souq, marked HAIMA FARM. Select a seed and tap the soil.";
         if (!hasWateredAnyCrop) return "Select the watering can and tap your crop to water it.";
         if (!playerWon) return "Survive the events, then harvest your crop to feed your family.";
         return "Your family is fed. Nice work.";
@@ -5963,6 +5983,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreatePublicWashrooms(parent, new Vector3(23f, 0f, 86f), wall, roof, dark, teal, sign);
         CreateCropPlot(parent, "West vegetable plot", new Vector3(24f, 0f, 99f), cropSoil, irrigationWater, irrigationHoseMaterial, wood, sign);
         CreateCropPlot(parent, "East vegetable plot", new Vector3(34f, 0f, 99f), cropSoil, irrigationWater, irrigationHoseMaterial, wood, sign);
+        CreateFarmRoadSign(parent, wood, sign, steel, cream);
         villageChief = CreateVillager(
             parent, "Village chief", new Vector3(5.4f, 0f, 82.5f),
             rust, cream, skin, eyes, eyeWhite, cheeks, false, false, true, 2.4f, 0f);
@@ -7038,6 +7059,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         });
     }
 
+    private void CreateFarmRoadSign(Transform parent, Material wood, Material sign, Material steel, Material cream)
+    {
+        float x = 7.8f;
+        float z = 88f;
+        float ground = GetTerrainHeight(x, z);
+        Transform post = new GameObject("Haima farm roadside sign").transform;
+        post.SetParent(parent, false);
+        post.localPosition = new Vector3(x, ground, z);
+        CreateBox("Farm sign post", post, wood, new Vector3(0f, 1.6f, 0f), new Vector3(0.18f, 3.2f, 0.18f));
+        CreateBox("Farm sign border", post, steel, new Vector3(0f, 3.3f, 0.06f), new Vector3(3.1f, 1.5f, 0.1f));
+        CreateBox("Farm sign board", post, sign, new Vector3(0f, 3.3f, -0.02f), new Vector3(2.9f, 1.3f, 0.14f));
+        CreateSignText(post, "Farm sign title", "HAIMA FARM", new Vector3(0f, 3.52f, -0.12f), 42, 0.1f);
+        CreateSignText(post, "Farm sign direction", ">>>", new Vector3(0f, 3.0f, -0.12f), 40, 0.11f);
+    }
+
     private void CreateSouqCashier(Transform parent, Material wood, Material cream, Material sign, Material metal)
     {
         Vector3 position = new Vector3(SouqCenterX + 5.2f, 0f, SouqCenterZ - 18.4f);
@@ -7463,7 +7499,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             CreateBox("Growers sign post", plot, wood, new Vector3(center.x + side * 0.95f, signGround + 0.46f, center.z - 5.15f), new Vector3(0.12f, 0.92f, 0.12f));
         }
         CreateBox("Local growers plot sign", plot, wood, new Vector3(center.x, signGround + 0.82f, center.z - 5.15f), new Vector3(2.4f, 0.9f, 0.14f));
-        CreateSignText(plot, "Local growers sign text", "LOCAL GROWERS", new Vector3(center.x, signGround + 0.83f, center.z - 5.24f), 24, 0.075f);
+        CreateSignText(plot, "Local growers sign text", "HAIMA FARM", new Vector3(center.x, signGround + 0.83f, center.z - 5.24f), 26, 0.085f);
+
+        // Tall banner pole so the farm is easy to spot from the road.
+        float poleX = center.x + 4.7f;
+        float poleZ = center.z - 4.7f;
+        float poleGround = GetTerrainHeight(poleX, poleZ);
+        CreateShape("Farm flag pole", plot, wood, PrimitiveType.Cylinder, new Vector3(poleX, poleGround + 3.4f, poleZ), new Vector3(0.12f, 3.4f, 0.12f));
+        CreateBox("Farm flag cloth", plot, sign, new Vector3(poleX + 0.62f, poleGround + 6.1f, poleZ), new Vector3(1.24f, 0.72f, 0.06f));
+        CreateBox("Farm flag cloth lower", plot, sign, new Vector3(poleX + 0.46f, poleGround + 5.4f, poleZ), new Vector3(0.92f, 0.4f, 0.06f));
     }
 
     private static void CreateIrrigationHose(Transform parent, Vector3 center, Material material)

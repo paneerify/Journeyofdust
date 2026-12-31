@@ -254,6 +254,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private GUIStyle sectionStyle;
     private GUIStyle tooltipStyle;
     private GUIStyle objectiveTickStyle;
+    private GUIStyle hintShadowStyle;
+    private GUIStyle dialogueShadowStyle;
+    private GUIStyle objectiveShadowStyle;
+    private GUIStyle eventTitleShadowStyle;
+    private GUIStyle eventBannerShadowStyle;
+    private GUIStyle meterLabelShadowStyle;
+    private GUIStyle meterValueShadowStyle;
     private GUIStyle panelStyle;
     private GUIStyle inventorySlotStyle;
     private GUIStyle actionSlotStyle;
@@ -3042,15 +3049,24 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         sceneCamera.transform.LookAt(focus);
     }
 
+    private static void DrawLabelWithShadow(Rect rect, string text, GUIStyle style, GUIStyle shadowStyle)
+    {
+        if (shadowStyle != null)
+        {
+            GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), text, shadowStyle);
+        }
+        GUI.Label(rect, text, style);
+    }
+
     private void OnGUI()
     {
         if (titleStyle == null)
         {
             titleStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 28,
+                fontSize = 30,
                 fontStyle = FontStyle.Bold,
-                normal = { textColor = new Color(1f, 0.91f, 0.72f) }
+                normal = { textColor = new Color(1f, 0.96f, 0.86f) }
             };
             brandStyle = new GUIStyle(GUI.skin.label)
             {
@@ -3066,19 +3082,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             hintStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 18,
-                normal = { textColor = new Color(1f, 0.91f, 0.78f) }
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = Color.white }
             };
             dialogueStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 20,
+                fontSize = 24,
                 wordWrap = true,
-                normal = { textColor = new Color(1f, 0.94f, 0.83f) }
+                normal = { textColor = new Color(1f, 0.98f, 0.94f) }
             };
             controlsStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 18,
+                fontSize = 19,
                 wordWrap = true,
-                normal = { textColor = new Color(1f, 0.91f, 0.78f) }
+                normal = { textColor = Color.white }
             };
             tutorialButtonStyle = new GUIStyle(GUI.skin.button)
             {
@@ -3174,21 +3191,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             Font hudFont = Resources.Load<Font>("Fonts/Prata-Regular");
             meterLabelStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 16,
+                fontSize = 17,
                 fontStyle = FontStyle.Bold,
-                normal = { textColor = HudCream }
+                normal = { textColor = Color.white }
             };
             meterValueStyle = new GUIStyle(meterLabelStyle)
             {
-                fontSize = 16,
+                fontSize = 17,
                 alignment = TextAnchor.MiddleRight
             };
             objectiveHudStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 16,
+                fontSize = 18,
                 fontStyle = FontStyle.Bold,
                 wordWrap = true,
-                normal = { textColor = new Color(1f, 0.93f, 0.8f) }
+                normal = { textColor = new Color(1f, 0.98f, 0.9f) }
             };
             maxInventoryStyle = new GUIStyle(GUI.skin.label)
             {
@@ -3204,19 +3221,28 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
             eventTitleStyle = new GUIStyle(titleStyle)
             {
-                fontSize = 23,
+                fontSize = 26,
                 alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color(1f, 0.82f, 0.38f) }
+                normal = { textColor = new Color(1f, 0.88f, 0.5f) }
             };
             eventBannerStyle = new GUIStyle(dialogueStyle)
             {
-                fontSize = 18
+                fontSize = 24,
+                normal = { textColor = Color.white }
             };
             endTitleStyle = new GUIStyle(titleStyle)
             {
                 fontSize = 32,
                 alignment = TextAnchor.MiddleCenter
             };
+            Color shadowInk = new Color(0f, 0f, 0f, 0.78f);
+            hintShadowStyle = new GUIStyle(hintStyle) { normal = { textColor = shadowInk } };
+            dialogueShadowStyle = new GUIStyle(dialogueStyle) { normal = { textColor = shadowInk } };
+            objectiveShadowStyle = new GUIStyle(objectiveHudStyle) { normal = { textColor = shadowInk } };
+            eventTitleShadowStyle = new GUIStyle(eventTitleStyle) { normal = { textColor = shadowInk } };
+            eventBannerShadowStyle = new GUIStyle(eventBannerStyle) { normal = { textColor = shadowInk } };
+            meterLabelShadowStyle = new GUIStyle(meterLabelStyle) { normal = { textColor = shadowInk } };
+            meterValueShadowStyle = new GUIStyle(meterValueStyle) { normal = { textColor = shadowInk } };
         }
 
         DrawEventOverlays();
@@ -3266,7 +3292,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Rect brand = new Rect(22f, 20f, brandWidth, 48f);
         GUI.Box(brand, GUIContent.none, panelStyle);
         GUI.Label(new Rect(brand.x + 12f, brand.y + 8f, brand.width - 24f, 32f), "JOURNEY OF DUST", brandStyle);
-        GUI.Label(new Rect(38f, 73f, 220f, 20f), "TAB - CONTROLS", hintStyle);
+        Rect controlsHint = new Rect(22f, 70f, 244f, 34f);
+        GUI.Box(controlsHint, GUIContent.none, panelStyle);
+        DrawLabelWithShadow(new Rect(34f, 75f, 222f, 26f), "TAB - CONTROLS", hintStyle, hintShadowStyle);
         if (gameplayEnded)
         {
             DrawDayEndFade();
@@ -3291,8 +3319,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             GUIStyle centeredTitle = new GUIStyle(titleStyle) { alignment = TextAnchor.MiddleCenter };
             GUIStyle centeredDialogue = new GUIStyle(dialogueStyle) { alignment = TextAnchor.MiddleCenter };
             GUIStyle centeredHint = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(dialogueX, dialogueY, dialogueWidth, 32f), "WIFE", centeredTitle);
-            GUI.Label(new Rect(dialogueX, dialogueY + 38f, dialogueWidth, 64f), WifeDialogue[wifeDialogueLine], centeredDialogue);
+            GUI.Box(new Rect(dialogueX - 18f, dialogueY - 14f, dialogueWidth + 36f, 150f), GUIContent.none, panelStyle);
+            DrawLabelWithShadow(new Rect(dialogueX, dialogueY, dialogueWidth, 36f), "WIFE", centeredTitle, eventTitleShadowStyle);
+            DrawLabelWithShadow(new Rect(dialogueX, dialogueY + 40f, dialogueWidth, 80f), WifeDialogue[wifeDialogueLine], centeredDialogue, dialogueShadowStyle);
             if (Input.touchSupported || Application.isMobilePlatform)
             {
                 float continueWidth = Mathf.Max(104f, Mathf.Min(184f, Screen.width - 214f));
@@ -3366,19 +3395,23 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
             if (showingObjectiveCompletion)
             {
-                GUI.Label(new Rect(objective.x, objective.y + 1f, 30f, 30f), "\u2713", objectiveTickStyle);
-                GUI.Label(new Rect(objective.x + 30f, objective.y + 2f, objective.width - 30f, 26f),
-                    "DONE!", objectiveHudStyle);
+                GUI.Box(objective, GUIContent.none, panelStyle);
+                GUI.Label(new Rect(objective.x + 8f, objective.y + 1f, 30f, 30f), "\u2713", objectiveTickStyle);
+                DrawLabelWithShadow(new Rect(objective.x + 38f, objective.y + 4f, objective.width - 46f, 28f),
+                    "DONE!", objectiveHudStyle, objectiveShadowStyle);
                 GUI.color = previousGuiColor;
                 string nextObjective = GetCurrentObjectiveText();
                 Rect nextRect = mobileObjective
                     ? new Rect(objective.x, objective.y + 33f, objective.width, 52f)
                     : new Rect(objective.x + 30f, objective.y + 31f, objective.width - 30f, 36f);
-                GUI.Label(nextRect, "NEXT: " + nextObjective, objectiveHudStyle);
+                DrawLabelWithShadow(new Rect(nextRect.x + 10f, nextRect.y + 2f, nextRect.width - 20f, nextRect.height - 4f),
+                    "NEXT: " + nextObjective, objectiveHudStyle, objectiveShadowStyle);
             }
             else
             {
-                GUI.Label(objective, "OBJECTIVE: " + GetCurrentObjectiveText(), objectiveHudStyle);
+                GUI.Box(objective, GUIContent.none, panelStyle);
+                DrawLabelWithShadow(new Rect(objective.x + 10f, objective.y + 8f, objective.width - 20f, objective.height - 12f),
+                    "OBJECTIVE: " + GetCurrentObjectiveText(), objectiveHudStyle, objectiveShadowStyle);
             }
             GUI.color = previousGuiColor;
         }
@@ -3403,8 +3436,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             Rect nightRect = new Rect((Screen.width - nightWidth) * 0.5f, 128f, nightWidth, 44f);
             GUI.Box(nightRect, GUIContent.none, panelStyle);
             GUIStyle nightStyle = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(nightRect.x + 8f, nightRect.y + 9f, nightRect.width - 16f, 28f),
-                "It's night, go to rest to start next day", nightStyle);
+            DrawLabelWithShadow(new Rect(nightRect.x + 8f, nightRect.y + 8f, nightRect.width - 16f, 30f),
+                "It's night, go to rest to start next day", nightStyle, hintShadowStyle);
         }
 
         bool notificationVisible = !string.IsNullOrEmpty(notification) && Time.time < notificationUntil;
@@ -3455,7 +3488,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     fontSize = Mathf.Min(leftAreaWidth < 220f ? 14 : 18, longMessage ? dialogueStyle.fontSize : hintStyle.fontSize),
                     wordWrap = true
                 };
-                GUI.Label(notice, notification, noticeStyle);
+                GUIStyle noticeShadow = new GUIStyle(noticeStyle) { normal = { textColor = new Color(0f, 0f, 0f, 0.78f) } };
+                DrawLabelWithShadow(notice, notification, noticeStyle, noticeShadow);
             }
         }
 
@@ -3579,7 +3613,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         };
         float[] fill = { waterLitres / WaterCapacityLitres, !hasCan ? 0f : canSelected ? 1f : 0.68f, gameplayElapsedSeconds / GameDayDuration };
         Color[] colors = { new Color(0.25f, 0.68f, 0.92f), new Color(0.46f, 0.78f, 0.48f), new Color(0.88f, 0.68f, 0.38f) };
-        float width = Mathf.Min(260f, Screen.width * 0.6f - 4f);
+        float width = Mathf.Min(330f, Screen.width * 0.68f - 4f);
         float x = Screen.width - width - 16f;
         float top = 84f;
         for (int i = 0; i < labels.Length; i++)
@@ -3590,8 +3624,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void DrawMeter(Rect rect, string label, string value, float fill, Color fillColor)
     {
-        GUI.Label(new Rect(rect.x + 2f, rect.y + 1f, rect.width * 0.26f, 24f), label, meterLabelStyle);
-        GUI.Label(new Rect(rect.x + rect.width * 0.28f, rect.y + 1f, rect.width * 0.7f - 2f, 24f), value, meterValueStyle);
+        DrawLabelWithShadow(new Rect(rect.x + 2f, rect.y + 1f, rect.width * 0.24f, 24f), label, meterLabelStyle, meterLabelShadowStyle);
+        DrawLabelWithShadow(new Rect(rect.x + rect.width * 0.26f, rect.y + 1f, rect.width * 0.72f - 2f, 24f), value, meterValueStyle, meterValueShadowStyle);
 
         Rect track = new Rect(rect.x + 2f, rect.y + 30f, rect.width - 4f, 7f);
         Color previousColor = GUI.color;
@@ -3844,8 +3878,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             float y = Mathf.Max(100f, (Screen.height - 94f) * 0.5f);
             GUIStyle centeredChiefTitle = new GUIStyle(sectionStyle) { alignment = TextAnchor.MiddleCenter };
             GUIStyle centeredChiefLine = new GUIStyle(eventBannerStyle) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Italic };
-            GUI.Label(new Rect(x, y, width, 28f), "VILLAGE CHIEF", centeredChiefTitle);
-            GUI.Label(new Rect(x, y + 30f, width, 64f), chiefBannerText, centeredChiefLine);
+            GUI.Box(new Rect(x - 18f, y - 16f, width + 36f, 132f), GUIContent.none, panelStyle);
+            DrawLabelWithShadow(new Rect(x, y, width, 32f), "VILLAGE CHIEF", centeredChiefTitle, eventTitleShadowStyle);
+            DrawLabelWithShadow(new Rect(x, y + 34f, width, 76f), chiefBannerText, centeredChiefLine, eventBannerShadowStyle);
         }
 
         GUI.color = previousColor;
@@ -3956,10 +3991,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Rect bar = new Rect((Screen.width - width) * 0.5f, y, width, height);
         GUI.Box(bar, GUIContent.none, panelStyle);
         float skipWidth = 76f;
-        GUI.Label(
+        DrawLabelWithShadow(
             new Rect(bar.x + 14f, bar.y + 8f, bar.width - skipWidth - 26f, height - 14f),
             "STEP " + (tutorialStep + 1) + "/" + TutorialSteps.Length + ": " + TutorialSteps[tutorialStep],
-            objectiveHudStyle);
+            objectiveHudStyle, objectiveShadowStyle);
         if (GUI.Button(new Rect(bar.x + bar.width - skipWidth - 10f, bar.y + 7f, skipWidth, height - 14f), "Skip", tutorialSkipStyle))
         {
             FinishTutorial();
@@ -4084,7 +4119,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Rect infoRect = new Rect((Screen.width - infoWidth) * 0.5f, Screen.height - HotbarButtonHeight - 58f, infoWidth, 34f);
         GUI.Box(infoRect, GUIContent.none, panelStyle);
         GUIStyle selectedStyle = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleCenter };
-        GUI.Label(new Rect(infoRect.x + 8f, infoRect.y + 4f, infoRect.width - 16f, 26f), text, selectedStyle);
+        DrawLabelWithShadow(new Rect(infoRect.x + 8f, infoRect.y + 4f, infoRect.width - 16f, 28f), text, selectedStyle, hintShadowStyle);
     }
 
     private void FocusObjectiveCamera(Vector3 point, float duration)
@@ -4206,8 +4241,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
         float promptWidth = Mathf.Min(390f, Screen.width - 32f);
         float promptX = (Screen.width - promptWidth) * 0.5f;
-        GUI.Box(new Rect(promptX, Screen.height - 144f, promptWidth, 44f), GUIContent.none, panelStyle);
-        GUI.Label(new Rect(promptX + 12f, Screen.height - 136f, promptWidth - 24f, 28f), text, hintStyle);
+        GUI.Box(new Rect(promptX, Screen.height - 150f, promptWidth, 48f), GUIContent.none, panelStyle);
+        DrawLabelWithShadow(new Rect(promptX + 12f, Screen.height - 143f, promptWidth - 24f, 30f), text, hintStyle, hintShadowStyle);
     }
 
     private const float HotbarGap = 10f;
@@ -8054,47 +8089,31 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private static void CreateRoadsideSign(Transform parent, Material faceMaterial, Material borderMaterial, Material steelMaterial)
     {
-        const float signX = -7.2f;
+        const float signX = -7.4f;
         const float signZ = 18f;
-        const float signWidth = 5.8f;
-        const float signHeight = 2.35f;
+        const float signWidth = 7.4f;
+        const float signHeight = 3.4f;
         float groundY = GetTerrainHeight(signX, signZ);
-        float centerY = groundY + 3.65f;
+        float centerY = groundY + 4.25f;
 
-        CreateBox(
-            "Reflective white sign border",
-            parent,
-            borderMaterial,
-            new Vector3(signX, centerY, signZ + 0.06f),
-            new Vector3(signWidth, signHeight, 0.24f));
-        CreateBox(
-            "Green Haima sign panel",
-            parent,
-            faceMaterial,
-            new Vector3(signX, centerY, signZ - 0.075f),
-            new Vector3(signWidth - 0.14f, signHeight - 0.14f, 0.12f));
+        // Reflective white frame, green panel and an inner pinstripe like a real highway sign.
+        CreateBox("Reflective white sign border", parent, borderMaterial, new Vector3(signX, centerY, signZ + 0.06f), new Vector3(signWidth, signHeight, 0.24f));
+        CreateBox("Green Haima sign panel", parent, faceMaterial, new Vector3(signX, centerY, signZ - 0.075f), new Vector3(signWidth - 0.22f, signHeight - 0.22f, 0.12f));
+        CreateBox("Sign inner pinstripe top", parent, borderMaterial, new Vector3(signX, centerY + signHeight * 0.5f - 0.3f, signZ - 0.15f), new Vector3(signWidth - 0.62f, 0.05f, 0.05f));
+        CreateBox("Sign inner pinstripe bottom", parent, borderMaterial, new Vector3(signX, centerY - signHeight * 0.5f + 0.3f, signZ - 0.15f), new Vector3(signWidth - 0.62f, 0.05f, 0.05f));
+        CreateBox("Sign inner pinstripe left", parent, borderMaterial, new Vector3(signX - signWidth * 0.5f + 0.3f, centerY, signZ - 0.15f), new Vector3(0.05f, signHeight - 0.62f, 0.05f));
+        CreateBox("Sign inner pinstripe right", parent, borderMaterial, new Vector3(signX + signWidth * 0.5f - 0.3f, centerY, signZ - 0.15f), new Vector3(0.05f, signHeight - 0.62f, 0.05f));
 
         for (int side = -1; side <= 1; side += 2)
         {
-            float postX = signX + side * 2.18f;
-            CreateBox(
-                "Galvanized roadside sign post",
-                parent,
-                steelMaterial,
-                new Vector3(postX, groundY + 2.4f, signZ + 0.2f),
-                new Vector3(0.14f, 4.8f, 0.14f));
-            CreateBox(
-                "Sign post ground plate",
-                parent,
-                steelMaterial,
-                new Vector3(postX, groundY + 0.08f, signZ + 0.2f),
-                new Vector3(0.34f, 0.12f, 0.34f));
-            CreateBox(
-                "Sign mounting clamp",
-                parent,
-                steelMaterial,
-                new Vector3(postX, centerY - 0.58f, signZ + 0.19f),
-                new Vector3(0.27f, 0.12f, 0.2f));
+            float postX = signX + side * 2.65f;
+            CreateBox("Galvanized roadside sign post", parent, steelMaterial, new Vector3(postX, groundY + 2.6f, signZ + 0.24f), new Vector3(0.16f, 5.2f, 0.16f));
+            CreateBox("Sign post ground plate", parent, steelMaterial, new Vector3(postX, groundY + 0.09f, signZ + 0.24f), new Vector3(0.42f, 0.14f, 0.42f));
+            CreateBox("Sign post concrete footing", parent, steelMaterial, new Vector3(postX, groundY + 0.2f, signZ + 0.24f), new Vector3(0.52f, 0.28f, 0.52f));
+            for (int clamp = -1; clamp <= 1; clamp += 2)
+            {
+                CreateBox("Sign mounting clamp", parent, steelMaterial, new Vector3(postX, centerY + clamp * 0.7f, signZ + 0.22f), new Vector3(0.3f, 0.14f, 0.22f));
+            }
 
             for (int vertical = -1; vertical <= 1; vertical += 2)
             {
@@ -8102,25 +8121,32 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     "Sign panel fixing bolt",
                     parent,
                     steelMaterial,
-                    new Vector3(signX + side * 2.62f, centerY + vertical * 0.92f, signZ - 0.15f),
-                    new Vector3(0.045f, 0.035f, 0.045f),
+                    new Vector3(signX + side * 3.3f, centerY + vertical * 1.25f, signZ - 0.17f),
+                    new Vector3(0.055f, 0.04f, 0.055f),
                     new Vector3(90f, 0f, 0f),
                     null,
                     false);
             }
         }
 
-        CreateBox(
-            "Rear sign mounting rail",
-            parent,
-            steelMaterial,
-            new Vector3(signX, centerY - 0.58f, signZ + 0.2f),
-            new Vector3(5.7f, 0.12f, 0.16f));
+        CreateBox("Rear sign mounting rail", parent, steelMaterial, new Vector3(signX, centerY + 0.7f, signZ + 0.24f), new Vector3(6.9f, 0.14f, 0.18f));
+        CreateBox("Rear sign mounting rail lower", parent, steelMaterial, new Vector3(signX, centerY - 0.7f, signZ + 0.24f), new Vector3(6.9f, 0.14f, 0.18f));
 
-        float textZ = signZ - 0.145f;
-        CreateSignText(parent, "Welcome to Haima heading", "WELCOME TO", new Vector3(signX, centerY + 0.72f, textZ), 46, 0.18f);
-        CreateSignText(parent, "Haima sign name", "HAIMA", new Vector3(signX, centerY + 0.12f, textZ), 58, 0.19f);
-        CreateSignText(parent, "Adam distance", "ADAM  -  320 KM", new Vector3(signX, centerY - 0.72f, textZ), 38, 0.13f);
+        float textZ = signZ - 0.155f;
+        CreateSignText(parent, "Welcome to Haima heading", "WELCOME TO", new Vector3(signX, centerY + 1.24f, textZ), 48, 0.19f);
+        CreateSignText(parent, "Haima sign name", "HAIMA", new Vector3(signX, centerY + 0.04f, textZ), 80, 0.215f);
+        CreateSignText(parent, "Adam distance", "ADAM  -  320 KM", new Vector3(signX - 0.55f, centerY - 1.1f, textZ), 44, 0.15f);
+
+        // Highway-style direction arrow on the right of the distance line.
+        Transform arrow = new GameObject("Haima sign arrow").transform;
+        arrow.SetParent(parent, false);
+        arrow.localPosition = new Vector3(signX + 2.45f, centerY - 1.1f, textZ - 0.01f);
+        CreateBox("Sign arrow shaft", arrow, borderMaterial, new Vector3(0f, 0f, 0f), new Vector3(0.72f, 0.13f, 0.05f));
+        CreateBox("Sign arrow head upper", arrow, borderMaterial, new Vector3(0.46f, 0.17f, 0f), new Vector3(0.46f, 0.13f, 0.05f), new Vector3(0f, 0f, 38f));
+        CreateBox("Sign arrow head lower", arrow, borderMaterial, new Vector3(0.46f, -0.17f, 0f), new Vector3(0.46f, 0.13f, 0.05f), new Vector3(0f, 0f, -38f));
+
+        // Warm ground floodlight strip under the board so it reads at dawn and dusk.
+        CreateBox("Sign floodlight housing", parent, steelMaterial, new Vector3(signX, centerY - signHeight * 0.5f - 0.18f, signZ - 0.2f), new Vector3(2.6f, 0.1f, 0.26f));
     }
 
     private static void CreateSignText(

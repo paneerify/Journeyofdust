@@ -12,6 +12,9 @@ Shader "JourneyOfDust/DayNightSkybox"
         _MoonColor ("Moon Color", Color) = (0.86, 0.9, 1, 1)
         _MoonVisibility ("Moon Visibility", Range(0, 1)) = 0
         _Stars ("Night Stars", Range(0, 1)) = 0
+        _SkyTexture ("Sky Photo", 2D) = "black" {}
+        _SkyExposure ("Photo Exposure", Range(0, 4)) = 0.9
+        _SkyPhotoBlend ("Photo Blend", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -35,6 +38,9 @@ Shader "JourneyOfDust/DayNightSkybox"
             fixed4 _MoonColor;
             float _MoonVisibility;
             float _Stars;
+            sampler2D _SkyTexture;
+            float _SkyExposure;
+            float _SkyPhotoBlend;
 
             struct appdata
             {
@@ -71,6 +77,17 @@ Shader "JourneyOfDust/DayNightSkybox"
                 sky = lerp(sky, _SkyHorizon.rgb * 1.08, haze * 0.35);
                 float3 ground = lerp(_SkyHorizon.rgb * 0.72, _GroundColor.rgb, saturate(-dir.y * 6.0));
                 float3 col = dir.y >= 0.0 ? sky : ground;
+
+                if (dir.y > 0.0 && _SkyPhotoBlend > 0.001)
+                {
+                    float2 photoUv = float2(
+                        atan2(dir.z, dir.x) * 0.15915494 + 0.5,
+                        1.0 - acos(clamp(dir.y, -1.0, 1.0)) * 0.31830989);
+                    float3 photo = tex2D(_SkyTexture, photoUv).rgb * _SkyExposure;
+                    float day = 1.0 - saturate(_Stars);
+                    photo *= lerp(fixed3(1.0, 1.0, 1.0), _SkyHorizon.rgb * 1.25, 0.4);
+                    col = lerp(col, photo, _SkyPhotoBlend * day * saturate(dir.y * 3.2 + 0.05));
+                }
 
                 if (dir.y > 0.0)
                 {

@@ -36,6 +36,10 @@ At the Souq tailor you choose your skin tone (fair, light brown, medium brown or
 
 The HUD uses wooden signboard buttons with a thin gold trim and dark wood panels with a gold edge and diamond pattern, so the interface blends with the Omani farm and souq.
 
+## Environment textures and sky
+
+The desert ground, stucco walls and asphalt use CC0 photo textures from Poly Haven (`aerial_sand`, `white_stucco`, `asphalt_02`), and the photographic daytime sky is the CC0 `qwantani_puresky` HDRI, blended under the procedural day-night gradient. All are CC0 and require no attribution.
+
 ## Town and character assets
 
 The town now has eight enterable lane homes, warm house interiors, a resident population, colorful bunting, flower beds, palms, and market tables. The main family and town residents use the CC0 realistic human FBX models from Mint (`mint.gg/free-3d-human-models`) alongside the procedural Omani villagers, animated with idle bob/sway and farming/weather effects. The imported models are CC0 1.0 and require no attribution.

@@ -4807,6 +4807,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             name = "Day Night Sky"
         };
+        Texture2D skyPhoto = Resources.Load<Texture2D>("Textures/DesertSky");
+        if (skyPhoto != null)
+        {
+            dayNightSkyMaterial.SetTexture("_SkyTexture", skyPhoto);
+            dayNightSkyMaterial.SetFloat("_SkyExposure", 0.85f);
+            dayNightSkyMaterial.SetFloat("_SkyPhotoBlend", 1f);
+        }
         RenderSettings.skybox = dayNightSkyMaterial;
 
         GameObject sunObject = GameObject.Find("Desert sunset light");
@@ -9296,8 +9303,35 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (bumpScale >= 0f && material.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", bumpScale);
     }
 
+    private static void ApplyPhotoTexture(string materialName, string albedoFile, string normalFile, float tiling, float bumpScale)
+    {
+        Material material = Resources.Load<Material>($"Materials/{materialName}");
+        if (material == null) return;
+        if (materialName == "Sand" || materialName == "LitSand")
+        {
+            material.color = new Color(0.9f, 0.77f, 0.6f);
+        }
+        Texture2D albedo = Resources.Load<Texture2D>($"Textures/{albedoFile}");
+        if (albedo != null)
+        {
+            material.mainTexture = albedo;
+            material.mainTextureScale = new Vector2(tiling, tiling);
+        }
+        Texture2D normal = Resources.Load<Texture2D>($"Textures/{normalFile}");
+        if (normal != null)
+        {
+            material.SetTexture("_BumpMap", normal);
+            material.SetFloat("_BumpScale", bumpScale);
+            material.EnableKeyword("_NORMALMAP");
+        }
+    }
+
     private static void ApplyRealisticMaterials()
     {
+        ApplyPhotoTexture("Sand", "DesertSandDiff", "DesertSandNorm", 1f, 1.05f);
+        ApplyPhotoTexture("LitSand", "DesertSandDiff", "DesertSandNorm", 1f, 1.05f);
+        ApplyPhotoTexture("HouseWall", "StuccoWallDiff", "StuccoWallNorm", 2f, 0.85f);
+        ApplyPhotoTexture("Road", "RoadAsphaltDiff", "RoadAsphaltNorm", 2f, 0.9f);
         TuneMaterial("Sand", 0f, 0.04f, 0.6f);
         TuneMaterial("LitSand", 0f, 0.1f, 0.6f);
         TuneMaterial("Road", 0f, 0.26f, 0.5f);

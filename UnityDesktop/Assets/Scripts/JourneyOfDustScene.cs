@@ -135,6 +135,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private Transform vehicle;
     private Rigidbody vehicleBody;
+    private Transform vehicleBodyVisual;
+    private Renderer vehicleTailBarRenderer;
+    private float vehicleBodyRoll;
+    private float vehicleBodyPitch;
+    private float vehicleLastDriveSpeed;
     private Transform driverDoorPivot;
     private Transform homeDoorPivot;
     private VillagerRig wife;
@@ -2961,6 +2966,33 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     }
 
+    private void UpdateVehicleSuspension()
+    {
+        float deltaTime = Time.deltaTime;
+        if (vehicleBodyVisual == null || deltaTime <= 0.0001f)
+        {
+            return;
+        }
+
+        float acceleration = Mathf.Clamp((driveSpeed - vehicleLastDriveSpeed) / deltaTime, -14f, 14f);
+        vehicleLastDriveSpeed = driveSpeed;
+        float speedFactor = Mathf.Clamp(driveSpeed / 10f, -1f, 1f);
+        // Body rolls outward through corners and dives on braking / squats on acceleration.
+        float targetRoll = steeringInput * speedFactor * 5.5f;
+        float targetPitch = Mathf.Clamp(-acceleration * 0.35f, -2.5f, 4.5f);
+        float blend = 1f - Mathf.Exp(-6f * deltaTime);
+        vehicleBodyRoll = Mathf.Lerp(vehicleBodyRoll, targetRoll, blend);
+        vehicleBodyPitch = Mathf.Lerp(vehicleBodyPitch, targetPitch, blend);
+        vehicleBodyVisual.localRotation = Quaternion.Euler(vehicleBodyPitch, 0f, vehicleBodyRoll);
+
+        if (vehicleTailBarRenderer != null)
+        {
+            bool braking = throttleInput < -0.05f && driveSpeed > 0.15f;
+            Color target = braking ? new Color(1f, 0.4f, 0.3f, 1f) : new Color(0.72f, 0.1f, 0.08f, 1f);
+            vehicleTailBarRenderer.material.color = Color.Lerp(vehicleTailBarRenderer.material.color, target, 1f - Mathf.Exp(-12f * deltaTime));
+        }
+    }
+
     private void LateUpdate()
     {
         if (vehicle == null || sceneCamera == null || farmer == null || farmer.Root == null)
@@ -2968,6 +3000,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             return;
         }
 
+        UpdateVehicleSuspension();
         Transform followTarget = vehicleMode == VehicleMode.Driving || !farmer.Root.gameObject.activeSelf
             ? vehicle
             : farmer.Root;
@@ -3061,7 +3094,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             };
             panelStyle = new GUIStyle(GUI.skin.box)
             {
-                normal = { background = CreatePanelTexture() }
+                normal = { background = CreateArabicPanelTexture() },
+                border = new RectOffset(8, 8, 8, 8)
             };
             inventorySlotStyle = new GUIStyle(GUI.skin.button)
             {
@@ -3078,9 +3112,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             {
                 fontStyle = FontStyle.Bold
             };
+            Texture2D woodSign = CreateWoodSignTexture(new Color(0.33f, 0.21f, 0.12f), new Color(0.19f, 0.11f, 0.06f), new Color(0.86f, 0.69f, 0.33f));
+            Texture2D goldenSign = CreateWoodSignTexture(new Color(0.66f, 0.45f, 0.17f), new Color(0.44f, 0.28f, 0.09f), new Color(1f, 0.94f, 0.64f));
+            RectOffset signBorder = new RectOffset(10, 10, 10, 10);
+            inventorySlotStyle.border = signBorder;
+            selectedInventorySlotStyle.border = signBorder;
+            objectiveInventorySlotStyle.border = signBorder;
             inventorySlotStyle.normal = new GUIStyleState
             {
-                background = CreateRoundedMeterTexture(new Color(0.32f, 0.34f, 0.34f), new Color(0.18f, 0.2f, 0.2f), new Color(0.38f, 0.4f, 0.4f), true),
+                background = woodSign,
                 textColor = Color.white
             };
             inventorySlotStyle.hover = inventorySlotStyle.normal;
@@ -3088,7 +3128,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             inventorySlotStyle.focused = inventorySlotStyle.normal;
             GUIStyleState selectedState = new GUIStyleState
             {
-                background = CreateRoundedMeterTexture(new Color(0.98f, 0.78f, 0.34f), new Color(0.6f, 0.38f, 0.1f), new Color(1f, 0.94f, 0.66f), true),
+                background = goldenSign,
                 textColor = Color.white
             };
             selectedInventorySlotStyle.normal = selectedState;
@@ -4272,6 +4312,71 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return texture;
     }
 
+    private static Texture2D CreateArabicPanelTexture()
+    {
+        const int size = 32;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        Color baseColor = new Color(0.13f, 0.09f, 0.06f, 0.93f);
+        Color pattern = new Color(0.34f, 0.23f, 0.13f, 0.93f);
+        Color gold = new Color(0.84f, 0.66f, 0.31f, 0.96f);
+        Color[] pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                Color pixel = baseColor;
+                float u = ((x / (float)size) * 3f) % 1f;
+                float v = ((y / (float)size) * 3f) % 1f;
+                float diamond = Mathf.Abs(u - 0.5f) + Mathf.Abs(v - 0.5f);
+                if (diamond > 0.44f && diamond < 0.5f)
+                {
+                    pixel = pattern;
+                }
+                int edge = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
+                if (edge == 0) pixel = gold;
+                else if (edge == 1) pixel = Color.Lerp(baseColor, gold, 0.35f);
+                pixels[y * size + x] = pixel;
+            }
+        }
+        texture.SetPixels(pixels);
+        texture.Apply(false, true);
+        return texture;
+    }
+
+    private static Texture2D CreateWoodSignTexture(Color wood, Color grain, Color trim)
+    {
+        const int size = 64;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        Color[] pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float wave = Mathf.Sin(x * 0.55f + Mathf.Sin(y * 0.19f) * 2.4f);
+                Color pixel = Color.Lerp(wood, grain, 0.5f + 0.22f * wave);
+                int edge = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
+                if (edge == 0) pixel = trim;
+                else if (edge == 1) pixel = Color.Lerp(pixel, trim, 0.5f);
+                else if (edge == 2) pixel = Color.Lerp(pixel, grain, 0.6f);
+                pixel.a = 1f;
+                pixels[y * size + x] = pixel;
+            }
+        }
+        texture.SetPixels(pixels);
+        texture.Apply(false, true);
+        return texture;
+    }
+
     private static Texture2D CreateRoundedMeterTexture(Color topColor, Color bottomColor, Color borderColor, bool rounded = true)
     {
         const int textureSize = 64;
@@ -4344,6 +4449,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         farmerRenderers = null;
         vehicleMode = VehicleMode.Driving;
         vehicleModeTimer = 0f;
+        vehicleBodyVisual = null;
+        vehicleTailBarRenderer = null;
+        vehicleBodyRoll = 0f;
+        vehicleBodyPitch = 0f;
+        vehicleLastDriveSpeed = 0f;
         cameraYaw = 0f;
         cameraPitch = DefaultCameraPitch;
         targetCameraYaw = 0f;
@@ -4496,6 +4606,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         vehicle = CreateVehicle(world, body, dark, glass, warmMetal, lamp, tailLamp, tire, wheels);
         vehicleBody = vehicle.GetComponent<Rigidbody>();
         driverDoorPivot = vehicle.Find("Driver door hinge");
+        vehicleBodyVisual = vehicle.Find("SUV body shell");
+        vehicleTailBarRenderer = null;
+        if (vehicleBodyVisual != null)
+        {
+            Transform tailBar = vehicleBodyVisual.Find("Tail light bar");
+            if (tailBar != null) vehicleTailBarRenderer = tailBar.GetComponent<Renderer>();
+        }
         CreateRoadsideDetails(world, rock, scrub, stem, signFace, signBorder, galvanizedSteel);
         CreateStreetlights(world);
         CreateVillagePalms(world, palmTrunk, palmLeaf, stem);
@@ -7623,50 +7740,128 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         vehicleCollider.center = new Vector3(0f, 1.25f, 0f);
         vehicleCollider.size = new Vector3(2.5f, 2.5f, 4.8f);
 
-        CreateRoundedBox("Chassis", root.transform, dark, new Vector3(0f, 0.75f, 0f), new Vector3(2.35f, 0.45f, 4.35f));
-        CreateRoundedBox("Body", root.transform, body, new Vector3(0f, 1.12f, 0f), new Vector3(2.45f, 0.72f, 4.6f));
-        CreateRoundedBox("Hood", root.transform, body, new Vector3(0f, 1.58f, 1.38f), new Vector3(2.18f, 0.34f, 1.55f));
-        CreateRoundedBox("Cabin", root.transform, body, new Vector3(0f, 1.88f, -0.55f), new Vector3(1.92f, 1.02f, 2.12f));
-        CreateBox("Windshield", root.transform, glass, new Vector3(0f, 2f, 0.53f), new Vector3(1.68f, 0.7f, 0.08f), new Vector3(-12f, 0f, 0f));
-        CreateBox("Rear window", root.transform, glass, new Vector3(0f, 2f, -1.62f), new Vector3(1.55f, 0.66f, 0.08f), new Vector3(12f, 0f, 0f));
-        CreateBox("Left side window", root.transform, glass, new Vector3(-0.98f, 1.98f, -0.55f), new Vector3(0.07f, 0.62f, 1.4f));
-        CreateBox("Right side window", root.transform, glass, new Vector3(0.98f, 1.98f, -0.55f), new Vector3(0.07f, 0.62f, 1.4f));
-        CreateBox("Roof rack left rail", root.transform, metal, new Vector3(-0.74f, 2.48f, -0.52f), new Vector3(0.08f, 0.1f, 1.82f));
-        CreateBox("Roof rack right rail", root.transform, metal, new Vector3(0.74f, 2.48f, -0.52f), new Vector3(0.08f, 0.1f, 1.82f));
-        CreateBox("Roof rack crossbar front", root.transform, metal, new Vector3(0f, 2.48f, 0.38f), new Vector3(1.48f, 0.1f, 0.08f));
-        CreateBox("Roof rack crossbar rear", root.transform, metal, new Vector3(0f, 2.48f, -1.42f), new Vector3(1.48f, 0.1f, 0.08f));
-        CreateRoundedBox("Front bumper", root.transform, dark, new Vector3(0f, 0.65f, 2.34f), new Vector3(2.35f, 0.22f, 0.2f));
-        CreateRoundedBox("Rear bumper", root.transform, dark, new Vector3(0f, 0.65f, -2.34f), new Vector3(2.35f, 0.22f, 0.2f));
-        CreateBox("Headlight left", root.transform, lights, new Vector3(-0.88f, 1.25f, 2.33f), new Vector3(0.42f, 0.25f, 0.1f));
-        CreateBox("Headlight right", root.transform, lights, new Vector3(0.88f, 1.25f, 2.33f), new Vector3(0.42f, 0.25f, 0.1f));
-        CreateBox("Front grille", root.transform, dark, new Vector3(0f, 1.02f, 2.36f), new Vector3(0.9f, 0.42f, 0.08f));
-        for (int i = 0; i < 4; i++)
+        // Everything that leans and dives with the suspension lives under this shell.
+        Transform shell = new GameObject("SUV body shell").transform;
+        shell.SetParent(root.transform, false);
+
+        // Matte black lower cladding, rocker panels and side steps.
+        CreateRoundedBox("Chassis", shell, dark, new Vector3(0f, 0.72f, 0f), new Vector3(2.02f, 0.42f, 4.5f));
+        for (int side = -1; side <= 1; side += 2)
         {
-            CreateBox("Grille slat", root.transform, metal, new Vector3(0f, 0.88f + i * 0.09f, 2.41f), new Vector3(0.78f, 0.025f, 0.035f));
+            CreateRoundedBox("Lower body cladding", shell, dark, new Vector3(side * 0.96f, 0.78f, 0f), new Vector3(0.16f, 0.4f, 4.32f));
+            CreateBox("Side step", shell, dark, new Vector3(side * 1.05f, 0.52f, -0.05f), new Vector3(0.24f, 0.07f, 1.95f));
+            CreateRoundedBox("Wheel arch flare front", shell, dark, new Vector3(side * 0.98f, 0.94f, 1.45f), new Vector3(0.32f, 0.34f, 1.16f));
+            CreateRoundedBox("Wheel arch flare rear", shell, dark, new Vector3(side * 0.98f, 0.94f, -1.45f), new Vector3(0.32f, 0.34f, 1.16f));
         }
-        CreateBox("Tail light left", root.transform, tailLights, new Vector3(-0.95f, 1.18f, -2.32f), new Vector3(0.18f, 0.42f, 0.08f));
-        CreateBox("Tail light right", root.transform, tailLights, new Vector3(0.95f, 1.18f, -2.32f), new Vector3(0.18f, 0.42f, 0.08f));
-        CreateBox("Left mirror arm", root.transform, dark, new Vector3(-1.22f, 1.75f, 0.55f), new Vector3(0.32f, 0.08f, 0.08f));
-        CreateBox("Right mirror arm", root.transform, dark, new Vector3(1.22f, 1.75f, 0.55f), new Vector3(0.32f, 0.08f, 0.08f));
-        CreateBox("Left mirror", root.transform, body, new Vector3(-1.4f, 1.78f, 0.55f), new Vector3(0.24f, 0.2f, 0.28f));
-        CreateBox("Right mirror", root.transform, body, new Vector3(1.4f, 1.78f, 0.55f), new Vector3(0.24f, 0.2f, 0.28f));
+
+        // Painted upper body, sculpted hood with power domes and a long roofline.
+        CreateRoundedBox("Body", shell, body, new Vector3(0f, 1.1f, 0f), new Vector3(1.96f, 0.74f, 4.58f));
+        CreateRoundedBox("Shoulder line", shell, body, new Vector3(0f, 1.47f, 0f), new Vector3(1.86f, 0.3f, 4.44f));
+        CreateRoundedBox("Hood", shell, body, new Vector3(0f, 1.62f, 1.58f), new Vector3(1.78f, 0.18f, 1.38f), new Vector3(2.5f, 0f, 0f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateRoundedBox("Hood power dome", shell, body, new Vector3(side * 0.44f, 1.73f, 1.6f), new Vector3(0.2f, 0.055f, 1.1f), new Vector3(2.5f, 0f, 0f));
+        }
+        CreateRoundedBox("Cabin", shell, body, new Vector3(0f, 1.96f, -0.52f), new Vector3(1.7f, 0.86f, 2.42f));
+        CreateRoundedBox("Roof panel", shell, body, new Vector3(0f, 2.4f, -0.58f), new Vector3(1.6f, 0.1f, 2.2f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBox("Roof rail", shell, metal, new Vector3(side * 0.72f, 2.48f, -0.62f), new Vector3(0.06f, 0.06f, 1.92f));
+        }
+        CreateRoundedBox("Rear roof spoiler", shell, body, new Vector3(0f, 2.36f, -1.92f), new Vector3(1.58f, 0.08f, 0.42f), new Vector3(12f, 0f, 0f));
+
+        // Privacy glass: dark side and rear glazing, lighter windscreen.
+        Material privacyGlass = new Material(glass) { color = new Color(0.05f, 0.07f, 0.09f) };
+        CreateBox("Windshield", shell, glass, new Vector3(0f, 2.02f, 0.68f), new Vector3(1.56f, 0.74f, 0.06f), new Vector3(-29f, 0f, 0f));
+        CreateBox("Rear window", shell, privacyGlass, new Vector3(0f, 2.02f, -1.8f), new Vector3(1.46f, 0.6f, 0.06f), new Vector3(20f, 0f, 0f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBox("Rear side glass", shell, privacyGlass, new Vector3(side * 0.84f, 2.03f, -1.16f), new Vector3(0.05f, 0.5f, 0.86f));
+            CreateBox("Front side glass", shell, glass, new Vector3(side * 0.84f, 2.03f, -0.12f), new Vector3(0.05f, 0.5f, 0.94f));
+            CreateBox("B pillar", shell, dark, new Vector3(side * 0.85f, 2.03f, -0.64f), new Vector3(0.06f, 0.52f, 0.1f));
+        }
+
+        // Front end: bold grille with recessed slats, skid plate, LED running lights and projectors.
+        CreateRoundedBox("Front bumper", shell, dark, new Vector3(0f, 0.82f, 2.32f), new Vector3(1.94f, 0.36f, 0.24f));
+        CreateRoundedBox("Front grille", shell, dark, new Vector3(0f, 1.24f, 2.3f), new Vector3(1.14f, 0.44f, 0.14f));
+        for (int slat = 0; slat < 5; slat++)
+        {
+            CreateBox("Grille slat", shell, metal, new Vector3(0f, 1.07f + slat * 0.085f, 2.375f), new Vector3(0.98f, 0.03f, 0.03f));
+        }
+        CreateBox("Grille surround", shell, metal, new Vector3(0f, 1.24f, 2.36f), new Vector3(1.24f, 0.04f, 0.04f));
+        CreateBox("Lower skid plate", shell, metal, new Vector3(0f, 0.62f, 2.34f), new Vector3(1.5f, 0.16f, 0.14f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBox("LED daytime running light", shell, lights, new Vector3(side * 0.74f, 1.42f, 2.32f), new Vector3(0.42f, 0.06f, 0.06f), new Vector3(0f, side * -9f, 0f));
+            CreateShape("Headlight projector", shell, lights, PrimitiveType.Sphere, new Vector3(side * 0.68f, 1.28f, 2.31f), new Vector3(0.2f, 0.16f, 0.12f));
+
+            Light beam = new GameObject("Headlight beam").AddComponent<Light>();
+            beam.transform.SetParent(shell, false);
+            beam.transform.localPosition = new Vector3(side * 0.68f, 1.28f, 2.36f);
+            beam.transform.localRotation = Quaternion.Euler(4f, 0f, 0f);
+            beam.type = LightType.Spot;
+            beam.range = 26f;
+            beam.spotAngle = 42f;
+            beam.color = new Color(1f, 0.94f, 0.82f);
+            beam.intensity = 1.25f;
+            beam.shadows = LightShadows.None;
+        }
+
+        // Rear: full-width LED light bar, diffuser and dual exhaust tips.
+        CreateRoundedBox("Rear bumper", shell, dark, new Vector3(0f, 0.82f, -2.32f), new Vector3(1.94f, 0.36f, 0.24f));
+        CreateBox("Tail light bar", shell, new Material(tailLights), new Vector3(0f, 1.4f, -2.31f), new Vector3(1.62f, 0.1f, 0.07f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBox("Tail lamp", shell, tailLights, new Vector3(side * 0.82f, 1.28f, -2.3f), new Vector3(0.14f, 0.34f, 0.07f));
+            CreateCylinder("Exhaust tip", shell, metal, new Vector3(side * 0.52f, 0.66f, -2.4f), new Vector3(0.11f, 0.14f, 0.11f), new Vector3(90f, 0f, 0f), null, false);
+        }
+        CreateRoundedBox("Rear diffuser", shell, dark, new Vector3(0f, 0.64f, -2.36f), new Vector3(1.2f, 0.16f, 0.12f));
+
+        // Mirrors and door handles.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBox("Mirror arm", shell, dark, new Vector3(side * 1.02f, 1.72f, 0.62f), new Vector3(0.16f, 0.07f, 0.07f));
+            CreateRoundedBox("Wing mirror", shell, body, new Vector3(side * 1.13f, 1.76f, 0.6f), new Vector3(0.2f, 0.16f, 0.26f));
+            CreateBox("Door handle", shell, metal, new Vector3(side * 1.01f, 1.42f, -0.44f), new Vector3(0.06f, 0.06f, 0.42f));
+        }
+
+        // The driver door stays a direct child of the vehicle root so the exit animation finds it.
         Transform driverDoor = new GameObject("Driver door hinge").transform;
         driverDoor.SetParent(root.transform, false);
-        driverDoor.localPosition = new Vector3(-1.22f, 1.23f, -1.16f);
-        CreateBox("Driver door", driverDoor, body, new Vector3(-0.02f, 0f, 0.6f), new Vector3(0.12f, 0.88f, 1.22f));
-        CreateBox("Driver door window", driverDoor, glass, new Vector3(-0.01f, 0.52f, 0.58f), new Vector3(0.07f, 0.42f, 0.98f));
-        CreateCylinder("Spare tire", root.transform, tire, new Vector3(0f, 1.35f, -2.5f), new Vector3(0.9f, 0.27f, 0.9f), new Vector3(90f, 0f, 0f), animatedWheels, false);
-        CreateCylinder("Spare tire hub", root.transform, metal, new Vector3(0f, 1.35f, -2.66f), new Vector3(0.38f, 0.12f, 0.38f), new Vector3(90f, 0f, 0f), animatedWheels, false);
-        CreateRoundedBox("Left door handle", root.transform, metal, new Vector3(-1.24f, 1.43f, -0.45f), new Vector3(0.08f, 0.07f, 0.42f));
-        CreateRoundedBox("Right door handle", root.transform, metal, new Vector3(1.24f, 1.43f, -0.45f), new Vector3(0.08f, 0.07f, 0.42f));
+        driverDoor.localPosition = new Vector3(-1.0f, 1.2f, -1.12f);
+        CreateBox("Driver door", driverDoor, body, new Vector3(-0.02f, 0f, 0.56f), new Vector3(0.1f, 0.84f, 1.12f));
+        CreateBox("Driver door window", driverDoor, privacyGlass, new Vector3(-0.01f, 0.48f, 0.54f), new Vector3(0.06f, 0.42f, 0.92f));
+        CreateBox("Door pull", driverDoor, metal, new Vector3(-0.06f, 0.16f, 0.8f), new Vector3(0.06f, 0.06f, 0.3f));
 
+        // Wheels: meaty tires with tread, multi-spoke alloys and brake rotors with red calipers.
+        Material caliper = new Material(dark) { color = new Color(0.72f, 0.1f, 0.08f) };
+        Material rotor = new Material(metal) { color = new Color(0.45f, 0.46f, 0.48f) };
         for (int side = -1; side <= 1; side += 2)
         {
             for (int axle = -1; axle <= 1; axle += 2)
             {
-                Vector3 wheelPosition = new Vector3(side * 1.18f, 0.55f, axle * 1.43f);
-                CreateCylinder("All-terrain wheel", root.transform, tire, wheelPosition, new Vector3(0.82f, 0.28f, 0.82f), new Vector3(0f, 0f, 90f), animatedWheels);
-                CreateCylinder("Wheel hub", root.transform, metal, wheelPosition + new Vector3(side * 0.04f, 0f, 0f), new Vector3(0.36f, 0.3f, 0.36f), new Vector3(0f, 0f, 90f), animatedWheels);
+                Vector3 wheelPosition = new Vector3(side * 1.02f, 0.6f, axle * 1.45f);
+                Transform wheel = new GameObject("Wheel pivot").transform;
+                wheel.SetParent(root.transform, false);
+                wheel.localPosition = wheelPosition;
+                wheel.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                animatedWheels.Add(wheel);
+
+                CreateShape("Tire", wheel, tire, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.92f, 0.26f, 0.92f));
+                for (int lug = 0; lug < 14; lug++)
+                {
+                    float angle = lug * (360f / 14f) * Mathf.Deg2Rad;
+                    CreateBox("Tire tread", wheel, dark, new Vector3(Mathf.Cos(angle) * 0.45f, 0f, Mathf.Sin(angle) * 0.45f), new Vector3(0.07f, 0.5f, 0.12f), new Vector3(0f, -angle * Mathf.Rad2Deg, 0f));
+                }
+                CreateShape("Alloy rim", wheel, metal, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.64f, 0.27f, 0.64f));
+                CreateShape("Rim centre cap", wheel, dark, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.2f, 0.29f, 0.2f));
+                for (int spoke = 0; spoke < 5; spoke++)
+                {
+                    float angle = spoke * 72f * Mathf.Deg2Rad;
+                    CreateBox("Alloy spoke", wheel, metal, new Vector3(Mathf.Cos(angle) * 0.26f, 0.02f, Mathf.Sin(angle) * 0.26f), new Vector3(0.36f, 0.06f, 0.09f), new Vector3(0f, -angle * Mathf.Rad2Deg, 0f));
+                }
+                CreateShape("Brake rotor", wheel, rotor, PrimitiveType.Cylinder, new Vector3(0f, 0.055f, 0f), new Vector3(0.5f, 0.02f, 0.5f));
+                CreateBox("Brake caliper", root.transform, caliper, wheelPosition + new Vector3(side * 0.02f, 0.1f, axle * -0.3f), new Vector3(0.12f, 0.24f, 0.2f));
             }
         }
 

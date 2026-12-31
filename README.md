@@ -34,6 +34,8 @@ The game synthesizes its normal loop, event music, ambient weather and UI/farmin
 
 At the Souq tailor you choose your skin tone (fair, light brown, medium brown or dark brown) and your clothes (Arabic dishdasha or T-shirt and jeans). Your skin tone stays the same all day — only the light changes. Planting, watering and harvesting zoom the camera onto the plot with a soft vignette around the edges.
 
+The HUD uses wooden signboard buttons with a thin gold trim and dark wood panels with a gold edge and diamond pattern, so the interface blends with the Omani farm and souq.
+
 ## Town and character assets
 
 The town now has eight enterable lane homes, warm house interiors, a resident population, colorful bunting, flower beds, palms, and market tables. The main family and town residents use the CC0 realistic human FBX models from Mint (`mint.gg/free-3d-human-models`) alongside the procedural Omani villagers, animated with idle bob/sway and farming/weather effects. The imported models are CC0 1.0 and require no attribution.

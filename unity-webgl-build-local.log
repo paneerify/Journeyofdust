@@ -7,11 +7,12 @@ Distro version:          #56~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec 10 13:49
 Kernel version:          7.0.0-56-generic
 Architecture:            x86_64
 Available memory:        7717 MB
-Date:                    2026-12-28T20:20:50Z
-VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 15298)
-Initialize udev device monitor.
+Date:                    2026-12-31T18:55:23Z
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 27046)
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Channel LicenseClient-nita doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 27053)
+Initialize udev device monitor.
 
 COMMAND LINE ARGUMENTS:
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Unity
@@ -25,7 +26,6 @@ JourneyOfDustProjectSetup.BuildWebGLPlayer
 -logFile
 /home/nita/Downloads/Animator/Journeyofdust/unity-webgl-build-local.log
 Successfully changed project path to: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
-[Licensing::Module] Successfully launched the LicensingClient (PId: 15306)
 /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
     "memorysetup-allocator-temp-initial-block-size-main=262144"
@@ -63,26 +63,26 @@ Successfully changed project path to: /home/nita/Downloads/Animator/Journeyofdus
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
     "memorysetup-temp-allocator-size-gfx=262144"
-Player connection [139652483812160]  Target information:
+Player connection [123284988144448]  Target information:
 
-Player connection [139652483812160]  * "[IP] 192.168.100.13 [Port] 55504 [Flags] 2 [Guid] 2849252442 [EditorId] 2849252442 [Version] 1048832 [Id] LinuxEditor(16,192.168.100.13) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+Player connection [123284988144448]  * "[IP] 192.168.100.13 [Port] 55504 [Flags] 2 [Guid] 2563367841 [EditorId] 2563367841 [Version] 1048832 [Id] LinuxEditor(16,192.168.100.13) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
 
-Player connection [139652483812160] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [139652483812160] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [123284988144448] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [123284988144448] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita" at "2026-12-28T20:20:51.053162Z"
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita" at "2026-12-31T18:55:24.092274Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.19.0+4cc3dda
-  Session Id:              26e79ab0286c418581b62bddd03fc15f
-  Correlation Id:          455c9ba9c3c07f8a1e85e945723a209b
-  External correlation Id: 6958928490736576074
+  Session Id:              279c24539c2847c0b4d87d3b8e7f6535
+  Correlation Id:          273224fca7198e878710c8698cf6d983
+  External correlation Id: 66736807841715071
   Machine Id:              OD7J+CdEqS/SOPTTsGnxszKfFiE=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-nita" (connect: 0.16s, validation: 0.01s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita-notifications" at "2026-12-28T20:20:51.058392Z"
-[Licensing::Module] Connected to LicensingClient (PId: 15306, launch time: 0.00, total connection time: 0.17s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-nita" (connect: 0.25s, validation: 0.03s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita-notifications" at "2026-12-31T18:55:24.12431Z"
+[Licensing::Module] Connected to LicensingClient (PId: 27053, launch time: 0.01, total connection time: 0.28s)
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -90,10 +90,10 @@ Input System module state changed to: Initialized.
   Product: Unity Personal
   Type: Assigned
   Expiration: Unlimited
-[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
 [Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 0.19s
-[Package Manager] Connected to IPC stream "Upm-15284" after 0.4 seconds.
+[Licensing::Module] Licensing Background thread has ended after 0.43s
+[Package Manager] Connected to IPC stream "Upm-27032" after 0.9 seconds.
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 [Physics::Module] Selected backend.
@@ -102,8 +102,7 @@ Library Redirect Path: Library/
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
-Artifact Garbage Collection - Removed 1 unused hashed content files
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Initialize engine version: 6000.3.31f1 (52445af23368)
 [Subsystems] Discovering subsystems at path /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Resources/UnitySubsystems
@@ -118,7 +117,7 @@ Initialize mono
 Mono path[0] = '/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Managed'
 Mono path[1] = '/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
 Mono config path = '/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56284
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56032
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 ImportWorker Server TCP listen port: 0
@@ -127,43 +126,43 @@ Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
-Registered in 0.003653 seconds.
-- Loaded All Assemblies, in  1.955 seconds
+Registered in 0.009400 seconds.
+- Loaded All Assemblies, in  3.103 seconds
 Native extension for LinuxStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
 [Licensing::Client] Successfully resolved entitlement details
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  2.500 seconds
-Domain Reload Profiling: 4455ms
-	BeginReloadAssembly (1255ms)
+- Finished resetting the current domain, in  3.246 seconds
+Domain Reload Profiling: 6348ms
+	BeginReloadAssembly (1615ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (0ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (13ms)
-	RebuildCommonClasses (121ms)
-	RebuildNativeTypeToScriptingClass (22ms)
-	initialDomainReloadingComplete (135ms)
-	LoadAllAssembliesAndSetupDomain (420ms)
-		LoadAssemblies (1269ms)
+		CreateAndSetChildDomain (19ms)
+	RebuildCommonClasses (216ms)
+	RebuildNativeTypeToScriptingClass (64ms)
+	initialDomainReloadingComplete (252ms)
+	LoadAllAssembliesAndSetupDomain (955ms)
+		LoadAssemblies (1623ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (388ms)
-			TypeCache.Refresh (384ms)
-				TypeCache.ScanAssembly (351ms)
+		AnalyzeDomain (914ms)
+			TypeCache.Refresh (908ms)
+				TypeCache.ScanAssembly (850ms)
 			BuildScriptInfoCaches (0ms)
-			ResolveRequiredComponents (1ms)
-	FinalizeReload (2501ms)
+			ResolveRequiredComponents (2ms)
+	FinalizeReload (3248ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (2419ms)
+		SetupLoadedEditorAssemblies (3023ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (117ms)
-			SetLoadedEditorAssemblies (8ms)
-			BeforeProcessingInitializeOnLoad (202ms)
-			ProcessInitializeOnLoadAttributes (358ms)
-			ProcessInitializeOnLoadMethodAttributes (1733ms)
+			InitializePlatformSupportModulesInManaged (209ms)
+			SetLoadedEditorAssemblies (12ms)
+			BeforeProcessingInitializeOnLoad (237ms)
+			ProcessInitializeOnLoadAttributes (389ms)
+			ProcessInitializeOnLoadMethodAttributes (2176ms)
 			AfterProcessingInitializeOnLoad (0ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
@@ -186,7 +185,7 @@ Application.AssetDatabase Initial Refresh Start
     com.unity.modules.hierarchycore@1.0.0 (location: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/PackageCache/com.unity.modules.hierarchycore)
     com.unity.modules.physics@1.0.0 (location: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/PackageCache/com.unity.modules.physics)
 [Subsystems] No new subsystems found in resolved package list.
-[Package Manager] Done registering packages in 0.00 seconds
+[Package Manager] Done registering packages in 0.01 seconds
 [ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
 [40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://unix:/tmp/ilpp.sock-18f7536dcd3406eae306be0ddb71e731
@@ -203,197 +202,258 @@ Application.AssetDatabase Initial Refresh Start
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 69.8230ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 210.2750ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 2s204ms
-[151/157    2s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
-[155/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
-[156/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
-*** Tundra build success (2.17 seconds), 3 items updated, 157 evaluated
-Total cache size 4886000
-AssetDatabase: script compilation time: 2.819943s
-Total cache size after purge 4886000, took 00:00:00.0160890
+ExitCode: 0 Duration: 10s
+[BUSY       6s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
+[151/157    8s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets/Scripts/JourneyOfDustScene.cs(300,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(333,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(313,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
+[152/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[153/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[154/157    1s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[155/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[156/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+*** Tundra build success (10.13 seconds), 6 items updated, 157 evaluated
+Assets/Scripts/JourneyOfDustScene.cs(300,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(333,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(313,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
+AssetDatabase: script compilation time: 12.132346s
 Begin MonoManager ReloadAssembly
-- Loaded All Assemblies, in  0.515 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Total cache size 42126460
+Total cache size after purge 42126460, took 00:00:00.2083652
+- Loaded All Assemblies, in  1.192 seconds
+Refreshing native plugins compatible for Editor in 0.21 ms, found 0 plugins.
 Native extension for LinuxStandalone target not found
 Native extension for WebGL target not found
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.733 seconds
-Domain Reload Profiling: 1248ms
-	BeginReloadAssembly (287ms)
+- Finished resetting the current domain, in  2.226 seconds
+Domain Reload Profiling: 3418ms
+	BeginReloadAssembly (824ms)
 		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (23ms)
+		DisableScriptedObjects (107ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (77ms)
-	RebuildCommonClasses (58ms)
-	RebuildNativeTypeToScriptingClass (15ms)
-	initialDomainReloadingComplete (37ms)
-	LoadAllAssembliesAndSetupDomain (118ms)
-		LoadAssemblies (213ms)
+		CreateAndSetChildDomain (254ms)
+	RebuildCommonClasses (174ms)
+	RebuildNativeTypeToScriptingClass (45ms)
+	initialDomainReloadingComplete (105ms)
+	LoadAllAssembliesAndSetupDomain (44ms)
+		LoadAssemblies (281ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (20ms)
-			TypeCache.Refresh (15ms)
-				TypeCache.ScanAssembly (0ms)
-			BuildScriptInfoCaches (1ms)
-			ResolveRequiredComponents (1ms)
-	FinalizeReload (734ms)
+		AnalyzeDomain (30ms)
+			TypeCache.Refresh (19ms)
+				TypeCache.ScanAssembly (2ms)
+			BuildScriptInfoCaches (2ms)
+			ResolveRequiredComponents (2ms)
+	FinalizeReload (2227ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (498ms)
+		SetupLoadedEditorAssemblies (1481ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (47ms)
-			SetLoadedEditorAssemblies (8ms)
-			BeforeProcessingInitializeOnLoad (169ms)
-			ProcessInitializeOnLoadAttributes (182ms)
-			ProcessInitializeOnLoadMethodAttributes (85ms)
-			AfterProcessingInitializeOnLoad (7ms)
+			InitializePlatformSupportModulesInManaged (137ms)
+			SetLoadedEditorAssemblies (31ms)
+			BeforeProcessingInitializeOnLoad (584ms)
+			ProcessInitializeOnLoadAttributes (506ms)
+			ProcessInitializeOnLoadMethodAttributes (202ms)
+			AfterProcessingInitializeOnLoad (20ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (29ms)
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+		AwakeInstancesAfterBackupRestoration (116ms)
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=cad0e3644e673723181415e977881dff): Total: 4.473 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=62a1ffc698253bf3abcbb159539487ef): Total: 16.591 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=918 ms
-		Asset DB Callback time: managed=114 ms, native=91 ms
-		Scripting: domain reloads=1, domain reload time=516 ms, compile time=2823 ms, other=7 ms
-		Project Asset Count: scripts=51, non-scripts=68
+		Asset DB Process Time: managed=0 ms, native=2845 ms
+		Asset DB Callback time: managed=331 ms, native=46 ms
+		Scripting: domain reloads=1, domain reload time=1203 ms, compile time=12143 ms, other=21 ms
+		Project Asset Count: scripts=55, non-scripts=90
 		Asset File Changes: new=0, changed=1, moved=0, deleted=0
 		Scan Filter Count: 1
-	InvokeCustomDependenciesCallbacks: 0.003ms
-	InvokePackagesCallback: 81.387ms
-	ApplyChangesToAssetFolders: 0.219ms
-	Scan: 65.571ms
-	OnSourceAssetsModified: 0.935ms
-	CategorizeAssetsWithTransientArtifact: 0.069ms
-	ProcessAssetsWithTransientArtifactChanges: 0.758ms
-	CategorizeAssets: 0.712ms
-	ImportOutOfDateAssets: 737.313ms (-2088.768ms without children)
-		CompileScripts: 2822.927ms
-		ReloadNativeAssets: 0.000ms
-		UnloadImportedAssets: 2.927ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.032ms
-		InitializingProgressBar: 0.000ms
-		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
-		OnDemandSchedulerStart: 0.195ms
-	PostProcessAllAssets: 123.901ms
-	Hotreload: 0.825ms
+	InvokeCustomDependenciesCallbacks: 0.006ms
+	InvokePackagesCallback: 42.812ms
+	ApplyChangesToAssetFolders: 0.386ms
+	Scan: 264.544ms
+	OnSourceAssetsModified: 5.724ms
+	CategorizeAssetsWithTransientArtifact: 0.282ms
+	ProcessAssetsWithTransientArtifactChanges: 3.067ms
+	CategorizeAssets: 2.661ms
+	ImportOutOfDateAssets: 2240.673ms (-9913.117ms without children)
+		CompileScripts: 12143.185ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 9.916ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.107ms
+		InitializingProgressBar: 0.001ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.580ms
+	PostProcessAllAssets: 329.849ms
+	Hotreload: 1.425ms
 	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
-	UnloadStreamsBegin: 1.672ms
-	PersistCurrentRevisions: 0.005ms
-	UnloadStreamsEnd: 0.001ms
-	GenerateScriptTypeHashes: 0.001ms
-	Untracked: 3459.199ms
+	UnloadStreamsBegin: 5.008ms
+	PersistCurrentRevisions: 0.024ms
+	UnloadStreamsEnd: 0.002ms
+	GenerateScriptTypeHashes: 0.006ms
+	Untracked: 13694.115ms
 
 Application.AssetDatabase Initial Refresh End
-Scanning for USB devices : 8.274ms
+Scanning for USB devices : 7.164ms
 Initializing Unity extensions:
 UpdateMenuTitleForLanguage: 10
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-UnityDesktop
 Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 16 unused Assets / (386.6 KB). Loaded Objects now: 648.
-Memory consumption went from 81.4 MB to 81.0 MB.
-Total: 11.468863 ms (FindLiveObjects: 0.077254 ms CreateObjectMapping: 0.007562 ms MarkObjects: 11.133559 ms  DeleteObjects: 0.248159 ms)
+Unloading 17 unused Assets / (386.5 KB). Loaded Objects now: 649.
+Memory consumption went from 81.9 MB to 81.5 MB.
+Total: 28.035956 ms (FindLiveObjects: 0.095148 ms CreateObjectMapping: 0.012149 ms MarkObjects: 27.349211 ms  DeleteObjects: 0.576901 ms)
 
-Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'e08230e4031672059bfff4ce70335c24') in 0.024923552 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'e08230e4031672059bfff4ce70335c24') in 0.073461246 seconds
+Refreshing native plugins compatible for Editor in 2.10 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=7d2e03ba2607e171aa61cd1f76c75fc0): Total: 0.039 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'e08230e4031672059bfff4ce70335c24') in 0.005643226 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=832cfea57b3c6d8379e597a1f696cccc): Total: 0.127 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'e08230e4031672059bfff4ce70335c24') in 0.024390104 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=ef91accaeb9fe1a08aa62f0a0eb134b4): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: '37a16596eac744d2bad9c858bd44cc8d') in 0.005459742 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=e883b428feca562dc94c781e277f3ac2): Total: 0.052 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: '37a16596eac744d2bad9c858bd44cc8d') in 0.018756669 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=f5dc49fd8e40aeb2a92b290db1833fd3): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: '37a16596eac744d2bad9c858bd44cc8d') in 0.007354966 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=4bf4e5c533d9483179428f9767d7deb3): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: '37a16596eac744d2bad9c858bd44cc8d') in 0.019626474 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=1ebc25a2cd826dc2cb8461b5a0ae4400): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: 'fdf1af4a5067ded882dea00b26eb64e1') in 0.005664889 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=c4ca8b7d1a2e55a74a55e3889f22b497): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: 'fdf1af4a5067ded882dea00b26eb64e1') in 0.025551812 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=189297ed5b2545c76aea481d780529e6): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: 'fdf1af4a5067ded882dea00b26eb64e1') in 0.005489362 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=db3ef0eb9f4db8aa0aa7719ef08c8c65): Total: 0.045 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: 'fdf1af4a5067ded882dea00b26eb64e1') in 0.018519787 seconds
+Refreshing native plugins compatible for Editor in 0.19 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=2ff00c0590a63210db38ebf866cce4e7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '80f7176df1f3b9c9a82e754ca6e56bf9') in 0.005682295 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=591b2de8df3a64f12ae3b46a90eb7190): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '80f7176df1f3b9c9a82e754ca6e56bf9') in 0.020639642 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=57ea7d80298ae0140a3763d7e2371351): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '80f7176df1f3b9c9a82e754ca6e56bf9') in 0.005755217 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=f23a4e229c5e8e8758bf6240ee2fd2ec): Total: 0.046 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '80f7176df1f3b9c9a82e754ca6e56bf9') in 0.023466096 seconds
+Refreshing native plugins compatible for Editor in 0.22 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=e6f34d9d8f55ae6e7ade52f7e13554d9): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '05afee1062aae37832668ec680971725') in 0.005319745 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=f9337fa45d57160e69da8c76e17cc589): Total: 0.062 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '05afee1062aae37832668ec680971725') in 0.020376238 seconds
+Refreshing native plugins compatible for Editor in 0.15 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=442010637db431b55951723226a012d7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '05afee1062aae37832668ec680971725') in 0.005633031 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=cb8e69ba1226ecae5a1c6431adbc1a49): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '05afee1062aae37832668ec680971725') in 0.030156244 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=cfbb05a28eaf42903a869a5796fc0338): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
-Asset Pipeline Refresh (id=ba2736bb6d573551581921c42406654a): Total: 0.009 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Scrub.mat using Guid(2040a70f6d13eb3fbad6335b2d79c28d) (NativeFormatImporter) -> (artifact id: '03f7aeeb8cd4e91608da760109aa38bd') in 0.001334691 seconds
-Start importing Assets/Resources/Materials/Backdrop.mat using Guid(803291e8f304accd6a611826439944b3) (NativeFormatImporter) -> (artifact id: 'e868069a9b172bcb0697865d9ac183cb') in 0.001542446 seconds
-Start importing Assets/Resources/Materials/FruitRed.mat using Guid(907d92bdb4c248060910dddb4334ef39) (NativeFormatImporter) -> (artifact id: '7f41ca4f68014c8cc097be525de33671') in 0.002237735 seconds
-Start importing Assets/Resources/Materials/GoatPatch.mat using Guid(21d05789d315938729fec8022462261c) (NativeFormatImporter) -> (artifact id: 'e460f9b57dbcabd4467f1e2308f4ab6c') in 0.00214071 seconds
-Start importing Assets/Resources/Materials/Tire.mat using Guid(e1a06a1e964088f26ace6b5a1bcb530a) (NativeFormatImporter) -> (artifact id: '32b5f60b70750a667525a309731ecca3') in 0.00129112 seconds
-Start importing Assets/Resources/Materials/VehicleBody.mat using Guid(222c0a68730cd7c84bb3b070910e3dbd) (NativeFormatImporter) -> (artifact id: '567df31dc546f34b2b07f2adbe8c9e9b') in 0.000888104 seconds
-Start importing Assets/Resources/Materials/Glass.mat using Guid(b2a510f176ae5f29e9325ffbe9fb4700) (NativeFormatImporter) -> (artifact id: '6a633aeb56458b8ea881289c57e3aded') in 0.000856621 seconds
-Start importing Assets/Resources/Materials/GoatCoat.mat using Guid(b21aef762eef03db4a68d026cf559c7d) (NativeFormatImporter) -> (artifact id: 'ff3a23b0e2c7b11275276fd19e31dafe') in 0.000883761 seconds
-Start importing Assets/Resources/Materials/LitSand.mat using Guid(23a159759cc63ef07bc071e772f104c0) (NativeFormatImporter) -> (artifact id: 'f0874132c88e1de40e749030756f63c4') in 0.001003559 seconds
-Start importing Assets/Resources/Materials/FruitYellow.mat using Guid(83287f80d98b1e2bf9af9c9d660f902e) (NativeFormatImporter) -> (artifact id: 'ed3dba7fff1e6226618ffa001eb63420') in 0.001094898 seconds
-Start importing Assets/Resources/Materials/FruitDate.mat using Guid(93342e5b48f96b39cb3217e54241c6e9) (NativeFormatImporter) -> (artifact id: '6134f734cb172ee0b6e85a5b9d4519a0') in 0.001000454 seconds
-Start importing Assets/Resources/Materials/RoadSignFace.mat using Guid(f3bda9437e76dfd6fa58db3912ea1b15) (NativeFormatImporter) -> (artifact id: 'c4be93cf7609329184dbffa6b00c6688') in 0.000957069 seconds
-Start importing Assets/Resources/Materials/Roof.mat using Guid(34118396fa8ff1966b86f7d7ea564e39) (NativeFormatImporter) -> (artifact id: 'dfee0711a1e5337014b1b33eb04b7ab6') in 0.001202896 seconds
-Start importing Assets/Resources/Materials/HouseWall.mat using Guid(94ef0a4d2dc0a262994f250cd0b65a94) (NativeFormatImporter) -> (artifact id: '630217f79b0d1502365fed84733f6b40') in 0.001088855 seconds
-Start importing Assets/Resources/Materials/Cheek.mat using Guid(e4844d57edf7a8a33a23271378e2e3d0) (NativeFormatImporter) -> (artifact id: 'd72fe0bf1d7ed3ffe00dff14086ab5db') in 0.001716604 seconds
-Start importing Assets/Resources/Materials/RobeRust.mat using Guid(45731f692e2a9480fb77ec37225753ce) (NativeFormatImporter) -> (artifact id: 'b9c0f4f126afa64bebeec5129f83b532') in 0.00169113 seconds
-Start importing Assets/Resources/Materials/Stem.mat using Guid(45a6fbd811653ddfb8b65338465ea463) (NativeFormatImporter) -> (artifact id: 'd20e533ce6c5377039823f9af4ee9fa4') in 0.001496589 seconds
-Start importing Assets/Resources/Materials/RobeTeal.mat using Guid(552ee9cd47d1c1985a977689de809ee4) (NativeFormatImporter) -> (artifact id: '8d1baa2bfb8bc71a9f4a4c529eb2fcd2') in 0.000907696 seconds
-Start importing Assets/Resources/Materials/CamelCoat.mat using Guid(a58975a1592f49670a2d2a1ca81ad0a9) (NativeFormatImporter) -> (artifact id: 'ea952f7fa3b172ff9348ff0c8433f5e2') in 0.000974198 seconds
-Start importing Assets/Resources/Materials/FruitOrange.mat using Guid(f582e03b61172c93e94b3942f11ae5bd) (NativeFormatImporter) -> (artifact id: '99ab402b6e40c0f0fa225e9d10c6846c') in 0.00084799 seconds
-Start importing Assets/Resources/Materials/RoadPaint.mat using Guid(d641993a5ac7088f9b28bf107c5f5eab) (NativeFormatImporter) -> (artifact id: 'bd844acfdc42fc85a2ebb333f76d9f70') in 0.000846157 seconds
-Start importing Assets/Resources/Materials/CamelHump.mat using Guid(07c5ade95690d2858a93fecba0996b3b) (NativeFormatImporter) -> (artifact id: '2cefd48a5344861846d2869a6581618b') in 0.000968428 seconds
-Start importing Assets/Resources/Materials/Dark.mat using Guid(f7615805c831f1b34a8ad4f65fcc4a13) (NativeFormatImporter) -> (artifact id: '6adcef68e0a2dfc86c8038b962ebfcab') in 0.000848173 seconds
-Start importing Assets/Resources/Materials/GalvanizedSteel.mat using Guid(38e761db36f28e27cad63294fe0a3ce8) (NativeFormatImporter) -> (artifact id: '41227a321c707283b7e21c9df3172d90') in 0.000913183 seconds
-Start importing Assets/Resources/Materials/SunsetSkybox.mat using Guid(298e844e4cb5b283883ca1f2c67f31a7) (NativeFormatImporter) -> (artifact id: '5d14ddd673fa323fa0916619cbe7e4e2') in 0.000851875 seconds
-Start importing Assets/Resources/Materials/AnimalEye.mat using Guid(e9299136f11b4b87686a03c468ad1b65) (NativeFormatImporter) -> (artifact id: '340dc4673aad4f7ff60a85592d6720e0') in 0.001279583 seconds
-Start importing Assets/Resources/Materials/PalmLeaf.mat using Guid(f91dc3c945aec2ffdbc48004e64ede5e) (NativeFormatImporter) -> (artifact id: '7abbf0de48f39a33227ef47d9bc3cf49') in 0.001076783 seconds
-Start importing Assets/Resources/Materials/RobeCream.mat using Guid(1a0518ed358a62ccea3465f855efd56c) (NativeFormatImporter) -> (artifact id: '1a26a76ac58dcc4c361d40e82081136f') in 0.002462977 seconds
-Start importing Assets/Resources/Materials/PalmTrunk.mat using Guid(7a061b9fda296752bad0ea31516204fe) (NativeFormatImporter) -> (artifact id: 'e350b50b942e47f234189cb00b57f177') in 0.001601105 seconds
-Start importing Assets/Resources/Materials/Sand.mat using Guid(0bf0afd95bbc04b61b81c050c1b703a4) (NativeFormatImporter) -> (artifact id: 'cd9e0d7bf9cc558a52c2556c2833e2b4') in 0.001022207 seconds
-Start importing Assets/Resources/Materials/FruitGreen.mat using Guid(4b4db1af44aecb9eb8cd304fe61ce331) (NativeFormatImporter) -> (artifact id: 'e6223c3da89a491e1b42aea2c92cde1c') in 0.00082611 seconds
-Start importing Assets/Resources/Materials/Skin.mat using Guid(fb2c1032fdd08035ab22cafcd527f7a1) (NativeFormatImporter) -> (artifact id: 'c59fd2b6f8a0205c7b53da46325bf6e7') in 0.000840526 seconds
-Start importing Assets/Resources/Materials/Hoof.mat using Guid(3c6042323a2693d9c8cbbb53d4b4fe1a) (NativeFormatImporter) -> (artifact id: '0224955750cfedd459fff25cfefef7b6') in 0.000950996 seconds
-Start importing Assets/Resources/Materials/VillageDirt.mat using Guid(5cae7560cdc4fb21db8cb225d97b5888) (NativeFormatImporter) -> (artifact id: '5913ba98460011312ccb5aa01e7c5256') in 0.000929513 seconds
-Start importing Assets/Resources/Materials/Headlight.mat using Guid(3daee93df3361f0abb501af8de7b8161) (NativeFormatImporter) -> (artifact id: 'db0163063ea1e4934a4cfae551505b08') in 0.000870884 seconds
-Start importing Assets/Resources/Materials/Road.mat using Guid(5d62bcd711e5dd551aec6d8737e0315c) (NativeFormatImporter) -> (artifact id: '10f6377623ab3328e24f3e3cf300f55f') in 0.000992279 seconds
-Start importing Assets/Resources/Materials/ScarfGold.mat using Guid(9d7c6d930a953a8d3ae8b4102d8bf08a) (NativeFormatImporter) -> (artifact id: 'dc0695d70590dbcd3a736a893238bdfa') in 0.000846091 seconds
-Start importing Assets/Resources/Materials/RobeBlue.mat using Guid(bd2a4b9856f639290b78cb5ebecd92ed) (NativeFormatImporter) -> (artifact id: '9ee9c805bb514c73039d6860b681f0cb') in 0.001092064 seconds
-Start importing Assets/Resources/Materials/EyeWhite.mat using Guid(ed45f8f79100d6c94879dd496bd83670) (NativeFormatImporter) -> (artifact id: 'e026aed8320b5efed835184c11acc7a5') in 0.001080354 seconds
-Start importing Assets/Resources/Materials/Rock.mat using Guid(3ec4bd4cbb6c4ac5fa9d7b58a6e17b6a) (NativeFormatImporter) -> (artifact id: '8e80bfbbd5ed6037c8a2b744257020c2') in 0.002139278 seconds
-Start importing Assets/Resources/Materials/TailLight.mat using Guid(be044c5800cc9b900b0fb1d7c66c9940) (NativeFormatImporter) -> (artifact id: '0ad3f6a36119e409746ceb03c6fa769e') in 0.001939458 seconds
-Start importing Assets/Resources/Materials/RoadSignBorder.mat using Guid(eef99b064f6438c6c92fe49250b60c28) (NativeFormatImporter) -> (artifact id: '2f713f2697ccb3b27d629f1bbfe6c34e') in 0.001090604 seconds
-Start importing Assets/Resources/Materials/CropLeaf.mat using Guid(1fbd51fc116c7b21196a301683cc5a9d) (NativeFormatImporter) -> (artifact id: '7e2e2d9d23717ba8dc2b6b3f933f2dd4') in 0.000887343 seconds
-Start importing Assets/Resources/Materials/IrrigationWater.mat using Guid(6f47a831b4f5a26309a6a58e392db158) (NativeFormatImporter) -> (artifact id: '342b0436e6fafb916fd0ba381989de24') in 0.000842964 seconds
-Start importing Assets/Resources/Materials/WarmMetal.mat using Guid(bf5a34e8bf5cd9af0bfc469293397248) (NativeFormatImporter) -> (artifact id: 'bff4bb94f20c04d538dced0cf201962f') in 0.000824229 seconds
-Start importing Assets/Resources/Materials/CropSoil.mat using Guid(df5e8e1c72fbf3e498d6c13ff958045a) (NativeFormatImporter) -> (artifact id: '26d202a33ce023d60a2011da8cf31d68') in 0.000845931 seconds
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=87f4813da3b33f9adab0a305797db798): Total: 0.051 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinAlbedo.png using Guid(50c5f6a75878ddef6a0f4261c5248dff) (TextureImporter) -> (artifact id: '3030e9f653cd0c57ce64f7a44811d176') in 0.022563319 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=2f926cb634c14b00aa3b277c268b513c): Total: 0.075 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=fd25507af4ec6ea74ace2579efa6983f): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinAlbedo.png using Guid(50c5f6a75878ddef6a0f4261c5248dff) (TextureImporter) -> (artifact id: '3030e9f653cd0c57ce64f7a44811d176') in 0.022358474 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ee97ff6e6ea72d1c08e33bd210bedab6): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinNormal.png using Guid(e48cbe00417de0c399cb7c544ce5e161) (TextureImporter) -> (artifact id: 'd402bce1fc4fe3da3b03379895298042') in 0.018318742 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=466afbafad7cd0ea0a81b9001d559af0): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinNormal.png using Guid(e48cbe00417de0c399cb7c544ce5e161) (TextureImporter) -> (artifact id: 'd402bce1fc4fe3da3b03379895298042') in 0.019493762 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c83d96ada2ec40c4596dbbab96d2134f): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricAlbedo.png using Guid(fd0d79ab1a1c0b8b2a40af714451c0a5) (TextureImporter) -> (artifact id: '382060245a714214b6f7c71ac9540612') in 0.024059128 seconds
+Refreshing native plugins compatible for Editor in 0.16 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=18c3194d617cac5e295b8f05dff88fb8): Total: 0.042 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricAlbedo.png using Guid(fd0d79ab1a1c0b8b2a40af714451c0a5) (TextureImporter) -> (artifact id: '382060245a714214b6f7c71ac9540612') in 0.018467342 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cd52c7bcfb679a238b924e5ffaff9e6a): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricNormal.png using Guid(854d50eb15752267b971d84078d84bd3) (TextureImporter) -> (artifact id: 'f894ac94e18eb8d894527bc10578acc2') in 0.018723538 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=aceb31c71b6f6bf098e86a15456d8d72): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricNormal.png using Guid(854d50eb15752267b971d84078d84bd3) (TextureImporter) -> (artifact id: 'f894ac94e18eb8d894527bc10578acc2') in 0.01738969 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dc69b33ab4f020568a7d58885ec9262b): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairAlbedo.png using Guid(d363f77eb8446349eb5cf13054b09b7c) (TextureImporter) -> (artifact id: '21f6ad8e6edb2d78ebffb007896f6c99') in 0.020484388 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=72460c856b0d459da8bea4dab98c543d): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairAlbedo.png using Guid(d363f77eb8446349eb5cf13054b09b7c) (TextureImporter) -> (artifact id: '21f6ad8e6edb2d78ebffb007896f6c99') in 0.021322069 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f8a6dcaf7897ad90db2bab3fb031c491): Total: 0.038 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairNormal.png using Guid(766249a414066230e8a058113dfdd377) (TextureImporter) -> (artifact id: '35a21394832380cfe2aa5d1274d8e83f') in 0.018355478 seconds
+Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e471b6ffea1a49d0ab314d7ca6096619): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairNormal.png using Guid(766249a414066230e8a058113dfdd377) (TextureImporter) -> (artifact id: '35a21394832380cfe2aa5d1274d8e83f') in 0.020469934 seconds
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=47caa886fa53cff53a13b0a7d259f5e6): Total: 0.040 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler after 0.54 seconds
+Asset Pipeline Refresh (id=1d134ed29d27f777d97df79a3e697d47): Total: 0.035 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Scrub.mat using Guid(2040a70f6d13eb3fbad6335b2d79c28d) (NativeFormatImporter) -> (artifact id: '03f7aeeb8cd4e91608da760109aa38bd') in 0.004769273 seconds
+Start importing Assets/Resources/Materials/Lip.mat using Guid(6035f16f07b17db9491cc83995bb5b59) (NativeFormatImporter) -> (artifact id: '885b6d73eec866f081c86b927fd22a71') in 0.003681703 seconds
+Start importing Assets/Resources/Materials/Backdrop.mat using Guid(803291e8f304accd6a611826439944b3) (NativeFormatImporter) -> (artifact id: 'e868069a9b172bcb0697865d9ac183cb') in 0.003439427 seconds
+Start importing Assets/Resources/Materials/FruitRed.mat using Guid(907d92bdb4c248060910dddb4334ef39) (NativeFormatImporter) -> (artifact id: '7f41ca4f68014c8cc097be525de33671') in 0.002492213 seconds
+Start importing Assets/Resources/Materials/GoatPatch.mat using Guid(21d05789d315938729fec8022462261c) (NativeFormatImporter) -> (artifact id: 'e460f9b57dbcabd4467f1e2308f4ab6c') in 0.003432576 seconds
+Start importing Assets/Resources/Materials/Tire.mat using Guid(e1a06a1e964088f26ace6b5a1bcb530a) (NativeFormatImporter) -> (artifact id: '32b5f60b70750a667525a309731ecca3') in 0.003563188 seconds
+Start importing Assets/Resources/Materials/VehicleBody.mat using Guid(222c0a68730cd7c84bb3b070910e3dbd) (NativeFormatImporter) -> (artifact id: '567df31dc546f34b2b07f2adbe8c9e9b') in 0.003331952 seconds
+Start importing Assets/Resources/Materials/Glass.mat using Guid(b2a510f176ae5f29e9325ffbe9fb4700) (NativeFormatImporter) -> (artifact id: '6a633aeb56458b8ea881289c57e3aded') in 0.003346189 seconds
+Start importing Assets/Resources/Materials/GoatCoat.mat using Guid(b21aef762eef03db4a68d026cf559c7d) (NativeFormatImporter) -> (artifact id: 'ff3a23b0e2c7b11275276fd19e31dafe') in 0.003788591 seconds
+Start importing Assets/Resources/Materials/LitSand.mat using Guid(23a159759cc63ef07bc071e772f104c0) (NativeFormatImporter) -> (artifact id: 'f0874132c88e1de40e749030756f63c4') in 0.003469954 seconds
+Start importing Assets/Resources/Materials/FruitYellow.mat using Guid(83287f80d98b1e2bf9af9c9d660f902e) (NativeFormatImporter) -> (artifact id: 'ed3dba7fff1e6226618ffa001eb63420') in 0.003456009 seconds
+Start importing Assets/Resources/Materials/FruitDate.mat using Guid(93342e5b48f96b39cb3217e54241c6e9) (NativeFormatImporter) -> (artifact id: '6134f734cb172ee0b6e85a5b9d4519a0') in 0.003451915 seconds
+Start importing Assets/Resources/Materials/RoadSignFace.mat using Guid(f3bda9437e76dfd6fa58db3912ea1b15) (NativeFormatImporter) -> (artifact id: 'c4be93cf7609329184dbffa6b00c6688') in 0.003312674 seconds
+Start importing Assets/Resources/Materials/Roof.mat using Guid(34118396fa8ff1966b86f7d7ea564e39) (NativeFormatImporter) -> (artifact id: 'dfee0711a1e5337014b1b33eb04b7ab6') in 0.00354249 seconds
+Start importing Assets/Resources/Materials/HouseWall.mat using Guid(94ef0a4d2dc0a262994f250cd0b65a94) (NativeFormatImporter) -> (artifact id: '630217f79b0d1502365fed84733f6b40') in 0.00331391 seconds
+Start importing Assets/Resources/Materials/Cheek.mat using Guid(e4844d57edf7a8a33a23271378e2e3d0) (NativeFormatImporter) -> (artifact id: 'd72fe0bf1d7ed3ffe00dff14086ab5db') in 0.003385054 seconds
+Start importing Assets/Resources/Materials/RobeRust.mat using Guid(45731f692e2a9480fb77ec37225753ce) (NativeFormatImporter) -> (artifact id: '93876a5f9d53e49857b9b63a13839c36') in 0.0044199 seconds
+Start importing Assets/Resources/Materials/Stem.mat using Guid(45a6fbd811653ddfb8b65338465ea463) (NativeFormatImporter) -> (artifact id: 'd20e533ce6c5377039823f9af4ee9fa4') in 0.003447979 seconds
+Start importing Assets/Resources/Materials/RobeTeal.mat using Guid(552ee9cd47d1c1985a977689de809ee4) (NativeFormatImporter) -> (artifact id: 'b2f294f72f7ab8df7bdf00a389a9012f') in 0.003539863 seconds
+Start importing Assets/Resources/Materials/CamelCoat.mat using Guid(a58975a1592f49670a2d2a1ca81ad0a9) (NativeFormatImporter) -> (artifact id: 'ea952f7fa3b172ff9348ff0c8433f5e2') in 0.003324097 seconds
+Start importing Assets/Resources/Materials/FruitOrange.mat using Guid(f582e03b61172c93e94b3942f11ae5bd) (NativeFormatImporter) -> (artifact id: '99ab402b6e40c0f0fa225e9d10c6846c') in 0.003330627 seconds
+Start importing Assets/Resources/Materials/RoadPaint.mat using Guid(d641993a5ac7088f9b28bf107c5f5eab) (NativeFormatImporter) -> (artifact id: 'bd844acfdc42fc85a2ebb333f76d9f70') in 0.003509721 seconds
+Start importing Assets/Resources/Materials/CamelHump.mat using Guid(07c5ade95690d2858a93fecba0996b3b) (NativeFormatImporter) -> (artifact id: '2cefd48a5344861846d2869a6581618b') in 0.003319668 seconds
+Start importing Assets/Resources/Materials/Dark.mat using Guid(f7615805c831f1b34a8ad4f65fcc4a13) (NativeFormatImporter) -> (artifact id: '6adcef68e0a2dfc86c8038b962ebfcab') in 0.005657547 seconds
+Start importing Assets/Resources/Materials/Iris.mat using Guid(f76e3fe36dc49294baed55644e811d6c) (NativeFormatImporter) -> (artifact id: '213a6350c2ba7a7942d2ba689104340d') in 0.003405754 seconds
+Start importing Assets/Resources/Materials/GalvanizedSteel.mat using Guid(38e761db36f28e27cad63294fe0a3ce8) (NativeFormatImporter) -> (artifact id: '41227a321c707283b7e21c9df3172d90') in 0.003156428 seconds
+Start importing Assets/Resources/Materials/SunsetSkybox.mat using Guid(298e844e4cb5b283883ca1f2c67f31a7) (NativeFormatImporter) -> (artifact id: '5d14ddd673fa323fa0916619cbe7e4e2') in 0.003432843 seconds
+Start importing Assets/Resources/Materials/AnimalEye.mat using Guid(e9299136f11b4b87686a03c468ad1b65) (NativeFormatImporter) -> (artifact id: '92467eee811297cac930fa2f31a23015') in 0.003387074 seconds
+Start importing Assets/Resources/Materials/PalmLeaf.mat using Guid(f91dc3c945aec2ffdbc48004e64ede5e) (NativeFormatImporter) -> (artifact id: '7abbf0de48f39a33227ef47d9bc3cf49') in 0.003305119 seconds
+Start importing Assets/Resources/Materials/RobeCream.mat using Guid(1a0518ed358a62ccea3465f855efd56c) (NativeFormatImporter) -> (artifact id: 'cbde62dba5b9f0c729e7eafb75449697') in 0.003493368 seconds
+Start importing Assets/Resources/Materials/PalmTrunk.mat using Guid(7a061b9fda296752bad0ea31516204fe) (NativeFormatImporter) -> (artifact id: 'e350b50b942e47f234189cb00b57f177') in 0.003508352 seconds
+Start importing Assets/Resources/Materials/Sand.mat using Guid(0bf0afd95bbc04b61b81c050c1b703a4) (NativeFormatImporter) -> (artifact id: 'cd9e0d7bf9cc558a52c2556c2833e2b4') in 0.003183258 seconds
+Start importing Assets/Resources/Materials/FruitGreen.mat using Guid(4b4db1af44aecb9eb8cd304fe61ce331) (NativeFormatImporter) -> (artifact id: 'e6223c3da89a491e1b42aea2c92cde1c') in 0.003730978 seconds
+Start importing Assets/Resources/Materials/Skin.mat using Guid(fb2c1032fdd08035ab22cafcd527f7a1) (NativeFormatImporter) -> (artifact id: '7103bdc814c563986ae87890a664fb8e') in 0.003462825 seconds
+Start importing Assets/Resources/Materials/Hoof.mat using Guid(3c6042323a2693d9c8cbbb53d4b4fe1a) (NativeFormatImporter) -> (artifact id: '0224955750cfedd459fff25cfefef7b6') in 0.003405807 seconds
+Start importing Assets/Resources/Materials/VillageDirt.mat using Guid(5cae7560cdc4fb21db8cb225d97b5888) (NativeFormatImporter) -> (artifact id: '5913ba98460011312ccb5aa01e7c5256') in 0.003316482 seconds
+Start importing Assets/Resources/Materials/Headlight.mat using Guid(3daee93df3361f0abb501af8de7b8161) (NativeFormatImporter) -> (artifact id: 'db0163063ea1e4934a4cfae551505b08') in 0.003464064 seconds
+Start importing Assets/Resources/Materials/Road.mat using Guid(5d62bcd711e5dd551aec6d8737e0315c) (NativeFormatImporter) -> (artifact id: '10f6377623ab3328e24f3e3cf300f55f') in 0.00345772 seconds
+Start importing Assets/Resources/Materials/ScarfGold.mat using Guid(9d7c6d930a953a8d3ae8b4102d8bf08a) (NativeFormatImporter) -> (artifact id: 'b1a587f4ff423659c1b05696a53cccc6') in 0.003425318 seconds
+Start importing Assets/Resources/Materials/RobeBlue.mat using Guid(bd2a4b9856f639290b78cb5ebecd92ed) (NativeFormatImporter) -> (artifact id: '3665288b44d98c82cb477039dba04b6c') in 0.003702308 seconds
+Start importing Assets/Resources/Materials/EyeWhite.mat using Guid(ed45f8f79100d6c94879dd496bd83670) (NativeFormatImporter) -> (artifact id: 'f2c55d371895a25fbcfe2081bb09052e') in 0.003200087 seconds
+Start importing Assets/Resources/Materials/Rock.mat using Guid(3ec4bd4cbb6c4ac5fa9d7b58a6e17b6a) (NativeFormatImporter) -> (artifact id: '8e80bfbbd5ed6037c8a2b744257020c2') in 0.003470523 seconds
+Start importing Assets/Resources/Materials/Hair.mat using Guid(5e196f4d32bef144e9ba11fd73de421c) (NativeFormatImporter) -> (artifact id: '8183bf3a1843d06325ad816701b39842') in 0.003303589 seconds
+Start importing Assets/Resources/Materials/TailLight.mat using Guid(be044c5800cc9b900b0fb1d7c66c9940) (NativeFormatImporter) -> (artifact id: '0ad3f6a36119e409746ceb03c6fa769e') in 0.003392126 seconds
+Start importing Assets/Resources/Materials/RoadSignBorder.mat using Guid(eef99b064f6438c6c92fe49250b60c28) (NativeFormatImporter) -> (artifact id: '2f713f2697ccb3b27d629f1bbfe6c34e') in 0.003640725 seconds
+Start importing Assets/Resources/Materials/CropLeaf.mat using Guid(1fbd51fc116c7b21196a301683cc5a9d) (NativeFormatImporter) -> (artifact id: '7e2e2d9d23717ba8dc2b6b3f933f2dd4') in 0.003311593 seconds
+Start importing Assets/Resources/Materials/IrrigationWater.mat using Guid(6f47a831b4f5a26309a6a58e392db158) (NativeFormatImporter) -> (artifact id: '342b0436e6fafb916fd0ba381989de24') in 0.003401182 seconds
+Start importing Assets/Resources/Materials/WarmMetal.mat using Guid(bf5a34e8bf5cd9af0bfc469293397248) (NativeFormatImporter) -> (artifact id: 'bff4bb94f20c04d538dced0cf201962f') in 0.003448298 seconds
+Start importing Assets/Resources/Materials/CropSoil.mat using Guid(df5e8e1c72fbf3e498d6c13ff958045a) (NativeFormatImporter) -> (artifact id: '26d202a33ce023d60a2011da8cf31d68') in 0.003494733 seconds
+Refreshing native plugins compatible for Editor in 0.21 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=825862e5b90398703b594fba0da36b06): Total: 0.269 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -401,17 +461,17 @@ Asset Pipeline Refresh (id=2f926cb634c14b00aa3b277c268b513c): Total: 0.075 secon
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 6.0837ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 4.5861ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
-ExitCode: 0 Duration: 0s381ms
+ExitCode: 0 Duration: 0s974ms
 [2/3        0s] BuildPlayerDataGenerator Library/BuildPlayerData/Editor/TypeDb-All.json
-*** Tundra build success (0.35 seconds), 1 items updated, 3 evaluated
-Total cache size 4886000
-Total cache size after purge 4886000, took 00:00:00.0133525
-Asset Pipeline Refresh (id=a8388742fe92a3b1d823261dd3bd90fd): Total: 0.010 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+*** Tundra build success (0.90 seconds), 1 items updated, 3 evaluated
+Total cache size 42126460
+Asset Pipeline Refresh (id=4123a6a70a983f16ca884622701c0e49): Total: 0.041 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
 [ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
 BuildPlayer: start building target 20
+Total cache size after purge 42126460, took 00:00:00.0993621
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -419,17 +479,23 @@ BuildPlayer: start building target 20
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.6427ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 1.0626ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
-Total cache size 4886000
-Total cache size after purge 4886000, took 00:00:00.0007171
-ExitCode: 0 Duration: 2s261ms
-[56/61      1s] Csc Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll (+2 others)
+Assets/Scripts/JourneyOfDustScene.cs(313,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(333,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(300,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
+Total cache size 42126460
+Total cache size after purge 42126460, took 00:00:00.0580339
+ExitCode: 0 Duration: 3s780ms
+[56/61      2s] Csc Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll (+2 others)
+Assets/Scripts/JourneyOfDustScene.cs(313,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(333,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(300,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
 [57/61      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
 [58/61      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
 [60/61      0s] BuildPlayerDataGenerator Library/BuildPlayerData/Player/RuntimeInitializeOnLoads.json (+1 other)
-*** Tundra build success (2.14 seconds), 4 items updated, 61 evaluated
+*** Tundra build success (3.62 seconds), 4 items updated, 61 evaluated
 Not rebuilding Data files -- no changes
 
 
@@ -657,90 +723,58 @@ Dependency assembly - System.ComponentModel.Composition.dll
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.2580ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 29.2928ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --dagfile="Library/Bee/Player3612b428.dag" --profile="Library/Bee/backend1.traceevents" Player
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
 DisplayProgressbar: Incremental Player Build
 [ 10/154    0s] AddBootConfigGUID Library/Bee/artifacts/WebGL/boot.config
-[ 11/154    6s] UnityLinker /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/unitylinker_ber2.traceevents
+[BUSY       6s] UnityLinker /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/unitylinker_ber2.traceevents
+[ 11/154   11s] UnityLinker /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/unitylinker_ber2.traceevents
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/il2cpp/build/deploy/UnityLinker --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AccessibilityModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AdaptivePerformanceModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AndroidJNIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AnimationModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AssetBundleModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AudioModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ClothModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ContentLoadModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.CoreModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.CrashReportingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.DSPGraphModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.DirectorModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GameCenterModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GridModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.HierarchyCoreModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.HierarchyModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.HotReloadModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.IMGUIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.IdentifiersModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ImageConversionModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.InputForUIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.InputLegacyModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.InputModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.JSONSerializeModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.LocalizationModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.MarshallingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.MultiplayerModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ParticleSystemModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PerformanceReportingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.Physics2DModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PhysicsBackendPhysXModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PhysicsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PropertiesModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.RenderAs2DModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ScreenCaptureModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ShaderRuntimeModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SharedInternalsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SpriteMaskModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SpriteShapeModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.StreamingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SubstanceModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SubsystemsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TLSModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TerrainModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TerrainPhysicsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TextCoreFontEngineModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TextCoreTextEngineModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TextRenderingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TilemapModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UIElementsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UmbraModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityAnalyticsCommonModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityAnalyticsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityConnectModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityConsentModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityCurlModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestAudioModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestTextureModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestWWWModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VFXModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VRModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VectorGraphicsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VehiclesModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VideoModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.WebGLModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.WindModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.XRModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.dll --allowed-assembly=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Accessibility.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/Microsoft.Win32.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/Microsoft.Win32.Registry.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/Microsoft.Win32.Registry.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.AppContext.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Buffers.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.Concurrent.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.NonGeneric.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.Specialized.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.Annotations.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.EventBasedAsync.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.TypeConverter.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Console.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Data.Common.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Data.SqlClient.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Contracts.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Debug.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.FileVersionInfo.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Process.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.StackTrace.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.TextWriterTraceListener.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Tools.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.TraceEvent.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.TraceSource.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Tracing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Drawing.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Dynamic.Runtime.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Globalization.Calendars.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Globalization.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Globalization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.Compression.ZipFile.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.DriveInfo.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.Watcher.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.IsolatedStorage.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.MemoryMappedFiles.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.Pipes.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.UnmanagedMemoryStream.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.Expressions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.Parallel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.Queryable.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Memory.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.AuthenticationManager.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Cache.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.HttpListener.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Mail.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.NameResolution.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.NetworkInformation.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Ping.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Requests.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.ServicePoint.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Sockets.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Utilities.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.WebHeaderCollection.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.WebSockets.Client.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.WebSockets.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ObjectModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.DispatchProxy.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Emit.ILGeneration.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Emit.Lightweight.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Emit.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.TypeExtensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.Reader.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.ReaderWriter.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.ResourceManager.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.Writer.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.CompilerServices.VisualC.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Handles.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.InteropServices.RuntimeInformation.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.InteropServices.WindowsRuntime.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.InteropServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Loader.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Numerics.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Formatters.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Json.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Xml.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Claims.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Algorithms.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Cng.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Csp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.DeriveBytes.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encoding.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.Aes.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.ECDiffieHellman.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.ECDsa.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Hashing.Algorithms.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Hashing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.OpenSsl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Pkcs.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.ProtectedData.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.RSA.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.RandomNumberGenerator.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.X509Certificates.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Principal.Windows.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Principal.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.SecureString.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Duplex.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Http.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.NetTcp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceProcess.ServiceController.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.Encoding.CodePages.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.Encoding.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.Encoding.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.RegularExpressions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Overlapped.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Tasks.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Tasks.Parallel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Tasks.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Thread.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.ThreadPool.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Timer.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ValueTuple.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.ReaderWriter.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XPath.XDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XPath.XmlDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XPath.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XmlDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XmlSerializer.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.Xsl.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/netstandard.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.CJK.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.MidEast.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.Other.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.Rare.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.West.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Microsoft.CSharp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Mono.Data.Sqlite.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Mono.Data.Tds.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Mono.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ComponentModel.Composition.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ComponentModel.DataAnnotations.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Configuration.Install.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Configuration.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Core.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.DataSetExtensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Entity.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Linq.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.OracleClient.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Services.Client.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Services.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Design.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.DirectoryServices.Protocols.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.DirectoryServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Drawing.Design.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Drawing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.EnterpriseServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IO.Compression.FileSystem.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IO.Compression.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IdentityModel.Selectors.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IdentityModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Json.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Management.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Messaging.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Net.Http.WebRequest.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Net.Http.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Net.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Numerics.Vectors.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Numerics.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Reflection.Context.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Caching.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.DurableInstancing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Remoting.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Serialization.Formatters.Soap.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Serialization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Activation.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Discovery.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Internals.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Routing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Web.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceProcess.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Transactions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.ApplicationServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.DynamicData.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.Extensions.Design.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.RegularExpressions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.Services.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Windows.Forms.DataVisualization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Windows.Forms.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Windows.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xaml.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xml.Linq.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xml.Serialization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xml.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/mscorlib.dll --out=Library/Bee/artifacts/WebGL/ManagedStripped --include-link-xml=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/UnityLinkerInputs/TypesInScenes.xml --include-link-xml=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Assets/link.xml --include-directory=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/PlayerScriptAssemblies --include-directory=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed --include-directory=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux --include-directory=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades --profiler-report --profiler-output-file=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/unitylinker_ber2.traceevents --dotnetprofile=unityaot-linux --dotnetruntime=Il2Cpp --architecture=EmscriptenJavaScript --platform=WebGL --use-editor-options --enable-engine-module-stripping --engine-modules-asset-file=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/modules.asset --editor-data-file=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/UnityLinkerInputs/EditorToUnityLinkerData.json --include-unity-root-assembly=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll --print-command-line --enable-analytics
-*** Tundra requires additional run (6.23 seconds), 2 items updated, 154 evaluated
-*** Additional run caused by: contents change of Library/Bee/artifacts/WebGL/ManagedStripped
-Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/netcorerun/netcorerun "/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/WebGLPlayerBuildProgram.exe" "/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Bee:/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline" "Library/Bee/Player3612b428.dag.json" "Library/Bee/Player3612b428-inputdata.json" "Library/Bee/buildprogram0.traceevents"
-WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
-ExitCode: 4 Duration: 6s315ms
-ExitCode: 0 Duration: 1s316ms
-Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --dagfile="Library/Bee/Player3612b428.dag" --dagfilejson="Library/Bee/Player3612b428.dag.json" --profile="Library/Bee/backend2.traceevents" Player
-WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
-Finished compiling graph: 343 nodes, 830 flattened edges (826 ToBuild, 2 ToUse), maximum node priority 152
-[ 13/154    0s] CopyFiles Temp/EditorBuildOutput/UnityLinkerToEditorData.json
-[ 15/154    1s] ICallRegistrationGenerator /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/UnityICallRegistration.cpp
+[ 14/154    0s] CopyFiles Temp/EditorBuildOutput/UnityLinkerToEditorData.json
+[ 15/154    2s] ICallRegistrationGenerator /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/UnityICallRegistration.cpp
 [ 16/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/zkc4uj6n5c00.o
-[BUSY       7s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
-[BUSY      17s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
-[BUSY      27s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
-[ 17/154   36s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
+[BUSY       8s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
+[BUSY      18s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
+[ 17/154   28s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/il2cpp/build/deploy/il2cpp --convert-to-cpp --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/Assembly-CSharp.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/Mono.Security.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.Configuration.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.Core.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.Xml.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.AIModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.AndroidJNIModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.AudioModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.CoreModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.IMGUIModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.InputLegacyModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.MultiplayerModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.PhysicsModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.PropertiesModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.SharedInternalsModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.TextCoreFontEngineModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.TextCoreTextEngineModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.TextRenderingModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/mscorlib.dll --generatedcppdir=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/cpp --symbols-folder=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/cpp/Symbols --enable-analytics --emit-method-map --dotnetprofile=unityaot-linux --usymtool-path=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/usymtool --profiler-report --profiler-output-file=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents --print-command-line --static-lib-il2-cpp --data-folder=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/data
-[BUSY       6s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/9sw14f8kwywj.o
-[BUSY      10s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/kj97yljxmpd8.o
-[BUSY      16s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/9sw14f8kwywj.o
-[ 42/154   15s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/qm63004jhmxu.o
-[ 43/154   15s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/mpbeujy9sj2u.o
-[ 44/154   17s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/9sw14f8kwywj.o
-[ 45/154   17s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/b6qq8djzazl2.o
-[ 46/154   14s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/gfdzxo10xawg.o
-[ 47/154   16s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/kj97yljxmpd8.o
-[ 57/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/46ph60utj0kg.o
-[ 58/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/ie1fkk9n9cxp.o
-[ 59/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/w6e863g0ren9.o
-[ 60/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/61c4sxkdotn9.o
-[ 61/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/i9984nqfvdf1.o
-[ 68/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/q8idtu5o5jit.o
-[ 69/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/qj09wts5u3rt.o
-[ 70/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/evw16850vptt.o
-[ 71/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/vmuxs109nndt.o
-[ 76/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/pts190y3qz0d.o
-[ 78/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/8kpa81nx21h1.o
-[ 88/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/j7h6kv6arpwa.o
-[ 97/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/yfp78qhgs8hb.o
-[ 99/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/8lholdup49wb.o
-[101/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/dfseeghre7f4.o
-[102/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/glt3j2r0oewe.o
-[103/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/wnkb5m8rq52k.o
-[106/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/okcywulriwnz.o
-[108/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/we8qyeb6wa4x.o
-[109/154    4s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/m6ulcurkk9v0.o
-[110/154   25s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/rzfzigrz0jy8.o
-[111/154   25s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/vgkp3oywkbco.o
+[ 81/154    2s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/46ph60utj0kg.o
+[ 82/154    2s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/evw16850vptt.o
+[ 84/154    3s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/mpbeujy9sj2u.o
+[ 86/154    2s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/8lholdup49wb.o
+[107/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/glt3j2r0oewe.o
+[108/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/wnkb5m8rq52k.o
+[112/154    2s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/we8qyeb6wa4x.o
+[113/154    6s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/8kpa81nx21h1.o
 [118/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/Data/Metadata/global-metadata.dat
-[120/154    2s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/m3irpiqtoemr.o
-[121/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/Data/Resources/mscorlib.dll-resources.dat
-[122/154    0s] CopyFiles Temp/EditorBuildOutput/MethodMap.tsv
-[123/154    7s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/ylztp922ka7x.o
-[124/154    9s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/83kc0fu8128q.o
-[125/154   10s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/gi4ps80y0uk4.o
-[126/154    9s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/xy9z2atycjty.o
-[127/154    6s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/opu4xrwkpb6r.o
-[128/154    7s] Assemble WebGL Data Library/Bee/artifacts/WebGL/webgl.data
-[129/154    0s] 7z Library/Bee/artifacts/WebGL/webgl.data.unmarked
+[119/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/Data/Resources/mscorlib.dll-resources.dat
+[120/154    7s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/b7r2q7i92y9c.o
+[121/154    0s] CopyFiles Temp/EditorBuildOutput/MethodMap.tsv
+[123/154    7s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/rzfzigrz0jy8.o
+[124/154    1s] Assemble WebGL Data Library/Bee/artifacts/WebGL/webgl.data
+[125/154    9s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/vgkp3oywkbco.o
+[126/154    3s] 7z Library/Bee/artifacts/WebGL/webgl.data.unmarked
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
  64-bit locale=en_US.UTF-8 Threads:8 OPEN_MAX:1048576
 
 Scanning the drive:
-1 file, 4375592 bytes (4274 KiB)
+1 file, 11690409 bytes (12 MiB)
 
 Creating archive: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/webgl.data.unmarked
 
-Add new data to archive: 1 file, 4375592 bytes (4274 KiB)
+Add new data to archive: 1 file, 11690409 bytes (12 MiB)
 
 
 Files read from disk: 1
-Archive size: 1604607 bytes (1567 KiB)
+Archive size: 8010132 bytes (7823 KiB)
 Everything is Ok
-[130/154    0s] GzipMarker Build/WebGL/Build/WebGL.data.unityweb
-[BUSY       8s] Lib_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/GameAssembly.a
-[131/154    9s] Lib_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/GameAssembly.a
+[127/154    0s] GzipMarker Build/WebGL/Build/WebGL.data.unityweb
+[BUSY      14s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/ylztp922ka7x.o
+[128/154   15s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/ylztp922ka7x.o
+[129/154   16s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/opu4xrwkpb6r.o
+[130/154   23s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/gi4ps80y0uk4.o
+[131/154    3s] Lib_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/GameAssembly.a
 [132/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/GameAssembly.a
 [BUSY       6s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
 [BUSY      16s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
@@ -751,7 +785,15 @@ Everything is Ok
 [BUSY      67s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
 [BUSY      77s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
 [BUSY      87s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[133/154   89s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      97s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY     107s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY     117s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY     127s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY     137s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY     147s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY     157s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY     167s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[133/154   167s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/BuildTools/lib/lib_webgpu.js:7: #warning "Firefox browser before version 149 has issues with WebGPU (e.g. https://bugzilla.mozilla.org/show_bug.cgi?id=2023423 )"
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/BuildTools/lib/lib_webgpu.js:7: #warning "Firefox browser before version 149 has issues with WebGPU (e.g. https://bugzilla.mozilla.org/show_bug.cgi?id=2023423 )"
 [134/154    1s] Merging JavaScript Code Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.framework.js
@@ -761,43 +803,43 @@ Everything is Ok
  64-bit locale=en_US.UTF-8 Threads:8 OPEN_MAX:1048576
 
 Scanning the drive:
-1 file, 400789 bytes (392 KiB)
+1 file, 403620 bytes (395 KiB)
 
 Creating archive: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.framework.js.unmarked
 
-Add new data to archive: 1 file, 400789 bytes (392 KiB)
+Add new data to archive: 1 file, 403620 bytes (395 KiB)
 
 
 Files read from disk: 1
-Archive size: 83481 bytes (82 KiB)
+Archive size: 83849 bytes (82 KiB)
 Everything is Ok
 [136/154    0s] GzipMarker Build/WebGL/Build/WebGL.framework.js.unityweb
-[137/154    3s] 7z Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.wasm.unmarked
+[137/154    5s] PreprocessJS Library/Bee/artifacts/WebGLWebGL.loader.js
+[138/154    5s] 7z Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.wasm.unmarked
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
  64-bit locale=en_US.UTF-8 Threads:8 OPEN_MAX:1048576
 
 Scanning the drive:
-1 file, 15786232 bytes (16 MiB)
+1 file, 16154245 bytes (16 MiB)
 
 Creating archive: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.wasm.unmarked
 
-Add new data to archive: 1 file, 15786232 bytes (16 MiB)
+Add new data to archive: 1 file, 16154245 bytes (16 MiB)
 
 
 Files read from disk: 1
-Archive size: 4897484 bytes (4783 KiB)
+Archive size: 5008841 bytes (4892 KiB)
 Everything is Ok
-[138/154    3s] PreprocessJS Library/Bee/artifacts/WebGLWebGL.loader.js
 [139/154    0s] GzipMarker Build/WebGL/Build/WebGL.wasm.unityweb
 [153/154    0s] CopyFiles Build/WebGL/Build/WebGL.loader.js
-*** Tundra build success (173.97 seconds - 0:02:53), 54 items updated, 154 evaluated
-Total cache size 4886000
-Total cache size after purge 4886000, took 00:00:00.0114250
-ExitCode: 0 Duration: 2m:54s
+*** Tundra build success (245.61 seconds - 0:04:05), 36 items updated, 154 evaluated
 [websockify wrapper] Start node and websockify.js
+ExitCode: 0 Duration: 4m:05s
 [Licensing::Client] Successfully resolved entitlement details
-Refreshing native plugins compatible for Editor in 0.00 ms, found 0 plugins.
+Total cache size 42126460
+Total cache size after purge 42126460, took 00:00:00.1112980
+Refreshing native plugins compatible for Editor in 0.11 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 
 -------------------------------------------------------------------------------
@@ -807,24 +849,24 @@ Do a clean build to view the Asset build report information.
 -------------------------------------------------------------------------------
 [Licensing::Client] Successfully resolved entitlement details
 Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 85 unused Assets / (0.7 MB). Loaded Objects now: 666.
-Memory consumption went from 85.1 MB to 84.4 MB.
-Total: 12.550809 ms (FindLiveObjects: 0.075916 ms CreateObjectMapping: 0.009054 ms MarkObjects: 11.252751 ms  DeleteObjects: 1.211344 ms)
+Unloading 101 unused Assets / (0.7 MB). Loaded Objects now: 667.
+Memory consumption went from 86.1 MB to 85.4 MB.
+Total: 40.440078 ms (FindLiveObjects: 0.171969 ms CreateObjectMapping: 0.024064 ms MarkObjects: 36.936417 ms  DeleteObjects: 3.303023 ms)
 
 Build Finished, Result: Success.
-[websockify wrapper] Proxying from :35020 to localhost:34999
-##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1798489448834,"processId":15284,"steps":[{"description":"Preprocess Player","duration":14},{"description":"Prepare For Build","duration":0},{"description":"ProducePlayerScriptAssemblies","duration":2995},{"description":"Verify Build setup","duration":37},{"description":"Prepare assets for target platform","duration":2},{"description":"Prepare splash screen","duration":8},{"description":"Run script only build","duration":171},{"description":"Postprocess built player","duration":182339}],"duration":185566}
+##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1798743611619,"processId":27032,"steps":[{"description":"Preprocess Player","duration":38},{"description":"Prepare For Build","duration":2},{"description":"ProducePlayerScriptAssemblies","duration":5400},{"description":"Verify Build setup","duration":124},{"description":"Prepare assets for target platform","duration":7},{"description":"Prepare splash screen","duration":36},{"description":"Run script only build","duration":217},{"description":"Postprocess built player","duration":246828}],"duration":252652}
 Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            13.290 ms
-	Integration:            36.284 ms
-	Integration of assets:  0.036 ms
-	Thread Wait Time:       0.042 ms
-	Total Operation Time:   49.652 ms
-Unloading 0 unused Assets / (0 B). Loaded Objects now: 666.
-Memory consumption went from 86.0 MB to 86.0 MB.
-Total: 17.744550 ms (FindLiveObjects: 0.117470 ms CreateObjectMapping: 0.012796 ms MarkObjects: 17.602874 ms  DeleteObjects: 0.009782 ms)
+	Deserialize:            6.376 ms
+	Integration:            25.774 ms
+	Integration of assets:  0.014 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   32.178 ms
+Unloading 0 unused Assets / (Unknown). Loaded Objects now: 667.
+Memory consumption went from 87.0 MB to 87.0 MB.
+Total: 44.262465 ms (FindLiveObjects: 0.100073 ms CreateObjectMapping: 0.011594 ms MarkObjects: 44.135945 ms  DeleteObjects: 0.012490 ms)
 
+[websockify wrapper] Proxying from :35020 to localhost:34999
 WebGL player built at Build/WebGL/index.html.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
@@ -832,9 +874,9 @@ UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOpt
 UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
 UnityEngine.Logger:Log (UnityEngine.LogType,object)
 UnityEngine.Debug:Log (object)
-JourneyOfDustProjectSetup:BuildWebGLPlayer () (at Assets/Editor/JourneyOfDustProjectSetup.cs:314)
+JourneyOfDustProjectSetup:BuildWebGLPlayer () (at Assets/Editor/JourneyOfDustProjectSetup.cs:357)
 
-(Filename: Assets/Editor/JourneyOfDustProjectSetup.cs Line: 314)
+(Filename: Assets/Editor/JourneyOfDustProjectSetup.cs Line: 357)
 
 Batchmode quit successfully invoked - shutting down!
 [websockify wrapper] Kill

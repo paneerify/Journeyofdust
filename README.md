@@ -2,7 +2,7 @@
 
 A browser-playable story game set in the Omani desert. You arrive in **Haima** (320 km from Adam) as a farmer trying to make it home with harvested crops and a well-fed family in 50°C+ heat — with just hope.
 
-The game opens in a playable **Unity WebGL** farm. A short tutorial explains the goal, then the farmer exits the car and follows the Village Chief's steps to plant, water, survive two weather events, and harvest food for the family. The same build supports touch controls on phones and keyboard, mouse, and clicks on computers.
+The game opens straight into a playable **Unity WebGL** farm, with the player seated in the SUV beside the Haima road. Tap **GET OUT OF CAR** to step out; only then does the in-game tutorial begin. The five steps guide you to the Souq to pick seeds and tools, back to the farm to plant and water, and through the weather events to harvest food for the family. All choosing happens in the world at the Souq stalls — there is no farm-kit menu. Everything must be readable on phones and computers, and the build supports touch controls, keyboard, and mouse.
 
 ## Quick start
 
@@ -10,7 +10,7 @@ The game opens in a playable **Unity WebGL** farm. A short tutorial explains the
 python3 serve_preview.py
 ```
 
-Then open <http://127.0.0.1:8767/> and click **Start farming**.
+> Then open <http://127.0.0.1:8767/>. The game starts directly in the SUV — no title screen or menu. Tap **GET OUT OF CAR** to step out and the Chief's tutorial begins.
 
 > Do not open `index.html` directly as a `file://` URL — browsers require HTTP to load the Unity WebGL player. The preview server also supplies the gzip `Content-Encoding` headers required by the compressed Unity build in `web-unity/Build`.
 
@@ -30,6 +30,10 @@ The game synthesizes its normal loop, event music, ambient weather and UI/farmin
 | Event 2: Pump Broke / Drought | <https://suno.com/s/Q2tKCYwHejMBClQT> |
 | Event 2: Salty Water | <https://suno.com/s/YXlBZfdn5LgRfseA> |
 
+## Look and feel
+
+At the Souq tailor you choose your skin tone (fair, light brown, medium brown or dark brown) and your clothes (Arabic dishdasha or T-shirt and jeans). Your skin tone stays the same all day — only the light changes. Planting, watering and harvesting zoom the camera onto the plot with a soft vignette around the edges.
+
 ## Town and character assets
 
 The town now has eight enterable lane homes, warm house interiors, a resident population, colorful bunting, flower beds, palms, and market tables. The main family and town residents use the CC0 realistic human FBX models from Mint (`mint.gg/free-3d-human-models`) alongside the procedural Omani villagers, animated with idle bob/sway and farming/weather effects. The imported models are CC0 1.0 and require no attribution.
@@ -47,7 +51,8 @@ The town now has eight enterable lane homes, warm house interiors, a resident po
 | `1–5` | Select hotbar item |
 | `I` | Open the bag |
 | `Tab` | Controls / settings menu |
-| **Need Help?** | Ask the Chief for the current step |
+| **?** | How to play (the five tutorial steps) |
+| **NEED HELP** | Ask the Chief for the current objective |
 
 ## Project structure
 

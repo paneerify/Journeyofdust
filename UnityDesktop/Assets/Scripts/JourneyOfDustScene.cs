@@ -256,6 +256,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private GUIStyle objectiveTickStyle;
     private GUIStyle panelStyle;
     private GUIStyle inventorySlotStyle;
+    private GUIStyle actionSlotStyle;
     private GUIStyle selectedInventorySlotStyle;
     private GUIStyle objectiveInventorySlotStyle;
     private GUIStyle movingInventorySlotStyle;
@@ -485,6 +486,16 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         public Vector3 BaseLocalPosition;
         public float BaseYaw;
         public float Phase;
+        public Transform LeftArm;
+        public Transform RightArm;
+        public Transform LeftLeg;
+        public Transform RightLeg;
+        public Quaternion LeftArmRest;
+        public Quaternion RightArmRest;
+        public Quaternion LeftLegRest;
+        public Quaternion RightLegRest;
+        public float WalkRadius;
+        public float WalkRate;
     }
 
     private sealed class WavingDecor
@@ -3118,6 +3129,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             inventorySlotStyle.border = signBorder;
             selectedInventorySlotStyle.border = signBorder;
             objectiveInventorySlotStyle.border = signBorder;
+            Texture2D stoneSign = CreateStoneSignTexture(new Color(0.44f, 0.46f, 0.48f), new Color(0.2f, 0.22f, 0.24f), new Color(0.84f, 0.72f, 0.42f));
+            actionSlotStyle = new GUIStyle(inventorySlotStyle)
+            {
+                border = signBorder,
+                normal = new GUIStyleState { background = stoneSign, textColor = Color.white }
+            };
+            actionSlotStyle.hover = actionSlotStyle.normal;
+            actionSlotStyle.active = actionSlotStyle.normal;
+            actionSlotStyle.focused = actionSlotStyle.normal;
             inventorySlotStyle.normal = new GUIStyleState
             {
                 background = woodSign,
@@ -3478,12 +3498,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 if (IsFarmerNearVehicle())
                 {
                     mobileWaterButtonHeld = false;
-                    if (GUI.Button(action, "[CAR] ENTER CAR", selectedInventorySlotStyle)) mobileGetInOutPressed = true;
+                    if (GUI.Button(action, "[CAR] ENTER CAR", actionSlotStyle)) mobileGetInOutPressed = true;
                 }
                 else if (IsNearWell() && IsSelected(FarmItemType.WateringCan))
                 {
                     mobileWaterButtonHeld = false;
-                    if (GUI.Button(action, "[WELL] REFILL WATER", selectedInventorySlotStyle)) mobileInteractPressed = true;
+                    if (GUI.Button(action, "[WELL] REFILL WATER", actionSlotStyle)) mobileInteractPressed = true;
                 }
                 else if (IsSelected(FarmItemType.WateringCan))
                 {
@@ -3493,7 +3513,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 {
                     mobileWaterButtonHeld = false;
                     string actionLabel = IsNearHomeDoor() ? "[DOOR] ENTER / EXIT" : nearestPickup >= 0 ? "[BOX] COLLECT" : FindNearestMatureCrop() != null ? "[BASKET] HARVEST" : nearestVillageInteraction >= 0 ? "[DOOR] USE" : "[E] INTERACT";
-                    if (GUI.Button(action, actionLabel, selectedInventorySlotStyle)) mobileInteractPressed = true;
+                    if (GUI.Button(action, actionLabel, actionSlotStyle)) mobileInteractPressed = true;
                 }
             }
             else if (vehicleMode == VehicleMode.Driving)
@@ -4312,6 +4332,35 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return texture;
     }
 
+    private static Texture2D CreateStoneSignTexture(Color stone, Color shade, Color trim)
+    {
+        const int size = 64;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        Color[] pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float noise = Mathf.PerlinNoise(x * 0.19f + 3.1f, y * 0.19f + 1.7f);
+                Color pixel = Color.Lerp(stone, shade, noise * 0.6f);
+                int edge = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
+                if (edge == 0) pixel = trim;
+                else if (edge == 1) pixel = Color.Lerp(pixel, trim, 0.5f);
+                else if (edge <= 5 && (((x + y) % 8) < 2 || ((x - y + 64) % 8) < 2)) pixel = Color.Lerp(pixel, trim, 0.4f);
+                pixel.a = 1f;
+                pixels[y * size + x] = pixel;
+            }
+        }
+        texture.SetPixels(pixels);
+        texture.Apply(false, true);
+        return texture;
+    }
+
     private static Texture2D CreateArabicPanelTexture()
     {
         const int size = 32;
@@ -4367,7 +4416,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 int edge = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
                 if (edge == 0) pixel = trim;
                 else if (edge == 1) pixel = Color.Lerp(pixel, trim, 0.5f);
-                else if (edge == 2) pixel = Color.Lerp(pixel, grain, 0.6f);
+                else if (edge <= 5 && (((x + y) % 8) < 2 || ((x - y + 64) % 8) < 2)) pixel = Color.Lerp(pixel, trim, 0.4f);
+                else if (edge == 6) pixel = Color.Lerp(pixel, grain, 0.6f);
                 pixel.a = 1f;
                 pixels[y * size + x] = pixel;
             }
@@ -7694,8 +7744,35 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             if (person.Root == null) continue;
             float idle = time * 1.15f + person.Phase;
-            person.Root.localPosition = person.BaseLocalPosition + Vector3.up * (Mathf.Sin(idle) * 0.008f);
-            person.Root.localRotation = Quaternion.Euler(0f, person.BaseYaw + Mathf.Sin(idle * 0.55f) * 5f, 0f);
+            if (person.LeftLeg != null)
+            {
+                float path = time * person.WalkRate + person.Phase;
+                float x = person.BaseLocalPosition.x + Mathf.Sin(path) * person.WalkRadius;
+                float z = person.BaseLocalPosition.z + Mathf.Cos(path * 0.8f) * person.WalkRadius * 0.55f;
+                Vector3 direction = new Vector3(Mathf.Cos(path), 0f, -Mathf.Sin(path * 0.8f) * 0.8f);
+                float gait = time * 4.6f + person.Phase;
+                person.Root.localPosition = new Vector3(x, GetTerrainHeight(x, z) + Mathf.Abs(Mathf.Sin(gait)) * 0.02f, z);
+                if (direction.sqrMagnitude > 0.0001f)
+                {
+                    person.Root.localRotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+                }
+                float swing = Mathf.Sin(gait) * 25f;
+                person.LeftLeg.localRotation = person.LeftLegRest * Quaternion.Euler(swing, 0f, 0f);
+                person.RightLeg.localRotation = person.RightLegRest * Quaternion.Euler(-swing, 0f, 0f);
+                if (person.LeftArm != null)
+                {
+                    person.LeftArm.localRotation = person.LeftArmRest * Quaternion.Euler(-swing * 0.6f, 0f, 0f);
+                }
+                if (person.RightArm != null)
+                {
+                    person.RightArm.localRotation = person.RightArmRest * Quaternion.Euler(swing * 0.6f, 0f, 0f);
+                }
+            }
+            else
+            {
+                person.Root.localPosition = person.BaseLocalPosition + Vector3.up * (Mathf.Sin(idle) * 0.008f);
+                person.Root.localRotation = Quaternion.Euler(0f, person.BaseYaw + Mathf.Sin(idle * 0.55f) * 5f, 0f);
+            }
         }
 
         foreach (WavingDecor decor in wavingDecor)
@@ -9094,6 +9171,28 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
     }
 
+    private static Transform FindSkeletonBone(Transform root, params string[] candidates)
+    {
+        Transform[] all = root.GetComponentsInChildren<Transform>(true);
+        foreach (string candidate in candidates)
+        {
+            foreach (Transform bone in all)
+            {
+                string normalized = bone.name.ToLowerInvariant()
+                    .Replace("mixamorig", string.Empty)
+                    .Replace(":", string.Empty)
+                    .Replace("_", string.Empty)
+                    .Replace(" ", string.Empty)
+                    .Replace(".", string.Empty);
+                if (normalized == candidate)
+                {
+                    return bone;
+                }
+            }
+        }
+        return null;
+    }
+
     private void AddImportedTownsperson(Transform parent, string resourceName, Vector3 position, float yaw, float height)
     {
         Transform root = new GameObject("Town resident " + resourceName).transform;
@@ -9105,12 +9204,26 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             UnityEngine.Object.Destroy(root.gameObject);
             return;
         }
+        Transform leftArm = FindSkeletonBone(model, "leftarm", "leftupperarm", "leftshoulder");
+        Transform rightArm = FindSkeletonBone(model, "rightarm", "rightupperarm", "rightshoulder");
+        Transform leftLeg = FindSkeletonBone(model, "leftupleg", "leftthigh", "leftleg");
+        Transform rightLeg = FindSkeletonBone(model, "rightupleg", "rightthigh", "rightleg");
         importedTownspeople.Add(new ImportedTownsperson
         {
             Root = root,
             BaseLocalPosition = root.localPosition,
             BaseYaw = yaw,
-            Phase = importedTownspeople.Count * 1.37f
+            Phase = importedTownspeople.Count * 1.37f,
+            LeftArm = leftArm,
+            RightArm = rightArm,
+            LeftLeg = leftLeg,
+            RightLeg = rightLeg,
+            LeftArmRest = leftArm != null ? leftArm.localRotation : Quaternion.identity,
+            RightArmRest = rightArm != null ? rightArm.localRotation : Quaternion.identity,
+            LeftLegRest = leftLeg != null ? leftLeg.localRotation : Quaternion.identity,
+            RightLegRest = rightLeg != null ? rightLeg.localRotation : Quaternion.identity,
+            WalkRadius = leftLeg != null ? 1.1f + (importedTownspeople.Count % 3) * 0.35f : 0f,
+            WalkRate = 0.34f + (importedTownspeople.Count % 4) * 0.05f
         });
         root.localRotation = Quaternion.Euler(0f, yaw, 0f);
     }

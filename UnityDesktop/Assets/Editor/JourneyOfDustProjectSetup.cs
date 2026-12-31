@@ -63,6 +63,7 @@ public static class JourneyOfDustProjectSetup
         int fruitStallCount = 0;
         int fruitVendorCount = 0;
         int cropPlotCount = 0;
+        int irrigationHoseCount = 0;
         int marketChildCount = 0;
         int souqShopperCount = 0;
         int hijabiWomenCount = 0;
@@ -94,6 +95,11 @@ public static class JourneyOfDustProjectSetup
         bool hasSeedsSign = false;
         foreach (Transform generated in root.GetComponentsInChildren<Transform>(true))
         {
+            if (generated.name == "Irrigation hose")
+            {
+                irrigationHoseCount++;
+            }
+
             if (generated.name == "Masjid double doors")
             {
                 hasMasjidDoor = true;
@@ -199,7 +205,7 @@ public static class JourneyOfDustProjectSetup
             {
                 hasFamilyPortrait = true;
             }
-            else if (generated.name == "Farmer")
+            else if (generated.name == "Player Farmer")
             {
                 hasControlledFarmer = true;
                 villagerCount++;
@@ -222,7 +228,11 @@ public static class JourneyOfDustProjectSetup
                 marketChildCount++;
                 villagerCount++;
             }
-            else if (generated.name.StartsWith("Souq shopper ", StringComparison.Ordinal))
+            else if (generated.name == "Souq shopper one"
+                || generated.name == "Souq shopper two"
+                || generated.name == "Souq shopper three"
+                || generated.name == "Souq shopper four"
+                || generated.name == "Souq shopper five")
             {
                 souqShopperCount++;
                 villagerCount++;
@@ -237,7 +247,8 @@ public static class JourneyOfDustProjectSetup
                 fruitVendorCount++;
                 villagerCount++;
             }
-            else if (generated.name == "Playing child"
+            else if (generated.name == "Daughter waiting"
+                || generated.name == "Son waiting"
                 || generated.name == "Village neighbor"
                 || generated.name == "Fuel attendant")
             {
@@ -247,10 +258,11 @@ public static class JourneyOfDustProjectSetup
 
         if (goatCount != 3
             || !hasCamel
-            || villagerCount != 16
+            || villagerCount != 17
             || fruitStallCount != 2
             || fruitVendorCount != 2
             || cropPlotCount != 2
+            || irrigationHoseCount != 2
             || marketChildCount != 2
             || souqShopperCount != 5
             || hijabiWomenCount != 2
@@ -283,6 +295,7 @@ public static class JourneyOfDustProjectSetup
             throw new InvalidOperationException(
                 $"Village center is incomplete: {goatCount} goats, camel: {hasCamel}, {villagerCount} villagers, " +
                 $"{fruitStallCount} fruit stalls, {fruitVendorCount} fruit vendors, {cropPlotCount} crop plots, " +
+                $"{irrigationHoseCount} sprinkler hoses, " +
                 $"{villageHouseCount} extra homes, {souqShopperCount} souq shoppers, {bioTechTrayCount} bio-tech trays, " +
                 $"fuel station: {hasFuelStation}, washrooms: {hasWashrooms}, two-storey home: {hasTwoStoreyHome}, " +
                 $"balcony: {hasBalcony}, pet cat: {hasPetCat}, family bedroom: {hasFamilyBedroom}, " +
@@ -361,6 +374,12 @@ public static class JourneyOfDustProjectSetup
         EnsureProceduralTexture("AsphaltAlbedo", new Color(0.17f, 0.17f, 0.16f), 53, 0f);
         EnsureProceduralTexture("AsphaltNormal", Color.white, 53, 0f, true);
         EnsureProceduralTexture("StuccoAlbedo", new Color(0.69f, 0.52f, 0.36f), 89, 0f);
+        EnsureProceduralTexture("SkinAlbedo", new Color(0.97f, 0.93f, 0.89f), 211, 0.004f);
+        EnsureProceduralTexture("SkinNormal", Color.white, 211, 0.004f, true);
+        EnsureProceduralTexture("FabricAlbedo", new Color(0.94f, 0.93f, 0.9f), 241, 0.002f);
+        EnsureProceduralTexture("FabricNormal", Color.white, 241, 0.002f, true);
+        EnsureProceduralTexture("HairAlbedo", new Color(0.55f, 0.46f, 0.38f), 307, 0.007f);
+        EnsureProceduralTexture("HairNormal", Color.white, 307, 0.007f, true);
 
         EnsureMaterialAsset("Sand", Color.white, 0.12f, 0f, "SandAlbedo", "SandNormal", 0.2f);
         EnsureMaterialAsset("LitSand", new Color(0.92f, 0.82f, 0.67f), 0.12f, 0f, "SandAlbedo", "SandNormal", 0.16f);
@@ -387,15 +406,18 @@ public static class JourneyOfDustProjectSetup
         EnsureMaterialAsset("GoatPatch", new Color(0.55f, 0.36f, 0.23f), 0.16f);
         EnsureMaterialAsset("CamelCoat", new Color(0.72f, 0.48f, 0.28f), 0.2f);
         EnsureMaterialAsset("CamelHump", new Color(0.56f, 0.35f, 0.2f), 0.16f);
-        EnsureMaterialAsset("AnimalEye", new Color(0.035f, 0.025f, 0.02f), 0.32f);
-        EnsureMaterialAsset("EyeWhite", new Color(0.96f, 0.89f, 0.75f), 0.24f);
+        EnsureMaterialAsset("AnimalEye", new Color(0.025f, 0.018f, 0.014f), 0.86f);
+        EnsureMaterialAsset("EyeWhite", new Color(0.95f, 0.93f, 0.88f), 0.78f);
         EnsureMaterialAsset("Hoof", new Color(0.18f, 0.12f, 0.08f), 0.2f);
-        EnsureMaterialAsset("Skin", new Color(0.72f, 0.48f, 0.34f), 0.24f);
-        EnsureMaterialAsset("RobeCream", new Color(0.86f, 0.79f, 0.66f), 0.16f);
-        EnsureMaterialAsset("RobeTeal", new Color(0.16f, 0.36f, 0.33f), 0.18f);
-        EnsureMaterialAsset("RobeRust", new Color(0.64f, 0.31f, 0.2f), 0.16f);
-        EnsureMaterialAsset("RobeBlue", new Color(0.27f, 0.36f, 0.52f), 0.16f);
-        EnsureMaterialAsset("ScarfGold", new Color(0.88f, 0.61f, 0.32f), 0.2f);
+        EnsureMaterialAsset("Skin", new Color(0.72f, 0.48f, 0.34f), 0.34f, 0f, "SkinAlbedo", "SkinNormal", 0.55f);
+        EnsureMaterialAsset("Lip", new Color(0.48f, 0.2f, 0.17f), 0.38f);
+        EnsureMaterialAsset("Iris", new Color(0.22f, 0.11f, 0.055f), 0.72f);
+        EnsureMaterialAsset("Hair", new Color(0.085f, 0.06f, 0.045f), 0.42f, 0f, "HairAlbedo", "HairNormal", 0.9f, new Vector2(1f, 3f));
+        EnsureMaterialAsset("RobeCream", new Color(0.86f, 0.79f, 0.66f), 0.14f, 0f, "FabricAlbedo", "FabricNormal", 0.65f, new Vector2(2f, 2f));
+        EnsureMaterialAsset("RobeTeal", new Color(0.16f, 0.36f, 0.33f), 0.16f, 0f, "FabricAlbedo", "FabricNormal", 0.65f, new Vector2(2f, 2f));
+        EnsureMaterialAsset("RobeRust", new Color(0.64f, 0.31f, 0.2f), 0.14f, 0f, "FabricAlbedo", "FabricNormal", 0.65f, new Vector2(2f, 2f));
+        EnsureMaterialAsset("RobeBlue", new Color(0.27f, 0.36f, 0.52f), 0.14f, 0f, "FabricAlbedo", "FabricNormal", 0.65f, new Vector2(2f, 2f));
+        EnsureMaterialAsset("ScarfGold", new Color(0.88f, 0.61f, 0.32f), 0.32f, 0f, "FabricAlbedo", "FabricNormal", 0.65f, new Vector2(2f, 2f));
         EnsureMaterialAsset("Cheek", new Color(0.91f, 0.43f, 0.35f), 0.18f);
         EnsureMaterialAsset("VillageDirt", new Color(0.37f, 0.25f, 0.16f), 0.12f);
         EnsureMaterialAsset("CropSoil", new Color(0.25f, 0.14f, 0.08f), 0.08f);

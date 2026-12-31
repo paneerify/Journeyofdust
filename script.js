@@ -197,6 +197,8 @@ function launchUnityExperience() {
       companyName: "DefaultCompany",
       productName: "UnityDesktop",
       productVersion: "1.0",
+      // Keep the Unity IMGUI HUD at CSS-pixel scale on high-DPI phones.
+      devicePixelRatio: 1,
       showBanner(message, type) {
         if (type === "error") {
           showUnityError(new Error(message));
@@ -554,3 +556,89 @@ movementJoystick.addEventListener("pointercancel", (event) => {
   if (event.pointerId === joystickPointerId) releaseJoystick();
 });
 window.addEventListener("blur", releaseJoystick);
+
+// Full-screen weather events are driven by the Unity weather system through JourneyDustFx.jslib.
+const eventFx = document.createElement("div");
+eventFx.className = "event-fx";
+eventFx.setAttribute("aria-hidden", "true");
+eventFx.innerHTML = `
+  <div class="event-fx__tint"></div>
+  <div class="event-fx__sun"></div>
+  <div class="event-fx__shimmer"></div>
+  <div class="event-fx__clouds"></div>
+  <div class="event-fx__rainbow"></div>
+  <div class="event-fx__ground"></div>
+  <div class="event-fx__particles"></div>
+  <div class="event-fx__goat"><span>🐐</span><i></i><i></i><i></i></div>
+  <div class="event-fx__sign">⚠ PUMP BROKEN</div>
+`;
+unityExperience.appendChild(eventFx);
+const eventFxParticles = eventFx.querySelector(".event-fx__particles");
+const eventFxSun = eventFx.querySelector(".event-fx__sun");
+let eventFxClearTimer = null;
+let eventFxShakeTimer = null;
+
+function buildEventFxParticles(kind) {
+  eventFxParticles.replaceChildren();
+  const counts = { heatwave: 46, sandstorm: 150, rain: 130, dew: 60, salty: 85, pump: 26 };
+  const count = counts[kind] || 0;
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i < count; i += 1) {
+    const particle = document.createElement("i");
+    const size = kind === "rain"
+      ? 12 + Math.random() * 22
+      : kind === "heatwave" || kind === "pump"
+        ? 2 + Math.random() * 5
+        : kind === "dew"
+          ? 3 + Math.random() * 8
+          : 2 + Math.random() * 7;
+    particle.style.setProperty("--x", `${Math.random() * 110 - 5}%`);
+    particle.style.setProperty("--y", `${Math.random() * 100}%`);
+    particle.style.setProperty("--s", `${size.toFixed(1)}px`);
+    particle.style.setProperty("--d", `${(kind === "rain" ? 0.75 : kind === "sandstorm" ? 1.5 : 5) + Math.random() * (kind === "rain" ? 0.55 : kind === "sandstorm" ? 1.8 : 5)}s`);
+    particle.style.setProperty("--delay", `${-Math.random() * 9}s`);
+    particle.style.setProperty("--drift", `${Math.random() * 28 - 14}vw`);
+    particle.style.setProperty("--spin", `${Math.random() * 360}deg`);
+    fragment.appendChild(particle);
+  }
+  eventFxParticles.appendChild(fragment);
+}
+
+function showEventFx(kind) {
+  if (eventFxClearTimer !== null) {
+    window.clearTimeout(eventFxClearTimer);
+    eventFxClearTimer = null;
+  }
+  eventFx.dataset.kind = kind;
+  eventFx.className = "event-fx";
+  buildEventFxParticles(kind);
+  // Force a style flush so the same visual can replay cleanly.
+  void eventFx.offsetWidth;
+  eventFx.classList.add("is-active", `is-${kind}`);
+}
+
+function hideEventFx() {
+  eventFx.classList.remove("is-active", "is-shaking");
+  eventFxClearTimer = window.setTimeout(() => {
+    eventFxClearTimer = null;
+    if (!eventFx.classList.contains("is-active")) {
+      eventFx.className = "event-fx";
+      eventFxParticles.replaceChildren();
+    }
+  }, 900);
+}
+
+function shakeEventFx(strength) {
+  if (!eventFx.classList.contains("is-active")) return;
+  eventFx.style.setProperty("--shake", String(Math.max(0.4, Number(strength) || 1)));
+  eventFx.classList.remove("is-shaking");
+  void eventFx.offsetWidth;
+  eventFx.classList.add("is-shaking");
+  if (eventFxShakeTimer !== null) window.clearTimeout(eventFxShakeTimer);
+  eventFxShakeTimer = window.setTimeout(() => {
+    eventFxShakeTimer = null;
+    eventFx.classList.remove("is-shaking");
+  }, 700);
+}
+
+window.JourneyDustFX = { show: showEventFx, hide: hideEventFx, shake: shakeEventFx };

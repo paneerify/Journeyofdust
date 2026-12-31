@@ -7,12 +7,12 @@ Distro version:          #56~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec 10 13:49
 Kernel version:          7.0.0-56-generic
 Architecture:            x86_64
 Available memory:        7717 MB
-Date:                    2026-12-31T19:32:44Z
-VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 33633)
+Date:                    2026-12-31T19:38:48Z
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 34906)
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Initialize udev device monitor.
 [Licensing::IpcConnector] Channel LicenseClient-nita doesn't exist
-[Licensing::Module] Successfully launched the LicensingClient (PId: 33642)
+[Licensing::Module] Successfully launched the LicensingClient (PId: 34913)
 
 COMMAND LINE ARGUMENTS:
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Unity
@@ -63,26 +63,28 @@ Successfully changed project path to: /home/nita/Downloads/Animator/Journeyofdus
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
     "memorysetup-temp-allocator-size-gfx=262144"
-Player connection [134992786045760]  Target information:
+Player connection [133978634963776]  Target information:
 
-Player connection [134992786045760]  * "[IP] 192.168.100.13 [Port] 55504 [Flags] 2 [Guid] 2343706035 [EditorId] 2343706035 [Version] 1048832 [Id] LinuxEditor(16,192.168.100.13) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+Player connection [133978634963776]  * "[IP] 192.168.100.13 [Port] 55504 [Flags] 2 [Guid] 3253150705 [EditorId] 3253150705 [Version] 1048832 [Id] LinuxEditor(16,192.168.100.13) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
 
-Player connection [134992786045760] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [134992786045760] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [133978634963776] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [133978634963776] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita" at "2026-12-31T19:32:44.747359Z"
+[Package Manager] Connected to IPC stream "Upm-34892" after 0.2 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita" at "2026-12-31T19:38:49.317057Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.19.0+4cc3dda
-  Session Id:              6210925e0170481a800ee06fd35947b6
-  Correlation Id:          4f2684517b09f86d68bd9d135cb3923e
-  External correlation Id: 4156403379218315395
+  Session Id:              47160a6c44eb402bad618cb6d6a7a101
+  Correlation Id:          8c5495a682e616f4cc9345253d7edad9
+  External correlation Id: 7789919858529503471
   Machine Id:              OD7J+CdEqS/SOPTTsGnxszKfFiE=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-nita" (connect: 0.17s, validation: 0.01s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita-notifications" at "2026-12-31T19:32:44.753598Z"
-[Licensing::Module] Connected to LicensingClient (PId: 33642, launch time: 0.00, total connection time: 0.18s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-nita" (connect: 0.57s, validation: 0.00s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-nita-notifications" at "2026-12-31T19:38:49.322174Z"
+[Licensing::Module] Connected to LicensingClient (PId: 34913, launch time: 0.00, total connection time: 0.57s)
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -90,10 +92,10 @@ Input System module state changed to: Initialized.
   Product: Unity Personal
   Type: Assigned
   Expiration: Unlimited
-[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
 [Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 0.20s
-[Package Manager] Connected to IPC stream "Upm-33623" after 0.3 seconds.
+[Licensing::Module] Licensing Background thread has ended after 0.63s
+[Licensing::Module] Licensing is initialized (took 0.28s).
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 [Physics::Module] Selected backend.
@@ -102,7 +104,7 @@ Library Redirect Path: Library/
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
-Refreshing native plugins compatible for Editor in 0.30 ms, found 0 plugins.
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Initialize engine version: 6000.3.31f1 (52445af23368)
 [Subsystems] Discovering subsystems at path /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Resources/UnitySubsystems
@@ -117,7 +119,7 @@ Initialize mono
 Mono path[0] = '/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Managed'
 Mono path[1] = '/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
 Mono config path = '/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56623
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56892
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 ImportWorker Server TCP listen port: 0
@@ -126,43 +128,43 @@ Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
-Registered in 0.003031 seconds.
-- Loaded All Assemblies, in  0.759 seconds
+Registered in 0.003233 seconds.
+- Loaded All Assemblies, in  2.122 seconds
 Native extension for LinuxStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
 [Licensing::Client] Successfully resolved entitlement details
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.799 seconds
-Domain Reload Profiling: 2558ms
-	BeginReloadAssembly (296ms)
+- Finished resetting the current domain, in  2.020 seconds
+Domain Reload Profiling: 4142ms
+	BeginReloadAssembly (1728ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (0ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (15ms)
-	RebuildCommonClasses (64ms)
-	RebuildNativeTypeToScriptingClass (15ms)
-	initialDomainReloadingComplete (87ms)
-	LoadAllAssembliesAndSetupDomain (296ms)
-		LoadAssemblies (281ms)
+		CreateAndSetChildDomain (11ms)
+	RebuildCommonClasses (56ms)
+	RebuildNativeTypeToScriptingClass (13ms)
+	initialDomainReloadingComplete (75ms)
+	LoadAllAssembliesAndSetupDomain (250ms)
+		LoadAssemblies (1717ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (291ms)
-			TypeCache.Refresh (289ms)
-				TypeCache.ScanAssembly (266ms)
+		AnalyzeDomain (246ms)
+			TypeCache.Refresh (244ms)
+				TypeCache.ScanAssembly (224ms)
 			BuildScriptInfoCaches (0ms)
 			ResolveRequiredComponents (1ms)
-	FinalizeReload (1800ms)
+	FinalizeReload (2020ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (1739ms)
+		SetupLoadedEditorAssemblies (1966ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (73ms)
+			InitializePlatformSupportModulesInManaged (89ms)
 			SetLoadedEditorAssemblies (6ms)
-			BeforeProcessingInitializeOnLoad (123ms)
-			ProcessInitializeOnLoadAttributes (196ms)
-			ProcessInitializeOnLoadMethodAttributes (1341ms)
+			BeforeProcessingInitializeOnLoad (153ms)
+			ProcessInitializeOnLoadAttributes (236ms)
+			ProcessInitializeOnLoadMethodAttributes (1482ms)
 			AfterProcessingInitializeOnLoad (0ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
@@ -185,7 +187,7 @@ Application.AssetDatabase Initial Refresh Start
     com.unity.modules.hierarchycore@1.0.0 (location: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/PackageCache/com.unity.modules.hierarchycore)
     com.unity.modules.physics@1.0.0 (location: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/PackageCache/com.unity.modules.physics)
 [Subsystems] No new subsystems found in resolved package list.
-[Package Manager] Done registering packages in 0.01 seconds
+[Package Manager] Done registering packages in 0.00 seconds
 [ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
 [40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://unix:/tmp/ilpp.sock-18f7536dcd3406eae306be0ddb71e731
@@ -202,257 +204,272 @@ Application.AssetDatabase Initial Refresh Start
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 54.5211ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 81.3842ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 2s904ms
+ExitCode: 0 Duration: 2s599ms
 [151/157    2s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
-Assets/Scripts/JourneyOfDustScene.cs(306,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
 Assets/Scripts/JourneyOfDustScene.cs(319,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
-Assets/Scripts/JourneyOfDustScene.cs(339,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
-[152/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
-[153/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
-[154/157    0s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
-[155/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
-[156/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
-*** Tundra build success (2.88 seconds), 6 items updated, 157 evaluated
 Assets/Scripts/JourneyOfDustScene.cs(306,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
-Assets/Scripts/JourneyOfDustScene.cs(319,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
 Assets/Scripts/JourneyOfDustScene.cs(339,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
+[155/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[156/157    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (2.57 seconds), 3 items updated, 157 evaluated
+Assets/Scripts/JourneyOfDustScene.cs(319,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(306,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(339,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
+AssetDatabase: script compilation time: 3.350746s
 Total cache size 42126460
-Total cache size after purge 42126460, took 00:00:00.0258809
-AssetDatabase: script compilation time: 3.386736s
 Begin MonoManager ReloadAssembly
-- Loaded All Assemblies, in  0.348 seconds
-Refreshing native plugins compatible for Editor in 0.09 ms, found 0 plugins.
+Total cache size after purge 42126460, took 00:00:00.0260274
+- Loaded All Assemblies, in  0.371 seconds
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '496d2fee9cb1fbe25ab582e6582c176a') in 0.08417027 seconds
+Refreshing native plugins compatible for Editor in 0.07 ms, found 0 plugins.
 Native extension for LinuxStandalone target not found
 Native extension for WebGL target not found
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.651 seconds
-Domain Reload Profiling: 999ms
-	BeginReloadAssembly (235ms)
+- Finished resetting the current domain, in  0.609 seconds
+Domain Reload Profiling: 980ms
+	BeginReloadAssembly (242ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (21ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (70ms)
-	RebuildCommonClasses (53ms)
+		CreateAndSetChildDomain (79ms)
+	RebuildCommonClasses (54ms)
 	RebuildNativeTypeToScriptingClass (13ms)
 	initialDomainReloadingComplete (33ms)
-	LoadAllAssembliesAndSetupDomain (15ms)
-		LoadAssemblies (93ms)
+	LoadAllAssembliesAndSetupDomain (27ms)
+		LoadAssemblies (106ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
 		AnalyzeDomain (10ms)
-			TypeCache.Refresh (6ms)
+			TypeCache.Refresh (7ms)
 				TypeCache.ScanAssembly (0ms)
 			BuildScriptInfoCaches (1ms)
 			ResolveRequiredComponents (1ms)
-	FinalizeReload (651ms)
+	FinalizeReload (610ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (442ms)
+		SetupLoadedEditorAssemblies (420ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (41ms)
-			SetLoadedEditorAssemblies (8ms)
-			BeforeProcessingInitializeOnLoad (155ms)
-			ProcessInitializeOnLoadAttributes (164ms)
-			ProcessInitializeOnLoadMethodAttributes (68ms)
-			AfterProcessingInitializeOnLoad (6ms)
+			InitializePlatformSupportModulesInManaged (39ms)
+			SetLoadedEditorAssemblies (13ms)
+			BeforeProcessingInitializeOnLoad (148ms)
+			ProcessInitializeOnLoadAttributes (151ms)
+			ProcessInitializeOnLoadMethodAttributes (61ms)
+			AfterProcessingInitializeOnLoad (7ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (27ms)
-Refreshing native plugins compatible for Editor in 0.08 ms, found 0 plugins.
+		AwakeInstancesAfterBackupRestoration (26ms)
+Start importing Assets/Resources/Materials/Textures/SkinAlbedo.png using Guid(50c5f6a75878ddef6a0f4261c5248dff) (TextureImporter) -> (artifact id: '30a017aaf62159fb5fee8e90049a1061') in 0.009918565 seconds
+Start importing Assets/Resources/Sunset.png using Guid(70b246db4e13308a5a8ec22368f7dd0f) (TextureImporter) -> (artifact id: 'c21ddc0eaf1fa37c836f91412ed7466f') in 0.04793995 seconds
+Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '62d2b29b53f8632b7579acdc5293d10a') in 0.004809245 seconds
+Start importing Assets/Resources/Materials/Textures/HairAlbedo.png using Guid(d363f77eb8446349eb5cf13054b09b7c) (TextureImporter) -> (artifact id: '877871121e6ad181e6b51c1537fd6365') in 0.005546202 seconds
+Start importing Assets/Resources/Materials/Textures/SkinNormal.png using Guid(e48cbe00417de0c399cb7c544ce5e161) (TextureImporter) -> (artifact id: '1c09d32ae8b9e5f829c998cb89cdcc78') in 0.004687077 seconds
+Start importing Assets/Resources/Materials/Textures/FabricNormal.png using Guid(854d50eb15752267b971d84078d84bd3) (TextureImporter) -> (artifact id: '047841071f4fb102db6d885eeb4e6541') in 0.00476497 seconds
+Start importing Assets/Resources/Materials/Textures/HairNormal.png using Guid(766249a414066230e8a058113dfdd377) (TextureImporter) -> (artifact id: '58e1e9fe79fd9eae90caed6c0a30f9fa') in 0.005252506 seconds
+Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: '5298e1a38195729a2c4891e8b7ed53d3') in 0.004961044 seconds
+Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: 'bfce60b778e7a5344b84e6128b1937c4') in 0.004660365 seconds
+Start importing Assets/Resources/JourneyOfDustLogo.png using Guid(2da1b8c65e1c4150afc8b34e4022859a) (TextureImporter) -> (artifact id: '7795c4ce16231c5270ac78c9ab9ed31c') in 0.031809314 seconds
+Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'c89d8b59731c94ff8a75fc73500b6eae') in 0.005503651 seconds
+Start importing Assets/Resources/Materials/Textures/FabricAlbedo.png using Guid(fd0d79ab1a1c0b8b2a40af714451c0a5) (TextureImporter) -> (artifact id: 'eee6ac33166ad6d33cbb1f3357453aa0') in 0.005665061 seconds
+Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '63bc37fc066b5be277fd7d5913592409') in 0.005190933 seconds
+Refreshing native plugins compatible for Editor in 0.09 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=1f922227e5d9a89a89834548943b6445): Total: 4.645 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=b718307480555fd678ba0802d6e73d3e): Total: 4.917 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
-		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=812 ms
-		Asset DB Callback time: managed=78 ms, native=8 ms
-		Scripting: domain reloads=1, domain reload time=348 ms, compile time=3389 ms, other=7 ms
+		Imports: total=14 (actual=14, local cache=0, cache server=0)
+		Asset DB Process Time: managed=7 ms, native=1041 ms
+		Asset DB Callback time: managed=86 ms, native=50 ms
+		Scripting: domain reloads=1, domain reload time=371 ms, compile time=3353 ms, other=6 ms
 		Project Asset Count: scripts=55, non-scripts=90
-		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Asset File Changes: new=0, changed=2, moved=0, deleted=0
 		Scan Filter Count: 1
-	InvokeCustomDependenciesCallbacks: 0.003ms
-	InvokePackagesCallback: 6.572ms
-	ApplyChangesToAssetFolders: 0.134ms
-	Scan: 65.625ms
-	OnSourceAssetsModified: 0.992ms
-	CategorizeAssetsWithTransientArtifact: 0.095ms
-	ProcessAssetsWithTransientArtifactChanges: 0.903ms
-	CategorizeAssets: 0.884ms
-	ImportOutOfDateAssets: 655.259ms (-2737.301ms without children)
-		CompileScripts: 3389.467ms
-		ReloadNativeAssets: 0.000ms
-		UnloadImportedAssets: 2.869ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.036ms
-		InitializingProgressBar: 0.000ms
+	InvokeCustomDependenciesCallbacks: 0.005ms
+	InvokePackagesCallback: 25.589ms
+	ApplyChangesToAssetFolders: 0.260ms
+	Scan: 86.484ms
+	OnSourceAssetsModified: 1.388ms
+	CategorizeAssetsWithTransientArtifact: 0.146ms
+	ProcessAssetsWithTransientArtifactChanges: 1.391ms
+	CategorizeAssets: 1.452ms
+	ImportOutOfDateAssets: 848.340ms (-2742.288ms without children)
+		ImportManagerImport: 233.915ms (5.871ms without children)
+			ImportInProcess: 227.929ms
+			UpdateCategorizedAssets: 0.115ms
+		CompileScripts: 3353.010ms
+		ReloadNativeAssets: 0.001ms
+		UnloadImportedAssets: 3.119ms
+		ReloadImportedAssets: 0.003ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.063ms
+		InitializingProgressBar: 0.006ms
 		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
-		OnDemandSchedulerStart: 0.187ms
-	PostProcessAllAssets: 79.187ms
-	Hotreload: 0.675ms
-	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
-	UnloadStreamsBegin: 1.557ms
-	PersistCurrentRevisions: 0.006ms
+		OnDemandSchedulerStart: 0.511ms
+	PostProcessAllAssets: 121.300ms
+	Hotreload: 0.733ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.009ms
+	UnloadStreamsBegin: 1.559ms
+	PersistCurrentRevisions: 0.107ms
 	UnloadStreamsEnd: 0.001ms
 	GenerateScriptTypeHashes: 0.001ms
-	Untracked: 3832.754ms
+	Untracked: 3828.494ms
 
 Application.AssetDatabase Initial Refresh End
-Scanning for USB devices : 3.427ms
+Scanning for USB devices : 2.479ms
 Initializing Unity extensions:
 UpdateMenuTitleForLanguage: 10
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-UnityDesktop
 Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 17 unused Assets / (386.5 KB). Loaded Objects now: 649.
-Memory consumption went from 81.7 MB to 81.4 MB.
-Total: 12.905824 ms (FindLiveObjects: 0.086787 ms CreateObjectMapping: 0.007617 ms MarkObjects: 12.410273 ms  DeleteObjects: 0.398793 ms)
+Unloading 17 unused Assets / (386.4 KB). Loaded Objects now: 651.
+Memory consumption went from 82.6 MB to 82.2 MB.
+Total: 8.054489 ms (FindLiveObjects: 0.085819 ms CreateObjectMapping: 0.010628 ms MarkObjects: 7.733318 ms  DeleteObjects: 0.223348 ms)
 
-Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'e08230e4031672059bfff4ce70335c24') in 0.016461406 seconds
-Refreshing native plugins compatible for Editor in 0.14 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=70f7ba3105e5f233cbfee4c17ad9a42c): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'e08230e4031672059bfff4ce70335c24') in 0.006552882 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=73214754c31ada0198c07cf3c2d3fc2f): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: '37a16596eac744d2bad9c858bd44cc8d') in 0.005615621 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=e934542fba00fd7f8a6b41206121d0d3): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: '37a16596eac744d2bad9c858bd44cc8d') in 0.005356197 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=072b5af34e402b93badb4a0044edc877): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: 'fdf1af4a5067ded882dea00b26eb64e1') in 0.005330377 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=9c143bbc45f015b0e93458d52defb118): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: 'fdf1af4a5067ded882dea00b26eb64e1') in 0.00563098 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=b9c1a3b0b8f34f279a15867437dfa3eb): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '80f7176df1f3b9c9a82e754ca6e56bf9') in 0.005177532 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=32f3dd8d6b59743ba95af0e8b6898447): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '80f7176df1f3b9c9a82e754ca6e56bf9') in 0.005454657 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=4204f42a62ab6ca70b4374e02f88ad59): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '05afee1062aae37832668ec680971725') in 0.006084109 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=5817818e3efd9524aae105c9b5ffd7d8): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '05afee1062aae37832668ec680971725') in 0.005696279 seconds
+Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'c89d8b59731c94ff8a75fc73500b6eae') in 0.005989756 seconds
 Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=e85ffe2ec65283917ae09a311982ed95): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SkinAlbedo.png using Guid(50c5f6a75878ddef6a0f4261c5248dff) (TextureImporter) -> (artifact id: '3030e9f653cd0c57ce64f7a44811d176') in 0.005968771 seconds
+Asset Pipeline Refresh (id=a728e1f0bb26be0a1a82de19a4347d2b): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SandAlbedo.png using Guid(ed0f1eb5f08153209b0faeabd1104e02) (TextureImporter) -> (artifact id: 'c89d8b59731c94ff8a75fc73500b6eae') in 0.005819197 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7f9cadb346738a60b995a8b517be19e9): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: 'bfce60b778e7a5344b84e6128b1937c4') in 0.005213322 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9dff772ebcdc6295ab4d19d4b0895f92): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SandNormal.png using Guid(99b7f1e8aa907e798ad56edd8df108db) (TextureImporter) -> (artifact id: 'bfce60b778e7a5344b84e6128b1937c4') in 0.005346454 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=480c341015cd9617da13e48a17234eef): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: '5298e1a38195729a2c4891e8b7ed53d3') in 0.005448664 seconds
 Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=c103b8dc1ed5236828c2701179f14598): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SkinAlbedo.png using Guid(50c5f6a75878ddef6a0f4261c5248dff) (TextureImporter) -> (artifact id: '3030e9f653cd0c57ce64f7a44811d176') in 0.005587039 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
+Asset Pipeline Refresh (id=6ac864c90fdd72a91b7089318fb6e7e4): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltAlbedo.png using Guid(5906bce3762e5ce37991263b1f52620a) (TextureImporter) -> (artifact id: '5298e1a38195729a2c4891e8b7ed53d3') in 0.005139209 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=d3e5ab346410b6831b53c613dc0eb3ba): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SkinNormal.png using Guid(e48cbe00417de0c399cb7c544ce5e161) (TextureImporter) -> (artifact id: 'd402bce1fc4fe3da3b03379895298042') in 0.005367557 seconds
+Asset Pipeline Refresh (id=22644f2c4bf33a9a2904864a9ca6223a): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '62d2b29b53f8632b7579acdc5293d10a') in 0.005241331 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a26b998053d6154f4bb9019471d52f78): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/AsphaltNormal.png using Guid(8008a139e0d3ca19a9b067427a86a277) (TextureImporter) -> (artifact id: '62d2b29b53f8632b7579acdc5293d10a') in 0.005119633 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a2b36eae2df83e0a685e8355069a6142): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '63bc37fc066b5be277fd7d5913592409') in 0.005945948 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ae8749a4f2a2296a9ace214098651c47): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/StuccoAlbedo.png using Guid(0e585728ac387b3318fa29e85e5de957) (TextureImporter) -> (artifact id: '63bc37fc066b5be277fd7d5913592409') in 0.005623044 seconds
 Refreshing native plugins compatible for Editor in 0.07 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=f2392102d5314d57991cc653a00bf79d): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/SkinNormal.png using Guid(e48cbe00417de0c399cb7c544ce5e161) (TextureImporter) -> (artifact id: 'd402bce1fc4fe3da3b03379895298042') in 0.005217722 seconds
-Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Asset Pipeline Refresh (id=e6c5dfcf9b42a27a082001004d205002): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinAlbedo.png using Guid(50c5f6a75878ddef6a0f4261c5248dff) (TextureImporter) -> (artifact id: '30a017aaf62159fb5fee8e90049a1061') in 0.006111883 seconds
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=e308dd1b55724f260a90c2f4ff2b34bf): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/FabricAlbedo.png using Guid(fd0d79ab1a1c0b8b2a40af714451c0a5) (TextureImporter) -> (artifact id: '382060245a714214b6f7c71ac9540612') in 0.005965745 seconds
+Asset Pipeline Refresh (id=6ecf179702b96d7169245cfcb2de1395): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinAlbedo.png using Guid(50c5f6a75878ddef6a0f4261c5248dff) (TextureImporter) -> (artifact id: '30a017aaf62159fb5fee8e90049a1061') in 0.005851379 seconds
 Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=722c7600865baafd58a0e314d75d6751): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/FabricAlbedo.png using Guid(fd0d79ab1a1c0b8b2a40af714451c0a5) (TextureImporter) -> (artifact id: '382060245a714214b6f7c71ac9540612') in 0.005876395 seconds
-Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=36529b62aec314948aeffc195d2fdcd6): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/FabricNormal.png using Guid(854d50eb15752267b971d84078d84bd3) (TextureImporter) -> (artifact id: 'f894ac94e18eb8d894527bc10578acc2') in 0.005387906 seconds
+Asset Pipeline Refresh (id=9fa790aecd424c023b5b179ebd4cb54d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinNormal.png using Guid(e48cbe00417de0c399cb7c544ce5e161) (TextureImporter) -> (artifact id: '1c09d32ae8b9e5f829c998cb89cdcc78') in 0.00557109 seconds
 Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=6228b8bf823c468529d52b989623bbc7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/FabricNormal.png using Guid(854d50eb15752267b971d84078d84bd3) (TextureImporter) -> (artifact id: 'f894ac94e18eb8d894527bc10578acc2') in 0.005163237 seconds
-Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=8d6108f060b9a0c6a83e3dd9b6094c45): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/HairAlbedo.png using Guid(d363f77eb8446349eb5cf13054b09b7c) (TextureImporter) -> (artifact id: '21f6ad8e6edb2d78ebffb007896f6c99') in 0.005749965 seconds
+Asset Pipeline Refresh (id=8b4167f8f7bd16e2faa339dbd12338f6): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/SkinNormal.png using Guid(e48cbe00417de0c399cb7c544ce5e161) (TextureImporter) -> (artifact id: '1c09d32ae8b9e5f829c998cb89cdcc78') in 0.006885822 seconds
 Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=b86ea7d962ca7b4079fcdc04a45b4de2): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/HairAlbedo.png using Guid(d363f77eb8446349eb5cf13054b09b7c) (TextureImporter) -> (artifact id: '21f6ad8e6edb2d78ebffb007896f6c99') in 0.005672634 seconds
+Asset Pipeline Refresh (id=47dc13202273237e3a1acf255b7b0f7d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricAlbedo.png using Guid(fd0d79ab1a1c0b8b2a40af714451c0a5) (TextureImporter) -> (artifact id: 'eee6ac33166ad6d33cbb1f3357453aa0') in 0.006123271 seconds
+Refreshing native plugins compatible for Editor in 0.09 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c8d80a2adaf3c7b358561e5a82c93605): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricAlbedo.png using Guid(fd0d79ab1a1c0b8b2a40af714451c0a5) (TextureImporter) -> (artifact id: 'eee6ac33166ad6d33cbb1f3357453aa0') in 0.00569022 seconds
 Refreshing native plugins compatible for Editor in 0.07 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=8cf5f9522164bfcc6bce9ad9fb96323b): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/HairNormal.png using Guid(766249a414066230e8a058113dfdd377) (TextureImporter) -> (artifact id: '35a21394832380cfe2aa5d1274d8e83f') in 0.005601958 seconds
+Asset Pipeline Refresh (id=9c3e45d2c62dc3afdaca24f55fecc8d9): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricNormal.png using Guid(854d50eb15752267b971d84078d84bd3) (TextureImporter) -> (artifact id: '047841071f4fb102db6d885eeb4e6541') in 0.005129078 seconds
 Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=acb63f99811e5eb908d957f5bf4d5708): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Textures/HairNormal.png using Guid(766249a414066230e8a058113dfdd377) (TextureImporter) -> (artifact id: '35a21394832380cfe2aa5d1274d8e83f') in 0.005588085 seconds
+Asset Pipeline Refresh (id=1dce6d26d38fee99f83730ffac6d17a6): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/FabricNormal.png using Guid(854d50eb15752267b971d84078d84bd3) (TextureImporter) -> (artifact id: '047841071f4fb102db6d885eeb4e6541') in 0.005327895 seconds
 Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=8b3c3699e81ec31a491f79a39872b78f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
-Asset Pipeline Refresh (id=0561e7ad786b2064fbf0076a4e327c54): Total: 0.010 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
-Start importing Assets/Resources/Materials/Scrub.mat using Guid(2040a70f6d13eb3fbad6335b2d79c28d) (NativeFormatImporter) -> (artifact id: '03f7aeeb8cd4e91608da760109aa38bd') in 0.001427065 seconds
-Start importing Assets/Resources/Materials/Lip.mat using Guid(6035f16f07b17db9491cc83995bb5b59) (NativeFormatImporter) -> (artifact id: '885b6d73eec866f081c86b927fd22a71') in 0.001056162 seconds
-Start importing Assets/Resources/Materials/Backdrop.mat using Guid(803291e8f304accd6a611826439944b3) (NativeFormatImporter) -> (artifact id: 'e868069a9b172bcb0697865d9ac183cb') in 0.00094071 seconds
-Start importing Assets/Resources/Materials/FruitRed.mat using Guid(907d92bdb4c248060910dddb4334ef39) (NativeFormatImporter) -> (artifact id: '7f41ca4f68014c8cc097be525de33671') in 0.000963823 seconds
-Start importing Assets/Resources/Materials/GoatPatch.mat using Guid(21d05789d315938729fec8022462261c) (NativeFormatImporter) -> (artifact id: 'e460f9b57dbcabd4467f1e2308f4ab6c') in 0.001514265 seconds
-Start importing Assets/Resources/Materials/Tire.mat using Guid(e1a06a1e964088f26ace6b5a1bcb530a) (NativeFormatImporter) -> (artifact id: '32b5f60b70750a667525a309731ecca3') in 0.000981433 seconds
-Start importing Assets/Resources/Materials/VehicleBody.mat using Guid(222c0a68730cd7c84bb3b070910e3dbd) (NativeFormatImporter) -> (artifact id: '567df31dc546f34b2b07f2adbe8c9e9b') in 0.000975873 seconds
-Start importing Assets/Resources/Materials/Glass.mat using Guid(b2a510f176ae5f29e9325ffbe9fb4700) (NativeFormatImporter) -> (artifact id: '6a633aeb56458b8ea881289c57e3aded') in 0.000916761 seconds
-Start importing Assets/Resources/Materials/GoatCoat.mat using Guid(b21aef762eef03db4a68d026cf559c7d) (NativeFormatImporter) -> (artifact id: 'ff3a23b0e2c7b11275276fd19e31dafe') in 0.000906274 seconds
-Start importing Assets/Resources/Materials/LitSand.mat using Guid(23a159759cc63ef07bc071e772f104c0) (NativeFormatImporter) -> (artifact id: 'f0874132c88e1de40e749030756f63c4') in 0.00086495 seconds
-Start importing Assets/Resources/Materials/FruitYellow.mat using Guid(83287f80d98b1e2bf9af9c9d660f902e) (NativeFormatImporter) -> (artifact id: 'ed3dba7fff1e6226618ffa001eb63420') in 0.000862793 seconds
-Start importing Assets/Resources/Materials/FruitDate.mat using Guid(93342e5b48f96b39cb3217e54241c6e9) (NativeFormatImporter) -> (artifact id: '6134f734cb172ee0b6e85a5b9d4519a0') in 0.000933363 seconds
-Start importing Assets/Resources/Materials/RoadSignFace.mat using Guid(f3bda9437e76dfd6fa58db3912ea1b15) (NativeFormatImporter) -> (artifact id: 'c4be93cf7609329184dbffa6b00c6688') in 0.00087308 seconds
-Start importing Assets/Resources/Materials/Roof.mat using Guid(34118396fa8ff1966b86f7d7ea564e39) (NativeFormatImporter) -> (artifact id: 'dfee0711a1e5337014b1b33eb04b7ab6') in 0.000933163 seconds
-Start importing Assets/Resources/Materials/HouseWall.mat using Guid(94ef0a4d2dc0a262994f250cd0b65a94) (NativeFormatImporter) -> (artifact id: '630217f79b0d1502365fed84733f6b40') in 0.001211293 seconds
-Start importing Assets/Resources/Materials/Cheek.mat using Guid(e4844d57edf7a8a33a23271378e2e3d0) (NativeFormatImporter) -> (artifact id: 'd72fe0bf1d7ed3ffe00dff14086ab5db') in 0.000994456 seconds
-Start importing Assets/Resources/Materials/RobeRust.mat using Guid(45731f692e2a9480fb77ec37225753ce) (NativeFormatImporter) -> (artifact id: '93876a5f9d53e49857b9b63a13839c36') in 0.000928905 seconds
-Start importing Assets/Resources/Materials/Stem.mat using Guid(45a6fbd811653ddfb8b65338465ea463) (NativeFormatImporter) -> (artifact id: 'd20e533ce6c5377039823f9af4ee9fa4') in 0.001268887 seconds
-Start importing Assets/Resources/Materials/RobeTeal.mat using Guid(552ee9cd47d1c1985a977689de809ee4) (NativeFormatImporter) -> (artifact id: 'b2f294f72f7ab8df7bdf00a389a9012f') in 0.001287861 seconds
-Start importing Assets/Resources/Materials/CamelCoat.mat using Guid(a58975a1592f49670a2d2a1ca81ad0a9) (NativeFormatImporter) -> (artifact id: 'ea952f7fa3b172ff9348ff0c8433f5e2') in 0.000874353 seconds
-Start importing Assets/Resources/Materials/FruitOrange.mat using Guid(f582e03b61172c93e94b3942f11ae5bd) (NativeFormatImporter) -> (artifact id: '99ab402b6e40c0f0fa225e9d10c6846c') in 0.000937112 seconds
-Start importing Assets/Resources/Materials/RoadPaint.mat using Guid(d641993a5ac7088f9b28bf107c5f5eab) (NativeFormatImporter) -> (artifact id: 'bd844acfdc42fc85a2ebb333f76d9f70') in 0.000873658 seconds
-Start importing Assets/Resources/Materials/CamelHump.mat using Guid(07c5ade95690d2858a93fecba0996b3b) (NativeFormatImporter) -> (artifact id: '2cefd48a5344861846d2869a6581618b') in 0.000932744 seconds
-Start importing Assets/Resources/Materials/Dark.mat using Guid(f7615805c831f1b34a8ad4f65fcc4a13) (NativeFormatImporter) -> (artifact id: '6adcef68e0a2dfc86c8038b962ebfcab') in 0.000994406 seconds
-Start importing Assets/Resources/Materials/Iris.mat using Guid(f76e3fe36dc49294baed55644e811d6c) (NativeFormatImporter) -> (artifact id: '213a6350c2ba7a7942d2ba689104340d') in 0.000922002 seconds
-Start importing Assets/Resources/Materials/GalvanizedSteel.mat using Guid(38e761db36f28e27cad63294fe0a3ce8) (NativeFormatImporter) -> (artifact id: '41227a321c707283b7e21c9df3172d90') in 0.00086144 seconds
-Start importing Assets/Resources/Materials/SunsetSkybox.mat using Guid(298e844e4cb5b283883ca1f2c67f31a7) (NativeFormatImporter) -> (artifact id: '5d14ddd673fa323fa0916619cbe7e4e2') in 0.000874391 seconds
-Start importing Assets/Resources/Materials/AnimalEye.mat using Guid(e9299136f11b4b87686a03c468ad1b65) (NativeFormatImporter) -> (artifact id: '92467eee811297cac930fa2f31a23015') in 0.000896487 seconds
-Start importing Assets/Resources/Materials/PalmLeaf.mat using Guid(f91dc3c945aec2ffdbc48004e64ede5e) (NativeFormatImporter) -> (artifact id: '7abbf0de48f39a33227ef47d9bc3cf49') in 0.001011832 seconds
-Start importing Assets/Resources/Materials/RobeCream.mat using Guid(1a0518ed358a62ccea3465f855efd56c) (NativeFormatImporter) -> (artifact id: 'cbde62dba5b9f0c729e7eafb75449697') in 0.000929696 seconds
-Start importing Assets/Resources/Materials/PalmTrunk.mat using Guid(7a061b9fda296752bad0ea31516204fe) (NativeFormatImporter) -> (artifact id: 'e350b50b942e47f234189cb00b57f177') in 0.000871843 seconds
-Start importing Assets/Resources/Materials/Sand.mat using Guid(0bf0afd95bbc04b61b81c050c1b703a4) (NativeFormatImporter) -> (artifact id: 'cd9e0d7bf9cc558a52c2556c2833e2b4') in 0.001051986 seconds
-Start importing Assets/Resources/Materials/FruitGreen.mat using Guid(4b4db1af44aecb9eb8cd304fe61ce331) (NativeFormatImporter) -> (artifact id: 'e6223c3da89a491e1b42aea2c92cde1c') in 0.001462746 seconds
-Start importing Assets/Resources/Materials/Skin.mat using Guid(fb2c1032fdd08035ab22cafcd527f7a1) (NativeFormatImporter) -> (artifact id: '7103bdc814c563986ae87890a664fb8e') in 0.001205398 seconds
-Start importing Assets/Resources/Materials/Hoof.mat using Guid(3c6042323a2693d9c8cbbb53d4b4fe1a) (NativeFormatImporter) -> (artifact id: '0224955750cfedd459fff25cfefef7b6') in 0.001010087 seconds
-Start importing Assets/Resources/Materials/VillageDirt.mat using Guid(5cae7560cdc4fb21db8cb225d97b5888) (NativeFormatImporter) -> (artifact id: '5913ba98460011312ccb5aa01e7c5256') in 0.000894275 seconds
-Start importing Assets/Resources/Materials/Headlight.mat using Guid(3daee93df3361f0abb501af8de7b8161) (NativeFormatImporter) -> (artifact id: 'db0163063ea1e4934a4cfae551505b08') in 0.000876535 seconds
-Start importing Assets/Resources/Materials/Road.mat using Guid(5d62bcd711e5dd551aec6d8737e0315c) (NativeFormatImporter) -> (artifact id: '10f6377623ab3328e24f3e3cf300f55f') in 0.000854546 seconds
-Start importing Assets/Resources/Materials/ScarfGold.mat using Guid(9d7c6d930a953a8d3ae8b4102d8bf08a) (NativeFormatImporter) -> (artifact id: 'b1a587f4ff423659c1b05696a53cccc6') in 0.000878784 seconds
-Start importing Assets/Resources/Materials/RobeBlue.mat using Guid(bd2a4b9856f639290b78cb5ebecd92ed) (NativeFormatImporter) -> (artifact id: '3665288b44d98c82cb477039dba04b6c') in 0.000994637 seconds
-Start importing Assets/Resources/Materials/EyeWhite.mat using Guid(ed45f8f79100d6c94879dd496bd83670) (NativeFormatImporter) -> (artifact id: 'f2c55d371895a25fbcfe2081bb09052e') in 0.000926767 seconds
-Start importing Assets/Resources/Materials/Rock.mat using Guid(3ec4bd4cbb6c4ac5fa9d7b58a6e17b6a) (NativeFormatImporter) -> (artifact id: '8e80bfbbd5ed6037c8a2b744257020c2') in 0.00092142 seconds
-Start importing Assets/Resources/Materials/Hair.mat using Guid(5e196f4d32bef144e9ba11fd73de421c) (NativeFormatImporter) -> (artifact id: '8183bf3a1843d06325ad816701b39842') in 0.001141173 seconds
-Start importing Assets/Resources/Materials/TailLight.mat using Guid(be044c5800cc9b900b0fb1d7c66c9940) (NativeFormatImporter) -> (artifact id: '0ad3f6a36119e409746ceb03c6fa769e') in 0.001052668 seconds
-Start importing Assets/Resources/Materials/RoadSignBorder.mat using Guid(eef99b064f6438c6c92fe49250b60c28) (NativeFormatImporter) -> (artifact id: '2f713f2697ccb3b27d629f1bbfe6c34e') in 0.001031208 seconds
-Start importing Assets/Resources/Materials/CropLeaf.mat using Guid(1fbd51fc116c7b21196a301683cc5a9d) (NativeFormatImporter) -> (artifact id: '7e2e2d9d23717ba8dc2b6b3f933f2dd4') in 0.001135911 seconds
-Start importing Assets/Resources/Materials/IrrigationWater.mat using Guid(6f47a831b4f5a26309a6a58e392db158) (NativeFormatImporter) -> (artifact id: '342b0436e6fafb916fd0ba381989de24') in 0.001032085 seconds
-Start importing Assets/Resources/Materials/WarmMetal.mat using Guid(bf5a34e8bf5cd9af0bfc469293397248) (NativeFormatImporter) -> (artifact id: 'bff4bb94f20c04d538dced0cf201962f') in 0.000924435 seconds
-Start importing Assets/Resources/Materials/CropSoil.mat using Guid(df5e8e1c72fbf3e498d6c13ff958045a) (NativeFormatImporter) -> (artifact id: '26d202a33ce023d60a2011da8cf31d68') in 0.000956015 seconds
+Asset Pipeline Refresh (id=96a45beef4401512a95dc281415af893): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairAlbedo.png using Guid(d363f77eb8446349eb5cf13054b09b7c) (TextureImporter) -> (artifact id: '877871121e6ad181e6b51c1537fd6365') in 0.005390259 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=67441950c7d413adfa1bc6ed71a712b5): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairAlbedo.png using Guid(d363f77eb8446349eb5cf13054b09b7c) (TextureImporter) -> (artifact id: '877871121e6ad181e6b51c1537fd6365') in 0.00567527 seconds
+Refreshing native plugins compatible for Editor in 0.05 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=974c015a28adbcb8782f4b9dd98ce406): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairNormal.png using Guid(766249a414066230e8a058113dfdd377) (TextureImporter) -> (artifact id: '58e1e9fe79fd9eae90caed6c0a30f9fa') in 0.005278264 seconds
 Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=3deef73b2c10c4266a0f69548af6d9b4): Total: 0.072 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=38764bcdd5713c1118fd2b2550a5addd): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Textures/HairNormal.png using Guid(766249a414066230e8a058113dfdd377) (TextureImporter) -> (artifact id: '58e1e9fe79fd9eae90caed6c0a30f9fa') in 0.005054612 seconds
+Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5195a4165dba69857b3666ca62f081cd): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler after 0.19 seconds
+Asset Pipeline Refresh (id=5023070e7c961c43f830a2fceaf03024): Total: 0.015 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/Resources/Materials/Scrub.mat using Guid(2040a70f6d13eb3fbad6335b2d79c28d) (NativeFormatImporter) -> (artifact id: '03f7aeeb8cd4e91608da760109aa38bd') in 0.001255379 seconds
+Start importing Assets/Resources/Materials/Lip.mat using Guid(6035f16f07b17db9491cc83995bb5b59) (NativeFormatImporter) -> (artifact id: '885b6d73eec866f081c86b927fd22a71') in 0.001000884 seconds
+Start importing Assets/Resources/Materials/Backdrop.mat using Guid(803291e8f304accd6a611826439944b3) (NativeFormatImporter) -> (artifact id: 'e868069a9b172bcb0697865d9ac183cb') in 0.001097182 seconds
+Start importing Assets/Resources/Materials/FruitRed.mat using Guid(907d92bdb4c248060910dddb4334ef39) (NativeFormatImporter) -> (artifact id: '7f41ca4f68014c8cc097be525de33671') in 0.001078787 seconds
+Start importing Assets/Resources/Materials/GoatPatch.mat using Guid(21d05789d315938729fec8022462261c) (NativeFormatImporter) -> (artifact id: 'e460f9b57dbcabd4467f1e2308f4ab6c') in 0.001113041 seconds
+Start importing Assets/Resources/Materials/Tire.mat using Guid(e1a06a1e964088f26ace6b5a1bcb530a) (NativeFormatImporter) -> (artifact id: '32b5f60b70750a667525a309731ecca3') in 0.000903037 seconds
+Start importing Assets/Resources/Materials/VehicleBody.mat using Guid(222c0a68730cd7c84bb3b070910e3dbd) (NativeFormatImporter) -> (artifact id: '567df31dc546f34b2b07f2adbe8c9e9b') in 0.000967062 seconds
+Start importing Assets/Resources/Materials/Glass.mat using Guid(b2a510f176ae5f29e9325ffbe9fb4700) (NativeFormatImporter) -> (artifact id: '6a633aeb56458b8ea881289c57e3aded') in 0.001015719 seconds
+Start importing Assets/Resources/Materials/GoatCoat.mat using Guid(b21aef762eef03db4a68d026cf559c7d) (NativeFormatImporter) -> (artifact id: 'ff3a23b0e2c7b11275276fd19e31dafe') in 0.000883071 seconds
+Start importing Assets/Resources/Materials/LitSand.mat using Guid(23a159759cc63ef07bc071e772f104c0) (NativeFormatImporter) -> (artifact id: 'f0874132c88e1de40e749030756f63c4') in 0.000885533 seconds
+Start importing Assets/Resources/Materials/FruitYellow.mat using Guid(83287f80d98b1e2bf9af9c9d660f902e) (NativeFormatImporter) -> (artifact id: 'ed3dba7fff1e6226618ffa001eb63420') in 0.000903464 seconds
+Start importing Assets/Resources/Materials/FruitDate.mat using Guid(93342e5b48f96b39cb3217e54241c6e9) (NativeFormatImporter) -> (artifact id: '6134f734cb172ee0b6e85a5b9d4519a0') in 0.000900894 seconds
+Start importing Assets/Resources/Materials/RoadSignFace.mat using Guid(f3bda9437e76dfd6fa58db3912ea1b15) (NativeFormatImporter) -> (artifact id: 'c4be93cf7609329184dbffa6b00c6688') in 0.000963428 seconds
+Start importing Assets/Resources/Materials/Roof.mat using Guid(34118396fa8ff1966b86f7d7ea564e39) (NativeFormatImporter) -> (artifact id: 'dfee0711a1e5337014b1b33eb04b7ab6') in 0.001042487 seconds
+Start importing Assets/Resources/Materials/HouseWall.mat using Guid(94ef0a4d2dc0a262994f250cd0b65a94) (NativeFormatImporter) -> (artifact id: '630217f79b0d1502365fed84733f6b40') in 0.001016543 seconds
+Start importing Assets/Resources/Materials/Cheek.mat using Guid(e4844d57edf7a8a33a23271378e2e3d0) (NativeFormatImporter) -> (artifact id: 'd72fe0bf1d7ed3ffe00dff14086ab5db') in 0.001054963 seconds
+Start importing Assets/Resources/Materials/RobeRust.mat using Guid(45731f692e2a9480fb77ec37225753ce) (NativeFormatImporter) -> (artifact id: '93876a5f9d53e49857b9b63a13839c36') in 0.001172807 seconds
+Start importing Assets/Resources/Materials/Stem.mat using Guid(45a6fbd811653ddfb8b65338465ea463) (NativeFormatImporter) -> (artifact id: 'd20e533ce6c5377039823f9af4ee9fa4') in 0.001200445 seconds
+Start importing Assets/Resources/Materials/RobeTeal.mat using Guid(552ee9cd47d1c1985a977689de809ee4) (NativeFormatImporter) -> (artifact id: 'b2f294f72f7ab8df7bdf00a389a9012f') in 0.001103937 seconds
+Start importing Assets/Resources/Materials/CamelCoat.mat using Guid(a58975a1592f49670a2d2a1ca81ad0a9) (NativeFormatImporter) -> (artifact id: 'ea952f7fa3b172ff9348ff0c8433f5e2') in 0.000963673 seconds
+Start importing Assets/Resources/Materials/FruitOrange.mat using Guid(f582e03b61172c93e94b3942f11ae5bd) (NativeFormatImporter) -> (artifact id: '99ab402b6e40c0f0fa225e9d10c6846c') in 0.001021941 seconds
+Start importing Assets/Resources/Materials/RoadPaint.mat using Guid(d641993a5ac7088f9b28bf107c5f5eab) (NativeFormatImporter) -> (artifact id: 'bd844acfdc42fc85a2ebb333f76d9f70') in 0.000961852 seconds
+Start importing Assets/Resources/Materials/CamelHump.mat using Guid(07c5ade95690d2858a93fecba0996b3b) (NativeFormatImporter) -> (artifact id: '2cefd48a5344861846d2869a6581618b') in 0.00098973 seconds
+Start importing Assets/Resources/Materials/Dark.mat using Guid(f7615805c831f1b34a8ad4f65fcc4a13) (NativeFormatImporter) -> (artifact id: '6adcef68e0a2dfc86c8038b962ebfcab') in 0.001002179 seconds
+Start importing Assets/Resources/Materials/Iris.mat using Guid(f76e3fe36dc49294baed55644e811d6c) (NativeFormatImporter) -> (artifact id: '213a6350c2ba7a7942d2ba689104340d') in 0.000974412 seconds
+Start importing Assets/Resources/Materials/GalvanizedSteel.mat using Guid(38e761db36f28e27cad63294fe0a3ce8) (NativeFormatImporter) -> (artifact id: '41227a321c707283b7e21c9df3172d90') in 0.001012632 seconds
+Start importing Assets/Resources/Materials/SunsetSkybox.mat using Guid(298e844e4cb5b283883ca1f2c67f31a7) (NativeFormatImporter) -> (artifact id: '5d14ddd673fa323fa0916619cbe7e4e2') in 0.000946199 seconds
+Start importing Assets/Resources/Materials/AnimalEye.mat using Guid(e9299136f11b4b87686a03c468ad1b65) (NativeFormatImporter) -> (artifact id: '92467eee811297cac930fa2f31a23015') in 0.000818086 seconds
+Start importing Assets/Resources/Materials/PalmLeaf.mat using Guid(f91dc3c945aec2ffdbc48004e64ede5e) (NativeFormatImporter) -> (artifact id: '7abbf0de48f39a33227ef47d9bc3cf49') in 0.00084449 seconds
+Start importing Assets/Resources/Materials/RobeCream.mat using Guid(1a0518ed358a62ccea3465f855efd56c) (NativeFormatImporter) -> (artifact id: 'cbde62dba5b9f0c729e7eafb75449697') in 0.001010422 seconds
+Start importing Assets/Resources/Materials/PalmTrunk.mat using Guid(7a061b9fda296752bad0ea31516204fe) (NativeFormatImporter) -> (artifact id: 'e350b50b942e47f234189cb00b57f177') in 0.001016094 seconds
+Start importing Assets/Resources/Materials/Sand.mat using Guid(0bf0afd95bbc04b61b81c050c1b703a4) (NativeFormatImporter) -> (artifact id: 'cd9e0d7bf9cc558a52c2556c2833e2b4') in 0.001179207 seconds
+Start importing Assets/Resources/Materials/FruitGreen.mat using Guid(4b4db1af44aecb9eb8cd304fe61ce331) (NativeFormatImporter) -> (artifact id: 'e6223c3da89a491e1b42aea2c92cde1c') in 0.001056001 seconds
+Start importing Assets/Resources/Materials/Skin.mat using Guid(fb2c1032fdd08035ab22cafcd527f7a1) (NativeFormatImporter) -> (artifact id: '7103bdc814c563986ae87890a664fb8e') in 0.0009136 seconds
+Start importing Assets/Resources/Materials/Hoof.mat using Guid(3c6042323a2693d9c8cbbb53d4b4fe1a) (NativeFormatImporter) -> (artifact id: '0224955750cfedd459fff25cfefef7b6') in 0.00084652 seconds
+Start importing Assets/Resources/Materials/VillageDirt.mat using Guid(5cae7560cdc4fb21db8cb225d97b5888) (NativeFormatImporter) -> (artifact id: '5913ba98460011312ccb5aa01e7c5256') in 0.000933245 seconds
+Start importing Assets/Resources/Materials/Headlight.mat using Guid(3daee93df3361f0abb501af8de7b8161) (NativeFormatImporter) -> (artifact id: 'db0163063ea1e4934a4cfae551505b08') in 0.000849392 seconds
+Start importing Assets/Resources/Materials/Road.mat using Guid(5d62bcd711e5dd551aec6d8737e0315c) (NativeFormatImporter) -> (artifact id: '10f6377623ab3328e24f3e3cf300f55f') in 0.000990669 seconds
+Start importing Assets/Resources/Materials/ScarfGold.mat using Guid(9d7c6d930a953a8d3ae8b4102d8bf08a) (NativeFormatImporter) -> (artifact id: 'b1a587f4ff423659c1b05696a53cccc6') in 0.000852983 seconds
+Start importing Assets/Resources/Materials/RobeBlue.mat using Guid(bd2a4b9856f639290b78cb5ebecd92ed) (NativeFormatImporter) -> (artifact id: '3665288b44d98c82cb477039dba04b6c') in 0.000933828 seconds
+Start importing Assets/Resources/Materials/EyeWhite.mat using Guid(ed45f8f79100d6c94879dd496bd83670) (NativeFormatImporter) -> (artifact id: 'f2c55d371895a25fbcfe2081bb09052e') in 0.001014653 seconds
+Start importing Assets/Resources/Materials/Rock.mat using Guid(3ec4bd4cbb6c4ac5fa9d7b58a6e17b6a) (NativeFormatImporter) -> (artifact id: '8e80bfbbd5ed6037c8a2b744257020c2') in 0.001009619 seconds
+Start importing Assets/Resources/Materials/Hair.mat using Guid(5e196f4d32bef144e9ba11fd73de421c) (NativeFormatImporter) -> (artifact id: '8183bf3a1843d06325ad816701b39842') in 0.000966938 seconds
+Start importing Assets/Resources/Materials/TailLight.mat using Guid(be044c5800cc9b900b0fb1d7c66c9940) (NativeFormatImporter) -> (artifact id: '0ad3f6a36119e409746ceb03c6fa769e') in 0.001088724 seconds
+Start importing Assets/Resources/Materials/RoadSignBorder.mat using Guid(eef99b064f6438c6c92fe49250b60c28) (NativeFormatImporter) -> (artifact id: '2f713f2697ccb3b27d629f1bbfe6c34e') in 0.001118002 seconds
+Start importing Assets/Resources/Materials/CropLeaf.mat using Guid(1fbd51fc116c7b21196a301683cc5a9d) (NativeFormatImporter) -> (artifact id: '7e2e2d9d23717ba8dc2b6b3f933f2dd4') in 0.001176655 seconds
+Start importing Assets/Resources/Materials/IrrigationWater.mat using Guid(6f47a831b4f5a26309a6a58e392db158) (NativeFormatImporter) -> (artifact id: '342b0436e6fafb916fd0ba381989de24') in 0.001066214 seconds
+Start importing Assets/Resources/Materials/WarmMetal.mat using Guid(bf5a34e8bf5cd9af0bfc469293397248) (NativeFormatImporter) -> (artifact id: 'bff4bb94f20c04d538dced0cf201962f') in 0.000909417 seconds
+Start importing Assets/Resources/Materials/CropSoil.mat using Guid(df5e8e1c72fbf3e498d6c13ff958045a) (NativeFormatImporter) -> (artifact id: '26d202a33ce023d60a2011da8cf31d68') in 0.0008795 seconds
+Refreshing native plugins compatible for Editor in 0.06 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a77cc3c35b0ad1fa8b3b2c2dc23d0ae3): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -460,17 +477,17 @@ Asset Pipeline Refresh (id=3deef73b2c10c4266a0f69548af6d9b4): Total: 0.072 secon
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 2.0326ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 1.9815ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
-ExitCode: 0 Duration: 0s247ms
+ExitCode: 0 Duration: 0s417ms
 [2/3        0s] BuildPlayerDataGenerator Library/BuildPlayerData/Editor/TypeDb-All.json
-*** Tundra build success (0.22 seconds), 1 items updated, 3 evaluated
+*** Tundra build success (0.39 seconds), 1 items updated, 3 evaluated
 Total cache size 42126460
-Asset Pipeline Refresh (id=a57010c20511bdb28b1dc32823f52355): Total: 0.010 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=a7f82947dfe4457a4b755d2e00e3c095): Total: 0.007 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
 [ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
 BuildPlayer: start building target 20
-Total cache size after purge 42126460, took 00:00:00.0290834
+Total cache size after purge 42126460, took 00:00:00.0416940
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -478,24 +495,37 @@ Total cache size after purge 42126460, took 00:00:00.0290834
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.5255ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.6097ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
-Assets/Scripts/JourneyOfDustScene.cs(339,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
 Assets/Scripts/JourneyOfDustScene.cs(319,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(339,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
 Assets/Scripts/JourneyOfDustScene.cs(306,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
 Total cache size 42126460
-Total cache size after purge 42126460, took 00:00:00.0143012
-ExitCode: 0 Duration: 1s70ms
-[56/61      0s] Csc Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll (+2 others)
-Assets/Scripts/JourneyOfDustScene.cs(339,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
+Total cache size after purge 42126460, took 00:00:00.0134679
+ExitCode: 0 Duration: 1s730ms
+[56/61      1s] Csc Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll (+2 others)
 Assets/Scripts/JourneyOfDustScene.cs(319,20): warning CS0414: The field 'JourneyOfDustScene.biotechValidationMessage' is assigned but its value is never used
+Assets/Scripts/JourneyOfDustScene.cs(339,19): warning CS0414: The field 'JourneyOfDustScene.familyFoodKg' is assigned but its value is never used
 Assets/Scripts/JourneyOfDustScene.cs(306,18): warning CS0414: The field 'JourneyOfDustScene.souqCashierDone' is assigned but its value is never used
 [57/61      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
 [58/61      0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
 [60/61      0s] BuildPlayerDataGenerator Library/BuildPlayerData/Player/RuntimeInitializeOnLoads.json (+1 other)
-*** Tundra build success (0.95 seconds), 4 items updated, 61 evaluated
-Not rebuilding Data files -- no changes
+*** Tundra build success (1.61 seconds), 4 items updated, 61 evaluated
+Rebuilding Data files because Assets/Resources/Materials/Textures/StuccoAlbedo.png is dirty (hash)
+Opening scene 'Assets/Scenes/JourneyOfDust.unity'
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/JourneyOfDust.unity'
+	Deserialize:            7.039 ms
+	Integration:            5.503 ms
+	Integration of assets:  0.009 ms
+	Thread Wait Time:       0.003 ms
+	Total Operation Time:   12.555 ms
+Unloading 103 unused Assets / (0.7 MB). Loaded Objects now: 665.
+Memory consumption went from 98.1 MB to 97.4 MB.
+Total: 10.585705 ms (FindLiveObjects: 0.065197 ms CreateObjectMapping: 0.013613 ms MarkObjects: 9.858762 ms  DeleteObjects: 0.646938 ms)
+
+Created GICache directory at /home/nita/.cache/unity3d/GiCache. Took: 0.046s, timestamps: [17.440 - 17.486]
 
 
 Mono dependencies included in the build
@@ -715,6 +745,1058 @@ Dependency assembly - System.ServiceModel.Primitives.dll
 Dependency assembly - System.Globalization.Extensions.dll
 Dependency assembly - System.ComponentModel.Composition.dll
 
+Unloading 77 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 161 unused Assets / (0.9 MB). Loaded Objects now: 670.
+Memory consumption went from 98.3 MB to 97.5 MB.
+Total: 8.993204 ms (FindLiveObjects: 0.060304 ms CreateObjectMapping: 0.015438 ms MarkObjects: 8.346423 ms  DeleteObjects: 0.570035 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 670.
+Memory consumption went from 97.5 MB to 97.5 MB.
+Total: 8.527783 ms (FindLiveObjects: 0.042260 ms CreateObjectMapping: 0.004340 ms MarkObjects: 8.472383 ms  DeleteObjects: 0.007429 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 178 unused Assets / (146.1 MB). Loaded Objects now: 670.
+Memory consumption went from 238.4 MB to 92.3 MB.
+Total: 33.917108 ms (FindLiveObjects: 0.061372 ms CreateObjectMapping: 0.014272 ms MarkObjects: 9.465889 ms  DeleteObjects: 24.374212 ms)
+
+Compiling shader "Standard"
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         1.992
+    After settings filtering:   1.992
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.01 seconds
+  Pass "FORWARD_DELTA" (vp)
+    Target graphics API: gles3
+    Full variant space:         376
+    After settings filtering:   376
+    After built-in stripping:   26
+    After scriptable stripping: 26
+    Processed in 0.00 seconds
+  Pass "ShadowCaster" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.01 seconds
+  Pass "DEFERRED" (vp)
+    Target graphics API: gles3
+    Full variant space:         228
+    After settings filtering:   228
+    After built-in stripping:   12
+    After scriptable stripping: 12
+    Processed in 0.00 seconds
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         624
+    After settings filtering:   624
+    After built-in stripping:   24
+    After scriptable stripping: 24
+    Processed in 0.00 seconds
+  Pass "FORWARD_DELTA" (vp)
+    Target graphics API: gles3
+    Full variant space:         280
+    After settings filtering:   280
+    After built-in stripping:   20
+    After scriptable stripping: 20
+    Processed in 0.00 seconds
+  Pass "ShadowCaster" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.05 seconds
+  Pass FORWARD (vp, gles3) finished in 1.17 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 24 variants (7.53s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD_DELTA (vp, gles3) finished in 3.01 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 26 variants (8.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass ShadowCaster (vp, gles3) finished in 2.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.13s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DEFERRED (vp, gles3) finished in 0.83 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 12 variants (3.89s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD (vp, gles3) finished in 2.40 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 24 variants (6.19s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD_DELTA (vp, gles3) finished in 1.20 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 20 variants (7.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass ShadowCaster (vp, gles3) finished in 2.19 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.18s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Standard in 0.00s
+    gles3 (total internal programs: 110, unique: 92)
+Compressed shader 'Standard' on gles3 from 1.17MB to 0.06MB
+Compressed shader 'Standard' in 0.04s
+Compiling shader "Skybox/Panoramic"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.15 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.29s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Skybox/Panoramic in 0.00s
+    gles3 (total internal programs: 2, unique: 2)
+Compiling shader "Unlit/Texture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Unlit/Texture in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "JourneyOfDust/DayNightSkybox"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.05 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader JourneyOfDust/DayNightSkybox in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Skybox/Procedural"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         3
+    After settings filtering:   3
+    After built-in stripping:   3
+    After scriptable stripping: 3
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 3 variants (0.32s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Skybox/Procedural in 0.00s
+    gles3 (total internal programs: 3, unique: 3)
+Compiling shader "Legacy Shaders/VertexLit"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         12
+    After settings filtering:   12
+    After built-in stripping:   3
+    After scriptable stripping: 3
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "ShadowCaster" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.11 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 3 variants (0.29s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.11 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass ShadowCaster (vp, gles3) finished in 0.11 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/VertexLit in 0.00s
+    gles3 (total internal programs: 6, unique: 6)
+Compiling shader "Legacy Shaders/Diffuse"
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         664
+    After settings filtering:   664
+    After built-in stripping:   8
+    After scriptable stripping: 8
+    Processed in 0.00 seconds
+  Pass "FORWARD" (vp)
+    Target graphics API: gles3
+    Full variant space:         20
+    After settings filtering:   20
+    After built-in stripping:   5
+    After scriptable stripping: 5
+    Processed in 0.00 seconds
+  Pass "DEFERRED" (vp)
+    Target graphics API: gles3
+    Full variant space:         76
+    After settings filtering:   76
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass FORWARD (vp, gles3) finished in 0.18 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 8 variants (1.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass FORWARD (vp, gles3) finished in 0.14 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 5 variants (0.48s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass DEFERRED (vp, gles3) finished in 0.17 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.35s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Legacy Shaders/Diffuse in 0.00s
+    gles3 (total internal programs: 17, unique: 17)
+Compiling shader "Hidden/Internal-StencilWrite"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.02 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.02s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-StencilWrite in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DepthNormalsTexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.12s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.13 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.13s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.13 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.13 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.13 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DepthNormalsTexture in 0.00s
+    gles3 (total internal programs: 10, unique: 10)
+Compiling shader "Hidden/Internal-ScreenSpaceShadows"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.13 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.45s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.17 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.42s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.31 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (1.02s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.29 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.96s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ScreenSpaceShadows in 0.00s
+    gles3 (total internal programs: 16, unique: 16)
+Compiling shader "Hidden/Internal-CombineDepthNormals"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CombineDepthNormals in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopy"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopy in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyDepth"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyDepth in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/ConvertTexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/ConvertTexture in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DeferredShading"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         94
+    After settings filtering:   94
+    After built-in stripping:   26
+    After scriptable stripping: 26
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.60 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 26 variants (4.34s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.60 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredShading in 0.00s
+    gles3 (total internal programs: 27, unique: 27)
+Compiling shader "Hidden/Internal-DeferredReflections"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   2
+    After scriptable stripping: 2
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 2 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DeferredReflections in 0.00s
+    gles3 (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-MotionVectors"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-MotionVectors in 0.00s
+    gles3 (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-Flare"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Flare in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-Halo"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-Halo in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyWithDepth"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyWithDepth in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitToDepth"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitToDepth_MSAA"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitToDepth_MSAA in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/BlitCopyHDRTonemap"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.05 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/BlitCopyHDRTonemap in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-DebugPattern"
+  Pass "Target Color and DepthStencil" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "Target only Color" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "Target only DepthStencil" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass Target Color and DepthStencil (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass Target only Color (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass Target only DepthStencil (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-DebugPattern in 0.00s
+    gles3 (total internal programs: 3, unique: 3)
+Compiling shader "Hidden/Internal-GUITextureClip"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClip in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureClipText"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureClipText in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITexture in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUITextureBlit"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUITextureBlit in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRect"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRect in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-GUIRoundedRectWithColorPerBorder"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-GUIRoundedRectWithColorPerBorder in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/Internal-UIRDefault"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         40
+    After settings filtering:   40
+    After built-in stripping:   40
+    After scriptable stripping: 40
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 2.30 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 40 variants (16.72s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRDefault in 0.00s
+    gles3 (total internal programs: 40, unique: 40)
+Compiling shader "Hidden/Internal-UIRAtlasBlitCopy"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-UIRAtlasBlitCopy in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Sprites/Default"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         8
+    After settings filtering:   8
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.34s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Default in 0.00s
+    gles3 (total internal programs: 4, unique: 4)
+Compiling shader "Sprites/Mask"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.11 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.37s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Sprites/Mask in 0.00s
+    gles3 (total internal programs: 4, unique: 4)
+Compiling shader "UI/Default"
+  Pass "Default" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass Default (vp, gles3) finished in 0.15 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.51s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/Default in 0.00s
+    gles3 (total internal programs: 4, unique: 4)
+Compiling shader "UI/DefaultETC1"
+  Pass "Default" (vp)
+    Target graphics API: gles3
+    Full variant space:         4
+    After settings filtering:   4
+    After built-in stripping:   4
+    After scriptable stripping: 4
+    Processed in 0.00 seconds
+  Pass Default (vp, gles3) finished in 0.15 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 4 variants (0.53s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader UI/DefaultETC1 in 0.00s
+    gles3 (total internal programs: 4, unique: 4)
+Compiling shader "Hidden/CubeBlur"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.24s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlur in 0.00s
+    gles3 (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/CubeCopy"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeCopy in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/CubeBlend"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/CubeBlend in 0.00s
+    gles3 (total internal programs: 2, unique: 1)
+Compiling shader "Hidden/VR/BlitTexArraySlice"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitTexArraySlice in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Internal-ODSWorldTexture"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.10 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.10s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.12 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.12s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.23 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.23s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.24s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.15s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.14 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.11s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.24 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.14s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.17 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.17s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.19 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.15s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-ODSWorldTexture in 0.00s
+    gles3 (total internal programs: 10, unique: 9)
+Compiling shader "Hidden/Internal-CubemapToEquirect"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Internal-CubemapToEquirect in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/VR/BlitFromTex2DToTexArraySlice"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.06 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.06s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+  Pass  (vp, gles3) finished in 0.09 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.09s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VR/BlitFromTex2DToTexArraySlice in 0.00s
+    gles3 (total internal programs: 2, unique: 2)
+Compiling shader "Hidden/VideoComposite"
+  Pass "Default" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass Default (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/VideoComposite in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/TextCore/Distance Field SSD"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         1
+    After settings filtering:   1
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.11 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.11s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/TextCore/Distance Field SSD in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_CircleGeometry"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.11 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.11s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_CircleGeometry in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_CapsuleGeometry"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.07 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.07s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_CapsuleGeometry in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_PolygonGeometry"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.19 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.19s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_PolygonGeometry in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_Line"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.05 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.05s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_Line in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+Compiling shader "Hidden/Physics2D/SDF_Point"
+  Pass "" (vp)
+    Target graphics API: gles3
+    Full variant space:         2
+    After settings filtering:   2
+    After built-in stripping:   1
+    After scriptable stripping: 1
+    Processed in 0.00 seconds
+  Pass  (vp, gles3) finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants.
+    Prepared data for serialisation in 0.00s
+Serialized binary data for shader Hidden/Physics2D/SDF_Point in 0.00s
+    gles3 (total internal programs: 1, unique: 1)
+
+***Player size statistics***
+Level 0 'Assets/Scenes/JourneyOfDust.unity' uses 7.9 MB compressed / 12.1 MB uncompressed.
+Total compressed size 7.9 MB. Total uncompressed size 12.1 MB.
+SpriteAtlasDatabase::Cleanup
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -722,60 +1804,85 @@ Dependency assembly - System.ComponentModel.Composition.dll
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.2153ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.2011ms
 Starting: /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/BuildPipeline/bee_backend --ipc --dagfile="Library/Bee/Player3612b428.dag" --profile="Library/Bee/backend1.traceevents" Player
 WorkingDir: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop
 DisplayProgressbar: Incremental Player Build
 [ 10/154    0s] AddBootConfigGUID Library/Bee/artifacts/WebGL/boot.config
-[ 11/154    3s] UnityLinker /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/unitylinker_ber2.traceevents
+[ 11/154    4s] UnityLinker /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/unitylinker_ber2.traceevents
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/il2cpp/build/deploy/UnityLinker --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AccessibilityModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AdaptivePerformanceModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AndroidJNIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AnimationModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AssetBundleModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.AudioModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ClothModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ContentLoadModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.CoreModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.CrashReportingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.DSPGraphModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.DirectorModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GameCenterModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.GridModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.HierarchyCoreModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.HierarchyModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.HotReloadModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.IMGUIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.IdentifiersModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ImageConversionModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.InputForUIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.InputLegacyModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.InputModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.JSONSerializeModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.LocalizationModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.MarshallingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.MultiplayerModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ParticleSystemModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PerformanceReportingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.Physics2DModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PhysicsBackendPhysXModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PhysicsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.PropertiesModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.RenderAs2DModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ScreenCaptureModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ShaderRuntimeModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SharedInternalsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SpriteMaskModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SpriteShapeModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.StreamingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SubstanceModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.SubsystemsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TLSModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TerrainModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TerrainPhysicsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TextCoreFontEngineModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TextCoreTextEngineModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TextRenderingModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.TilemapModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UIElementsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UIModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UmbraModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityAnalyticsCommonModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityAnalyticsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityConnectModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityConsentModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityCurlModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestAudioModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestTextureModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.UnityWebRequestWWWModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VFXModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VRModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VectorGraphicsModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VehiclesModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.VideoModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.WebGLModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.WindModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.XRModule.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed/UnityEngine.dll --allowed-assembly=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Accessibility.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/Microsoft.Win32.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/Microsoft.Win32.Registry.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/Microsoft.Win32.Registry.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.AppContext.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Buffers.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.Concurrent.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.NonGeneric.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.Specialized.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Collections.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.Annotations.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.EventBasedAsync.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.TypeConverter.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ComponentModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Console.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Data.Common.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Data.SqlClient.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Contracts.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Debug.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.FileVersionInfo.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Process.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.StackTrace.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.TextWriterTraceListener.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Tools.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.TraceEvent.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.TraceSource.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Diagnostics.Tracing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Drawing.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Dynamic.Runtime.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Globalization.Calendars.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Globalization.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Globalization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.Compression.ZipFile.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.DriveInfo.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.Watcher.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.FileSystem.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.IsolatedStorage.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.MemoryMappedFiles.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.Pipes.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.UnmanagedMemoryStream.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.IO.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.Expressions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.Parallel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.Queryable.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Linq.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Memory.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.AuthenticationManager.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Cache.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.HttpListener.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Mail.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.NameResolution.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.NetworkInformation.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Ping.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Requests.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.ServicePoint.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Sockets.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.Utilities.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.WebHeaderCollection.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.WebSockets.Client.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Net.WebSockets.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ObjectModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.DispatchProxy.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Emit.ILGeneration.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Emit.Lightweight.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Emit.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.TypeExtensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Reflection.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.Reader.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.ReaderWriter.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.ResourceManager.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Resources.Writer.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.CompilerServices.VisualC.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Handles.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.InteropServices.RuntimeInformation.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.InteropServices.WindowsRuntime.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.InteropServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Loader.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Numerics.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Formatters.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Json.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.Serialization.Xml.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Runtime.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Claims.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Algorithms.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Cng.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Csp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.DeriveBytes.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encoding.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.Aes.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.ECDiffieHellman.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.ECDsa.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Encryption.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Hashing.Algorithms.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Hashing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.OpenSsl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Pkcs.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.ProtectedData.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.RSA.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.RandomNumberGenerator.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Cryptography.X509Certificates.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Principal.Windows.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.Principal.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Security.SecureString.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Duplex.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Http.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.NetTcp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceModel.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ServiceProcess.ServiceController.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.Encoding.CodePages.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.Encoding.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.Encoding.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Text.RegularExpressions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.AccessControl.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Overlapped.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Tasks.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Tasks.Parallel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Tasks.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Thread.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.ThreadPool.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.Timer.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Threading.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.ValueTuple.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.ReaderWriter.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XPath.XDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XPath.XmlDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XPath.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XmlDocument.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.XmlSerializer.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/System.Xml.Xsl.Primitives.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades/netstandard.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.CJK.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.MidEast.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.Other.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.Rare.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.West.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/I18N.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Microsoft.CSharp.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Mono.Data.Sqlite.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Mono.Data.Tds.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Mono.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ComponentModel.Composition.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ComponentModel.DataAnnotations.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Configuration.Install.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Configuration.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Core.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.DataSetExtensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Entity.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Linq.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.OracleClient.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Services.Client.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.Services.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Data.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Design.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.DirectoryServices.Protocols.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.DirectoryServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Drawing.Design.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Drawing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.EnterpriseServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IO.Compression.FileSystem.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IO.Compression.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IdentityModel.Selectors.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.IdentityModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Json.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Management.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Messaging.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Net.Http.WebRequest.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Net.Http.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Net.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Numerics.Vectors.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Numerics.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Reflection.Context.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Caching.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.DurableInstancing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Remoting.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Serialization.Formatters.Soap.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Runtime.Serialization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Security.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Activation.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Discovery.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Internals.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Routing.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.Web.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceModel.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.ServiceProcess.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Transactions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.ApplicationServices.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.DynamicData.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.Extensions.Design.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.Extensions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.RegularExpressions.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.Services.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Web.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Windows.Forms.DataVisualization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Windows.Forms.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Windows.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xaml.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xml.Linq.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xml.Serialization.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.Xml.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/System.dll --allowed-assembly=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/mscorlib.dll --out=Library/Bee/artifacts/WebGL/ManagedStripped --include-link-xml=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/UnityLinkerInputs/TypesInScenes.xml --include-link-xml=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Assets/link.xml --include-directory=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/PlayerScriptAssemblies --include-directory=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/Managed --include-directory=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux --include-directory=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/MonoBleedingEdge/lib/mono/unityaot-linux/Facades --profiler-report --profiler-output-file=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/unitylinker_ber2.traceevents --dotnetprofile=unityaot-linux --dotnetruntime=Il2Cpp --architecture=EmscriptenJavaScript --platform=WebGL --use-editor-options --enable-engine-module-stripping --engine-modules-asset-file=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/modules.asset --editor-data-file=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/UnityLinkerInputs/EditorToUnityLinkerData.json --include-unity-root-assembly=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll --print-command-line --enable-analytics
 [ 14/154    0s] CopyFiles Temp/EditorBuildOutput/UnityLinkerToEditorData.json
-[ 17/154    3s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
+[ 15/154    0s] ICallRegistrationGenerator /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/UnityICallRegistration.cpp
+[ 16/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/zkc4uj6n5c00.o
+[ 17/154    5s] IL2CPP_CodeGen /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/il2cpp/build/deploy/il2cpp --convert-to-cpp --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/Assembly-CSharp.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/Mono.Security.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.Configuration.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.Core.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.Xml.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/System.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.AIModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.AndroidJNIModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.AudioModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.CoreModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.IMGUIModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.InputLegacyModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.MultiplayerModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.PhysicsModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.PropertiesModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.SharedInternalsModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.TextCoreFontEngineModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.TextCoreTextEngineModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.TextRenderingModule.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/UnityEngine.dll --assembly=Library/Bee/artifacts/WebGL/ManagedStripped/mscorlib.dll --generatedcppdir=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/cpp --symbols-folder=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/cpp/Symbols --enable-analytics --emit-method-map --dotnetprofile=unityaot-linux --usymtool-path=/home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/Tools/usymtool --profiler-report --profiler-output-file=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/il2cpp_conv_gdna.traceevents --print-command-line --static-lib-il2-cpp --data-folder=/home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/data
-[ 79/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/46ph60utj0kg.o
-[ 99/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/evw16850vptt.o
-[106/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/8lholdup49wb.o
-[119/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/Data/Metadata/global-metadata.dat
+[ 42/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/b6qq8djzazl2.o
+[ 44/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/9sw14f8kwywj.o
+[ 46/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/kj97yljxmpd8.o
+[ 47/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/qm63004jhmxu.o
+[ 51/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/gfdzxo10xawg.o
+[ 55/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/mpbeujy9sj2u.o
+[ 58/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/46ph60utj0kg.o
+[ 60/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/ie1fkk9n9cxp.o
+[ 64/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/w6e863g0ren9.o
+[ 67/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/61c4sxkdotn9.o
+[ 68/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/i9984nqfvdf1.o
+[ 69/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/q8idtu5o5jit.o
+[ 73/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/evw16850vptt.o
+[ 74/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/qj09wts5u3rt.o
+[ 78/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/vmuxs109nndt.o
+[ 81/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/j7h6kv6arpwa.o
+[ 91/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/pts190y3qz0d.o
+[ 96/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/dfseeghre7f4.o
+[ 97/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/yfp78qhgs8hb.o
+[ 98/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/glt3j2r0oewe.o
+[100/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/8lholdup49wb.o
+[101/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/8kpa81nx21h1.o
+[104/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/tnelqoesm9zq.o
+[107/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/wnkb5m8rq52k.o
+[108/154    3s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/vgkp3oywkbco.o
+[111/154    3s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/rzfzigrz0jy8.o
+[112/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/okcywulriwnz.o
+[118/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/Data/Metadata/global-metadata.dat
 [120/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/Data/Resources/mscorlib.dll-resources.dat
 [121/154    0s] CopyFiles Temp/EditorBuildOutput/MethodMap.tsv
-[122/154    0s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/wnkb5m8rq52k.o
 [123/154    0s] Assemble WebGL Data Library/Bee/artifacts/WebGL/webgl.data
 [124/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/we8qyeb6wa4x.o
-[125/154    1s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/b7r2q7i92y9c.o
-[126/154    2s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/rzfzigrz0jy8.o
-[127/154    2s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/vgkp3oywkbco.o
-[128/154    1s] 7z Library/Bee/artifacts/WebGL/webgl.data.unmarked
+[125/154    3s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/m6ulcurkk9v0.o
+[126/154    2s] 7z Library/Bee/artifacts/WebGL/webgl.data.unmarked
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
  64-bit locale=en_US.UTF-8 Threads:8 OPEN_MAX:1048576
 
 Scanning the drive:
-1 file, 11692421 bytes (12 MiB)
+1 file, 11698354 bytes (12 MiB)
 
 Creating archive: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/webgl.data.unmarked
 
-Add new data to archive: 1 file, 11692421 bytes (12 MiB)
+Add new data to archive: 1 file, 11698354 bytes (12 MiB)
 
 
 Files read from disk: 1
-Archive size: 8011918 bytes (7825 KiB)
+Archive size: 8013626 bytes (7826 KiB)
 Everything is Ok
-[129/154    0s] GzipMarker Build/WebGL/Build/WebGL.data.unityweb
-[BUSY       9s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/gi4ps80y0uk4.o
-[130/154    9s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/gi4ps80y0uk4.o
-[131/154    1s] Lib_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/GameAssembly.a
+[127/154    0s] GzipMarker Build/WebGL/Build/WebGL.data.unityweb
+[128/154    5s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/ylztp922ka7x.o
+[129/154    6s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/opu4xrwkpb6r.o
+[130/154   11s] C_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/gi4ps80y0uk4.o
+[131/154    0s] Lib_WebGL_wasm Library/Bee/artifacts/WebGL/GameAssembly/release_WebGL_wasm/GameAssembly.a
 [132/154    0s] CopyFiles /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/il2cppOutput/build/GameAssembly.a
 [BUSY       6s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[BUSY      17s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[BUSY      27s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[BUSY      37s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[BUSY      47s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[BUSY      57s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[BUSY      67s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
-[133/154   74s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      16s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      26s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      36s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      46s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      56s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      66s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[BUSY      76s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
+[133/154   78s] Link_WebGL_wasm Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.js (+wasm)
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/BuildTools/lib/lib_webgpu.js:7: #warning "Firefox browser before version 149 has issues with WebGPU (e.g. https://bugzilla.mozilla.org/show_bug.cgi?id=2023423 )"
 /home/nita/Unity/Hub/Editor/6000.3.31f1/Editor/Data/PlaybackEngines/WebGLSupport/BuildTools/lib/lib_webgpu.js:7: #warning "Firefox browser before version 149 has issues with WebGPU (e.g. https://bugzilla.mozilla.org/show_bug.cgi?id=2023423 )"
-[134/154    1s] Merging JavaScript Code Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.framework.js
+[134/154    0s] Merging JavaScript Code Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.framework.js
 [135/154    0s] 7z Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.framework.js.unmarked
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
@@ -790,61 +1897,149 @@ Add new data to archive: 1 file, 403620 bytes (395 KiB)
 
 
 Files read from disk: 1
-Archive size: 83849 bytes (82 KiB)
+Archive size: 83846 bytes (82 KiB)
 Everything is Ok
 [136/154    0s] GzipMarker Build/WebGL/Build/WebGL.framework.js.unityweb
-[137/154    1s] PreprocessJS Library/Bee/artifacts/WebGLWebGL.loader.js
-[138/154    1s] 7z Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.wasm.unmarked
+[137/154    2s] PreprocessJS Library/Bee/artifacts/WebGLWebGL.loader.js
+[138/154    2s] 7z Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.wasm.unmarked
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
  64-bit locale=en_US.UTF-8 Threads:8 OPEN_MAX:1048576
 
 Scanning the drive:
-1 file, 16172067 bytes (16 MiB)
+1 file, 16177061 bytes (16 MiB)
 
 Creating archive: /home/nita/Downloads/Animator/Journeyofdust/UnityDesktop/Library/Bee/artifacts/WebGL/build/debug_WebGL_wasm/build.wasm.unmarked
 
-Add new data to archive: 1 file, 16172067 bytes (16 MiB)
+Add new data to archive: 1 file, 16177061 bytes (16 MiB)
 
 
 Files read from disk: 1
-Archive size: 5014218 bytes (4897 KiB)
+Archive size: 5016021 bytes (4899 KiB)
 Everything is Ok
 [139/154    0s] GzipMarker Build/WebGL/Build/WebGL.wasm.unityweb
-[152/154    0s] CopyFiles Build/WebGL/Build/WebGL.loader.js
-*** Tundra build success (95.16 seconds - 0:01:35), 29 items updated, 154 evaluated
-ExitCode: 0 Duration: 1m:35s
+[153/154    0s] CopyFiles Build/WebGL/Build/WebGL.loader.js
+*** Tundra build success (104.80 seconds - 0:01:44), 54 items updated, 154 evaluated
 [websockify wrapper] Start node and websockify.js
+ExitCode: 0 Duration: 1m:44s
 Total cache size 42126460
-Total cache size after purge 42126460, took 00:00:00.0676362
+Total cache size after purge 42126460, took 00:00:00.0509932
 [Licensing::Client] Successfully resolved entitlement details
-Refreshing native plugins compatible for Editor in 0.13 ms, found 0 plugins.
+Refreshing native plugins compatible for Editor in 0.18 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 
 -------------------------------------------------------------------------------
 Build Report
-Information on used Assets is not available, since player data was not rebuilt.
-Do a clean build to view the Asset build report information.
+Uncompressed usage by category (Percentages based on user generated assets only):
+Textures               4.2 mb	 36.0% 
+Meshes                 7.2 mb	 61.6% 
+Animations             0.0 kb	 0.0% 
+Sounds                 0.0 kb	 0.0% 
+Shaders                105.0 kb	 0.9% 
+Other Assets           175.4 kb	 1.5% 
+Levels                 0.0 kb	 0.0% 
+File headers           5.3 kb	 0.0% 
+Total User Assets      11.7 mb	 100.0% 
+Complete build size    12.6 mb
+Used Assets and files from the Resources folder, sorted by uncompressed size:
+ 2.7 mb	 21.2% Built-in Texture2D: Splash Screen Unity Logo
+ 806.1 kb	 6.3% Assets/Resources/Characters/realistic-female-character.fbx
+ 784.6 kb	 6.1% Assets/Resources/Characters/realistic-male-character.fbx
+ 747.9 kb	 5.8% Assets/Resources/Characters/realistic-human.fbx
+ 736.8 kb	 5.7% Assets/Resources/Characters/realistic-young-woman.fbx
+ 736.7 kb	 5.7% Assets/Resources/Characters/middle-aged-man.fbx
+ 730.8 kb	 5.7% Assets/Resources/Characters/realistic-old-man.fbx
+ 716.7 kb	 5.6% Assets/Resources/Characters/realistic-man.fbx
+ 714.2 kb	 5.5% Assets/Resources/Characters/man-in-casual-clothes.fbx
+ 706.2 kb	 5.5% Assets/Resources/Characters/realistic-woman.fbx
+ 687.5 kb	 5.3% Assets/Resources/Characters/blonde-woman.fbx
+ 611.9 kb	 4.8% Resources/unity_builtin_extra
+ 341.5 kb	 2.7% Assets/Resources/Sunset.png
+ 99.3 kb	 0.8% Assets/Resources/Fonts/Prata-Regular.ttf
+ 85.5 kb	 0.7% Assets/Resources/Materials/Textures/AsphaltNormal.png
+ 85.5 kb	 0.7% Assets/Resources/Materials/Textures/SkinNormal.png
+ 85.5 kb	 0.7% Assets/Resources/Materials/Textures/SandNormal.png
+ 85.5 kb	 0.7% Assets/Resources/Materials/Textures/HairNormal.png
+ 85.5 kb	 0.7% Assets/Resources/Materials/Textures/FabricNormal.png
+ 42.8 kb	 0.3% Assets/Resources/Materials/Textures/AsphaltAlbedo.png
+ 42.8 kb	 0.3% Assets/Resources/Materials/Textures/StuccoAlbedo.png
+ 42.8 kb	 0.3% Assets/Resources/Materials/Textures/SkinAlbedo.png
+ 42.8 kb	 0.3% Assets/Resources/Materials/Textures/SandAlbedo.png
+ 42.8 kb	 0.3% Assets/Resources/Materials/Textures/HairAlbedo.png
+ 42.8 kb	 0.3% Assets/Resources/Materials/Textures/FabricAlbedo.png
+ 32.1 kb	 0.2% Assets/Resources/JourneyOfDustLogo.png
+ 20.6 kb	 0.2% Assets/Resources/Fonts/Alhambra.ttf
+ 5.8 kb	 0.0% Assets/Resources/Shaders/DayNightSkybox.shader
+ 0.9 kb	 0.0% Assets/Resources/Materials/ScarfGold.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeCream.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Headlight.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeTeal.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeRust.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RobeBlue.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/LitSand.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Skin.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Sand.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Road.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Hair.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RoadSignBorder.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/IrrigationWater.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/GalvanizedSteel.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/WarmMetal.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/VillageDirt.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/VehicleBody.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/TailLight.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RoadSignFace.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/RoadPaint.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/PalmTrunk.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/HouseWall.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/GoatPatch.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitYellow.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitOrange.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitGreen.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitDate.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CamelHump.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CamelCoat.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/AnimalEye.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Scrub.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/PalmLeaf.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/GoatCoat.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Glass.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/FruitRed.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/EyeWhite.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CropSoil.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/CropLeaf.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Cheek.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Tire.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Stem.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Roof.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Rock.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Lip.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Iris.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Hoof.mat
+ 0.9 kb	 0.0% Assets/Resources/Materials/Dark.mat
+ 0.4 kb	 0.0% Built-in Sprite: 
+ 0.3 kb	 0.0% Assets/Resources/Materials/SunsetSkybox.mat
+ 0.1 kb	 0.0% Assets/Resources/Materials/Backdrop.mat
+ 0.1 kb	 0.0% Assets/Scripts/JourneyOfDustScene.cs
 -------------------------------------------------------------------------------
-[Licensing::Client] Successfully resolved entitlement details
-Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 101 unused Assets / (0.7 MB). Loaded Objects now: 667.
-Memory consumption went from 86.0 MB to 85.3 MB.
-Total: 28.597428 ms (FindLiveObjects: 0.119691 ms CreateObjectMapping: 0.022600 ms MarkObjects: 25.668286 ms  DeleteObjects: 2.784436 ms)
+Unloading 78 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 152 unused Assets / (0.8 MB). Loaded Objects now: 677.
+Memory consumption went from 100.3 MB to 99.5 MB.
+Total: 22.996402 ms (FindLiveObjects: 0.110575 ms CreateObjectMapping: 0.031178 ms MarkObjects: 20.226157 ms  DeleteObjects: 2.625164 ms)
 
 Build Finished, Result: Success.
-[websockify wrapper] Proxying from :35020 to localhost:34999
-##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1798745672359,"processId":33623,"steps":[{"description":"Preprocess Player","duration":10},{"description":"Prepare For Build","duration":1},{"description":"ProducePlayerScriptAssemblies","duration":1517},{"description":"Verify Build setup","duration":26},{"description":"Prepare assets for target platform","duration":2},{"description":"Prepare splash screen","duration":0},{"description":"Run script only build","duration":30},{"description":"Postprocess built player","duration":95657}],"duration":97243}
+##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1798746065270,"processId":34892,"steps":[{"description":"Preprocess Player","duration":10},{"description":"Prepare For Build","duration":0},{"description":"ProducePlayerScriptAssemblies","duration":2361},{"description":"Verify Build setup","duration":53},{"description":"Prepare assets for target platform","duration":2},{"description":"Prepare splash screen","duration":305},{"description":"Building scenes","duration":402},{"description":"Build scripts DLLs","duration":14},{"description":"Build GlobalGameManagers file","duration":1064},{"description":"Writing asset files","duration":4723},{"description":"Building Resources/unity_builtin_extra","duration":6897},{"description":"Creating compressed player package","duration":821},{"description":"Write data build dirty tracking information","duration":13},{"description":"Postprocess built player","duration":105425}],"duration":122090}
 Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            0.920 ms
-	Integration:            12.546 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.035 ms
-	Total Operation Time:   13.502 ms
-Unloading 0 unused Assets / (0 B). Loaded Objects now: 667.
-Memory consumption went from 86.8 MB to 86.8 MB.
-Total: 14.286507 ms (FindLiveObjects: 0.060748 ms CreateObjectMapping: 0.007634 ms MarkObjects: 14.207268 ms  DeleteObjects: 0.008837 ms)
+	Deserialize:            1.102 ms
+	Integration:            14.511 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       1.396 ms
+	Total Operation Time:   17.013 ms
+[websockify wrapper] Proxying from :35020 to localhost:34999
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 670.
+Memory consumption went from 94.2 MB to 94.2 MB.
+Total: 18.169428 ms (FindLiveObjects: 0.108371 ms CreateObjectMapping: 0.012440 ms MarkObjects: 18.035871 ms  DeleteObjects: 0.010258 ms)
 
 WebGL player built at Build/WebGL/index.html.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)

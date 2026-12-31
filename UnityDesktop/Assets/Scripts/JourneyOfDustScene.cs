@@ -4646,6 +4646,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Material cheek = LoadMaterial("Cheek");
         Material fruitRed = LoadMaterial("FruitRed");
 
+        ApplyRealisticMaterials();
         SetupLighting();
         CreateSunriseSkybox();
         CreateTerrain(world, sand);
@@ -4760,22 +4761,31 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private static void SetupLighting()
     {
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.34f, 0.29f, 0.25f);
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.5f, 0.58f, 0.72f);
+        RenderSettings.ambientEquatorColor = new Color(0.52f, 0.45f, 0.37f);
+        RenderSettings.ambientGroundColor = new Color(0.3f, 0.24f, 0.18f);
         RenderSettings.fog = true;
-        RenderSettings.fogColor = new Color(0.73f, 0.48f, 0.34f);
+        RenderSettings.fogColor = new Color(0.78f, 0.62f, 0.46f);
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = 0.0025f;
+        RenderSettings.fogDensity = 0.0022f;
 
         GameObject lightObject = new GameObject("Desert sunset light");
         Light sun = lightObject.AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.color = new Color(1f, 0.76f, 0.55f);
-        sun.intensity = 1.28f;
+        sun.color = new Color(1f, 0.82f, 0.66f);
+        sun.intensity = 1.32f;
         sun.shadows = LightShadows.Soft;
-        sun.shadowStrength = 0.82f;
-        sun.shadowResolution = UnityEngine.Rendering.LightShadowResolution.High;
+        sun.shadowStrength = 0.92f;
+        sun.shadowResolution = UnityEngine.Rendering.LightShadowResolution.VeryHigh;
+        sun.shadowBias = 0.04f;
+        sun.shadowNormalBias = 0.35f;
         lightObject.transform.rotation = Quaternion.Euler(28f, -32f, 0f);
+        RenderSettings.sun = sun;
+        QualitySettings.shadowDistance = 130f;
+        QualitySettings.shadowCascades = 4;
+        QualitySettings.shadowResolution = UnityEngine.ShadowResolution.VeryHigh;
+        QualitySettings.shadowProjection = ShadowProjection.StableFit;
         QualitySettings.antiAliasing = 4;
     }
 
@@ -4827,12 +4837,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         new SkyStage
         {
             Hour = DayStartHour,
-            Top = new Color(0.17f, 0.27f, 0.68f),
-            Horizon = new Color(1f, 0.52f, 0.48f),
-            Ground = new Color(0.4f, 0.26f, 0.22f),
-            Sun = new Color(1f, 0.72f, 0.42f),
-            Fog = new Color(0.93f, 0.6f, 0.5f),
-            Ambient = new Color(0.46f, 0.34f, 0.34f),
+            Top = new Color(0.2f, 0.33f, 0.64f),
+            Horizon = new Color(1f, 0.64f, 0.46f),
+            Ground = new Color(0.42f, 0.29f, 0.22f),
+            Sun = new Color(1f, 0.76f, 0.5f),
+            Fog = new Color(0.93f, 0.68f, 0.54f),
+            Ambient = new Color(0.44f, 0.36f, 0.36f),
             Light = new Color(1f, 0.7f, 0.48f),
             LightIntensity = 1.05f,
             Stars = 0.2f
@@ -4879,12 +4889,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         new SkyStage
         {
             Hour = SunsetHour,
-            Top = new Color(0.3f, 0.22f, 0.58f),
-            Horizon = new Color(1f, 0.42f, 0.3f),
-            Ground = new Color(0.3f, 0.2f, 0.22f),
-            Sun = new Color(1f, 0.56f, 0.3f),
-            Fog = new Color(0.8f, 0.44f, 0.36f),
-            Ambient = new Color(0.32f, 0.25f, 0.28f),
+            Top = new Color(0.2f, 0.24f, 0.52f),
+            Horizon = new Color(1f, 0.46f, 0.28f),
+            Ground = new Color(0.28f, 0.2f, 0.19f),
+            Sun = new Color(1f, 0.54f, 0.28f),
+            Fog = new Color(0.8f, 0.46f, 0.34f),
+            Ambient = new Color(0.3f, 0.25f, 0.27f),
             Light = new Color(1f, 0.56f, 0.36f),
             LightIntensity = 0.72f,
             Stars = 0.3f
@@ -4987,7 +4997,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             sunLight.intensity = stage.LightIntensity;
         }
 
-        RenderSettings.ambientLight = stage.Ambient;
+        RenderSettings.ambientSkyColor = Color.Lerp(stage.Ambient, stage.Top, 0.4f) * 1.25f;
+        RenderSettings.ambientEquatorColor = stage.Ambient * 1.05f;
+        RenderSettings.ambientGroundColor = Color.Lerp(stage.Ambient, stage.Ground, 0.55f) * 0.8f;
         RenderSettings.fogColor = stage.Fog;
 
         float nightGlow = Mathf.Clamp01((hour24 - 18.3f) / 1.2f);
@@ -6376,22 +6388,22 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         Color[] pastels =
         {
-            new Color(0.99f, 0.94f, 0.84f),
-            new Color(1f, 0.8f, 0.65f),
-            new Color(0.73f, 0.87f, 0.96f),
-            new Color(0.79f, 0.94f, 0.82f),
-            new Color(1f, 0.7f, 0.6f),
-            new Color(0.97f, 0.88f, 0.58f),
-            new Color(0.9f, 0.8f, 0.95f)
+            new Color(0.9f, 0.84f, 0.72f),
+            new Color(0.78f, 0.65f, 0.5f),
+            new Color(0.94f, 0.9f, 0.82f),
+            new Color(0.72f, 0.55f, 0.4f),
+            new Color(0.86f, 0.74f, 0.58f),
+            new Color(0.8f, 0.66f, 0.52f),
+            new Color(0.91f, 0.85f, 0.76f)
         };
         Color[] trims =
         {
-            new Color(0.86f, 0.3f, 0.26f),
-            new Color(0.14f, 0.55f, 0.62f),
-            new Color(0.93f, 0.62f, 0.16f),
-            new Color(0.22f, 0.38f, 0.72f),
-            new Color(0.56f, 0.3f, 0.64f),
-            new Color(0.2f, 0.62f, 0.4f)
+            new Color(0.42f, 0.3f, 0.22f),
+            new Color(0.16f, 0.38f, 0.4f),
+            new Color(0.62f, 0.34f, 0.2f),
+            new Color(0.2f, 0.27f, 0.42f),
+            new Color(0.45f, 0.28f, 0.24f),
+            new Color(0.26f, 0.36f, 0.26f)
         };
         int seed = 0;
         for (int i = 0; i < name.Length; i++)
@@ -9256,6 +9268,46 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         shape.transform.localScale = scale;
         shape.transform.localRotation = Quaternion.Euler(rotation);
         return shape.transform;
+    }
+
+    private static void TuneMaterial(string resourceName, float metallic, float smoothness, float bumpScale = -1f)
+    {
+        Material material = Resources.Load<Material>($"Materials/{resourceName}");
+        if (material == null) return;
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+        if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
+        if (bumpScale >= 0f && material.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", bumpScale);
+    }
+
+    private static void ApplyRealisticMaterials()
+    {
+        TuneMaterial("Sand", 0f, 0.04f, 0.6f);
+        TuneMaterial("LitSand", 0f, 0.1f, 0.6f);
+        TuneMaterial("Road", 0f, 0.26f, 0.5f);
+        TuneMaterial("RoadPaint", 0f, 0.2f);
+        TuneMaterial("HouseWall", 0f, 0.07f, 0.6f);
+        TuneMaterial("Roof", 0.02f, 0.12f, 0.5f);
+        TuneMaterial("Dark", 0f, 0.18f);
+        TuneMaterial("Glass", 0.1f, 0.93f);
+        TuneMaterial("VehicleBody", 0.55f, 0.84f, 0.3f);
+        TuneMaterial("WarmMetal", 0.75f, 0.6f);
+        TuneMaterial("GalvanizedSteel", 0.7f, 0.45f);
+        TuneMaterial("Tire", 0f, 0.16f, 0.8f);
+        TuneMaterial("PalmTrunk", 0f, 0.12f, 0.6f);
+        TuneMaterial("PalmLeaf", 0f, 0.16f);
+        TuneMaterial("Rock", 0f, 0.12f, 0.7f);
+        TuneMaterial("Skin", 0f, 0.34f, 0.25f);
+        TuneMaterial("Hair", 0f, 0.3f, 0.4f);
+        TuneMaterial("RobeCream", 0f, 0.08f);
+        TuneMaterial("RobeTeal", 0f, 0.08f);
+        TuneMaterial("RobeRust", 0f, 0.08f);
+        TuneMaterial("RobeBlue", 0f, 0.08f);
+        TuneMaterial("ScarfGold", 0f, 0.16f);
+        TuneMaterial("CropSoil", 0f, 0.14f, 0.7f);
+        TuneMaterial("VillageDirt", 0f, 0.06f, 0.6f);
+        TuneMaterial("CropLeaf", 0f, 0.22f);
+        TuneMaterial("CamelCoat", 0f, 0.1f);
+        TuneMaterial("GoatCoat", 0f, 0.12f);
     }
 
     private static Material LoadMaterial(string resourceName)

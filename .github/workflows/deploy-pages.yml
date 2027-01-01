@@ -50,6 +50,16 @@ jobs:
             -e 's|WebGL\.framework\.js\.gz|WebGL.framework.js|g' \
             -e 's|WebGL\.wasm\.gz|WebGL.wasm|g' \
             _site/script.js
+          version="$GITHUB_SHA"
+          sed -i \
+            -e "s|script\.js\"|script.js?v=${version}\"|g" \
+            _site/index.html
+          sed -i \
+            -e "s|WebGL\.loader\.js\"|WebGL.loader.js?v=${version}\"|g" \
+            -e "s|WebGL\.data\"|WebGL.data?v=${version}\"|g" \
+            -e "s|WebGL\.framework\.js\"|WebGL.framework.js?v=${version}\"|g" \
+            -e "s|WebGL\.wasm\"|WebGL.wasm?v=${version}\"|g" \
+            _site/script.js
 
       - name: Retrieve verified Unity playtest preview
         id: preview

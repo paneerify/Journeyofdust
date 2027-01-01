@@ -56,8 +56,8 @@ jobs:
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          artifact-ids: '18427142275'
-          run-id: '53203949990'
+          artifact-ids: '18428154176'
+          run-id: '53207687163'
           github-token: ${{ github.token }}
           path: _preview_artifact
           merge-multiple: true
@@ -77,7 +77,7 @@ jobs:
           mkdir -p _site/preview
           cp -a "$preview_dir/." _site/preview/
           rm -f _site/preview/serve_preview.py _site/preview/START-HERE.txt
-          echo 'Preview source: eadf613c5c88fd8a9a41bac5174886d6497965d1'
+          echo 'Preview source: d02b098412e48b73a1ae77ae5a3979d488c1de59'
       - name: Report unavailable preview artifact
         if: steps.preview.outcome != 'success'
         run: echo "::warning::The pinned Unity preview artifact could not be retrieved. The existing live game will still deploy."

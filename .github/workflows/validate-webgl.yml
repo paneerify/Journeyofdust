@@ -45,6 +45,25 @@ jobs:
             echo "::error::Unity CI license is not configured. Configure the required Unity secrets using GameCI's activation instructions."
             exit 1
           fi
+      - name: Resolve official GameCI image for exact editor version
+        id: editor-image
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(awk '/^m_EditorVersion: / {print $2; exit}' UnityDesktop/ProjectSettings/ProjectVersion.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+[abfp][0-9]+$ ]] || { echo "::error::Invalid Unity editor version"; exit 1; }
+          for generation in 3 4 5 6 2 1 0; do
+            candidate="unityci/editor:ubuntu-${version}-webgl-${generation}"
+            echo "Checking $candidate"
+            if docker manifest inspect "$candidate" >/dev/null 2>image-check.log; then
+              echo "image=$candidate" >> "$GITHUB_OUTPUT"
+              echo "Found official image: $candidate"
+              exit 0
+            fi
+            cat image-check.log
+          done
+          echo "::error::No accessible official GameCI WebGL image for Unity $version. Use the exact editor locally or wait for a matching image; the editor version was not changed."
+          exit 1
       - name: Compile, validate scene, and build WebGL
         uses: game-ci/unity-builder@v4
         env:
@@ -55,6 +74,7 @@ jobs:
         with:
           projectPath: UnityDesktop
           unityVersion: auto
+          customImage: ${{ steps.editor-image.outputs.image }}
           targetPlatform: WebGL
           buildMethod: JourneyOfDustCiBuild.ValidateAndBuildWebGL
           versioning: None

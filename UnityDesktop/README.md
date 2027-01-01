@@ -12,7 +12,7 @@ The page loads the Unity village immediately — no title screen, cutscene, or s
 
 ## Open and play
 
-1. Install Unity 6000.7.1f1 or a compatible later Unity Editor using Unity Hub.
+1. Install the version recorded in ProjectSettings/ProjectVersion.txt (currently 6000.3.31f1), including WebGL Build Support, using Unity Hub.
 2. In Unity Hub, choose **Add project from disk** and select this `UnityDesktop` folder.
 3. Let Unity import the assets. If the starter scene is missing, Unity recreates it and repairs its Build Settings entry on editor startup and before a player build.
 4. Press **Play** to generate the desert scene. Drive with **WASD** or the arrow keys; press **Q** to exit the SUV, then walk to the two **Local Growers** plots to find labeled seed trays and a watering can.
@@ -30,3 +30,18 @@ The project uses built-in Unity rendering and does not require third-party packa
 WebGL starts in **Low** graphics mode; open **Controls** (Tab or the on-screen button) to cycle Low, Medium and High. Menus and wife dialogue pause simulation. The irrigation assistance uses the Drip Irrigation inventory item; remove it from the inventory to stop automatic irrigation. Mulch and shade net apply their existing weather protections while collected. The same water charge cooldown applies to manual and assisted irrigation and crops cannot be charged while waiting for the next growth stage.
 
 See [the release QA checklist](../tests/PLAYABILITY-QA.md) before deploying a rebuilt WebGL player. These are candidate source changes, not a verified player build.
+
+## Isolated CI playtest preview
+
+The **Validate and build Journey of Dust preview** workflow runs on pushes to
+`fix/playability-performance`. The browser startup checks do not need Unity.
+The Unity job requires a valid GameCI-compatible license configuration in GitHub
+Actions secrets; see https://game.ci/docs/github/activation/. It imports and
+compiles the Unity project, runs the existing scene validator, then builds a
+fresh uncompressed WebGL player and checks that its required build files exist.
+
+Download the `journey-of-dust-webgl-preview` artifact from the successful Actions
+run, extract it, and run `python serve_preview.py`. Follow
+[the device QA checklist](../tests/PLAYABILITY-QA.md). The CI workflow never
+publishes to GitHub Pages. Passing the workflow is not proof of runtime gameplay
+or device performance.

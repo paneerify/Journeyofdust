@@ -1,0 +1,71 @@
+name: Validate and build Journey of Dust preview
+
+on:
+  push:
+    branches: [fix/playability-performance]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: journey-webgl-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check script.js
+      - run: node tests/webgl-startup.cjs script.js
+
+  unity-preview:
+    if: github.ref == 'refs/heads/fix/playability-performance'
+    needs: web-startup
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0
+      - name: Confirm Unity license configuration
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          if [[ -z "$UNITY_EMAIL" || -z "$UNITY_PASSWORD" ]] || [[ -z "$UNITY_LICENSE" && -z "$UNITY_SERIAL" ]]; then
+            echo "::error::Unity CI license is not configured. Configure the required Unity secrets using GameCI's activation instructions."
+            exit 1
+          fi
+      - name: Compile, validate scene, and build WebGL
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          projectPath: UnityDesktop
+          unityVersion: auto
+          targetPlatform: WebGL
+          buildMethod: JourneyOfDustCiBuild.ValidateAndBuildWebGL
+          versioning: None
+      - name: Package and check fresh player
+        run: python3 tests/package-webgl-preview.py
+      - name: Verify packaged JavaScript
+        run: node --check ci-preview/script.js
+      - name: Upload preview for manual playtesting (no deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-of-dust-webgl-preview
+          path: ci-preview/
+          if-no-files-found: error
+          retention-days: 14

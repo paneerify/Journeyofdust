@@ -7,6 +7,7 @@ Shader "JourneyOfDust/ColorGrade"
         _Contrast ("Contrast", Range(0.5, 2)) = 1.03
         _Vignette ("Vignette", Range(0, 2)) = 0.26
         _Warmth ("Warmth", Range(-1, 1)) = 0.02
+        _DroughtStrength ("Drought Strength", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -24,6 +25,7 @@ Shader "JourneyOfDust/ColorGrade"
             float _Contrast;
             float _Vignette;
             float _Warmth;
+            float _DroughtStrength;
 
             fixed4 frag(v2f_img i) : SV_Target
             {
@@ -34,6 +36,12 @@ Shader "JourneyOfDust/ColorGrade"
                 color.r += _Warmth * 0.5;
                 color.g += _Warmth * 0.12;
                 color.b -= _Warmth * 0.4;
+                float droughtLuma = dot(color, fixed3(0.2126, 0.7152, 0.0722));
+                fixed3 droughtColor = lerp(fixed3(droughtLuma, droughtLuma, droughtLuma), color, 0.48);
+                droughtColor = droughtColor * fixed3(1.12, 1.02, 0.78) + fixed3(0.035, 0.02, 0);
+                float bleachedHighlights = saturate((droughtLuma - 0.48) * 1.8) * 0.24;
+                droughtColor = lerp(droughtColor, fixed3(0.9, 0.82, 0.64), bleachedHighlights);
+                color = lerp(color, droughtColor, _DroughtStrength);
                 float2 dir = i.uv - 0.5;
                 float vignette = saturate(1.0 - dot(dir, dir) * _Vignette * 2.2);
                 color *= vignette;

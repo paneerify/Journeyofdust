@@ -4,6 +4,12 @@ using UnityEngine;
 public sealed class JourneyColorGrade : MonoBehaviour
 {
     private Material material;
+    private float droughtStrength;
+
+    public void SetDroughtStrength(float strength)
+    {
+        droughtStrength = Mathf.Clamp01(strength);
+    }
 
     private void OnEnable()
     {
@@ -31,6 +37,7 @@ public sealed class JourneyColorGrade : MonoBehaviour
             return;
         }
 
+        material.SetFloat("_DroughtStrength", droughtStrength);
         Graphics.Blit(source, destination, material);
     }
 }

@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -49,6 +50,32 @@ jobs:
             -e 's|WebGL\.framework\.js\.gz|WebGL.framework.js|g' \
             -e 's|WebGL\.wasm\.gz|WebGL.wasm|g' \
             _site/script.js
+
+      - name: Retrieve verified Unity playtest preview
+        id: preview
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          artifact-ids: '18427142275'
+          run-id: '53203949990'
+          github-token: ${{ github.token }}
+          path: _preview_artifact
+      - name: Stage preview beside the existing live game
+        if: steps.preview.outcome == 'success'
+        run: |
+          set -euo pipefail
+          test -s _preview_artifact/index.html
+          node --check _preview_artifact/script.js
+          for file in WebGL.loader.js WebGL.data WebGL.framework.js WebGL.wasm; do
+            test -s "_preview_artifact/web-unity/Build/$file"
+          done
+          mkdir -p _site/preview
+          cp -a _preview_artifact/. _site/preview/
+          rm -f _site/preview/serve_preview.py _site/preview/START-HERE.txt
+          echo 'Preview source: eadf613c5c88fd8a9a41bac5174886d6497965d1'
+      - name: Report unavailable preview artifact
+        if: steps.preview.outcome != 'success'
+        run: echo "::warning::The pinned Unity preview artifact could not be retrieved. The existing live game will still deploy."
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

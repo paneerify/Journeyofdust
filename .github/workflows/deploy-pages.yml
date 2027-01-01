@@ -77,6 +77,13 @@ jobs:
           mkdir -p _site/preview
           cp -a "$preview_dir/." _site/preview/
           rm -f _site/preview/serve_preview.py _site/preview/START-HERE.txt
+          # Bind cached wrapper and Unity binary URLs to one immutable build.
+          version=d02b098412e48b73a1ae77ae5a3979d488c1de59
+          sed -i -e "s|./styles.css\"|./styles.css?v=$version\"|g" -e "s|./script.js\"|./script.js?v=$version\"|g" _site/preview/index.html
+          sed -i -e "s|WebGL.loader.js\"|WebGL.loader.js?v=$version\"|g" -e "s|WebGL.data\"|WebGL.data?v=$version\"|g" -e "s|WebGL.framework.js\"|WebGL.framework.js?v=$version\"|g" -e "s|WebGL.wasm\"|WebGL.wasm?v=$version\"|g" _site/preview/script.js
+          node --check _site/preview/script.js
+          grep -F "script.js?v=$version" _site/preview/index.html
+          grep -F "WebGL.wasm?v=$version" _site/preview/script.js
           echo 'Preview source: d02b098412e48b73a1ae77ae5a3979d488c1de59'
       - name: Report unavailable preview artifact
         if: steps.preview.outcome != 'success'

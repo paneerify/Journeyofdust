@@ -45,8 +45,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const string ChiefSecretPostscript = "P.S. The Chief was secretly helping you during the hard part all along.";
     private static readonly string[] TutorialSteps =
     {
-        "Walk to Souq",
-        "Tap seeds to pick them",
+        "Enter the Souq through the road-facing doorway",
+        "Pick up seeds (E or tap)",
         "Back on farm, tap soil to plant",
         "Tap water to water crops",
         "Survive events and feed family"
@@ -3505,7 +3505,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             GUI.Box(new Rect(dialogueX - 18f, dialogueY - 14f, dialogueWidth + 36f, 150f), GUIContent.none, panelStyle);
             DrawLabelWithShadow(new Rect(dialogueX, dialogueY, dialogueWidth, 36f), "WIFE", centeredTitle, eventTitleShadowStyle);
             DrawLabelWithShadow(new Rect(dialogueX, dialogueY + 40f, dialogueWidth, 80f), WifeDialogue[wifeDialogueLine], centeredDialogue, dialogueShadowStyle);
-            if (Input.touchSupported || Application.isMobilePlatform)
+            if (UseTouchHud)
             {
                 float continueWidth = Mathf.Max(104f, Mathf.Min(184f, Screen.width - 214f));
                 Rect continueDialogue = new Rect(12f, dialogueY + 110f, continueWidth, 52f);
@@ -3554,9 +3554,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             && Time.time < objectiveCompletionUntil;
         if (vehicleMode == VehicleMode.OnFoot && wifeDialogueLine < 0 && !chiefDialogueVisible && !inventoryOpen && !cropInfoOpen)
         {
-            bool mobileObjective = Input.touchSupported || Application.isMobilePlatform;
+            bool mobileObjective = UseTouchHud;
             float objectiveWidth = Mathf.Min(220f, Screen.width - 28f);
-            float objectiveHeight = showingObjectiveCompletion ? (mobileObjective ? 88f : 70f) : 52f;
+            float objectiveHeight = 76f;
             float objectiveX = Screen.width - objectiveWidth - 12f;
             float objectiveY = Screen.height - 230f;
             if (mobileObjective)
@@ -3566,8 +3566,14 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     ? (activeEvent != WeatherEvent.None ? Screen.height - 90f : 160f)
                     : Mathf.Max(160f, Screen.height - 390f);
                 objectiveX = 12f;
-                objectiveWidth = Mathf.Max(104f, Mathf.Min(184f, Screen.width - 214f));
+                objectiveWidth = Mathf.Max(104f, Mathf.Min(220f, Screen.width - 214f));
             }
+            string objectiveText = (showingObjectiveCompletion ? "NEXT: " : "OBJECTIVE: ") + GetCurrentObjectiveText();
+            float textWidth = Mathf.Max(40f, objectiveWidth - 20f);
+            float textHeight = objectiveHudStyle.CalcHeight(new GUIContent(objectiveText), textWidth);
+            objectiveHeight = Mathf.Max(76f, textHeight + (showingObjectiveCompletion ? 42f : 20f));
+            if (objectiveY + objectiveHeight > Screen.height - 12f)
+                objectiveY = Mathf.Max(12f, Screen.height - objectiveHeight - 12f);
             Rect objective = new Rect(objectiveX, objectiveY, objectiveWidth, objectiveHeight);
             Color previousGuiColor = GUI.color;
             if (showingObjectiveCompletion)
@@ -3584,9 +3590,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     "DONE!", objectiveHudStyle, objectiveShadowStyle);
                 GUI.color = previousGuiColor;
                 string nextObjective = GetCurrentObjectiveText();
-                Rect nextRect = mobileObjective
-                    ? new Rect(objective.x, objective.y + 33f, objective.width, 52f)
-                    : new Rect(objective.x + 30f, objective.y + 31f, objective.width - 30f, 36f);
+                Rect nextRect = new Rect(objective.x, objective.y + 32f, objective.width, objective.height - 34f);
                 DrawLabelWithShadow(new Rect(nextRect.x + 10f, nextRect.y + 2f, nextRect.width - 20f, nextRect.height - 4f),
                     "NEXT: " + nextObjective, objectiveHudStyle, objectiveShadowStyle);
             }
@@ -3682,7 +3686,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
 
-        if ((Input.touchSupported || Application.isMobilePlatform) && wifeDialogueLine < 0 && !chiefDialogueVisible)
+        if ((UseTouchHud) && wifeDialogueLine < 0 && !chiefDialogueVisible)
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
             if (Screen.height > Screen.width)
@@ -3744,7 +3748,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 if (GUI.Button(new Rect(Screen.width - 196f, Screen.height - 130f, 180f, 54f), "GET OUT OF CAR", selectedInventorySlotStyle)) mobileGetInOutPressed = true;
             }
         }
-        else if (!(Input.touchSupported || Application.isMobilePlatform) && vehicleMode == VehicleMode.Driving)
+        else if (!(UseTouchHud) && vehicleMode == VehicleMode.Driving)
         {
             Rect exitButton = new Rect(Mathf.Max(12f, Screen.width - 236f), Screen.height - 68f, Mathf.Min(224f, Screen.width - 24f), 54f);
             if (GUI.Button(exitButton, "GET OUT OF CAR", selectedInventorySlotStyle)) mobileGetInOutPressed = true;
@@ -3809,6 +3813,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         float width = Mathf.Min(330f, Screen.width * 0.68f - 4f);
         float x = Screen.width - width - 16f;
         float top = Screen.width < 620f ? 66f : 84f;
+        GUI.Box(new Rect(x - 6f, top - 4f, width + 12f, 150f), GUIContent.none, panelStyle);
         for (int i = 0; i < labels.Length; i++)
         {
             DrawMeter(new Rect(x, top + i * 50f, width, 44f), labels[i], values[i], fill[i], colors[i]);
@@ -3843,11 +3848,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return "Family fed. Nice work!";
     }
 
+    private bool UseTouchHud => Application.isMobilePlatform ||
+        (Input.touchSupported && (Input.touchCount > 0 || Screen.width <= 1100 || Screen.height <= 650));
+
     private bool IsNearSouq()
     {
         if (farmer == null || farmer.Root == null) return false;
         Vector3 position = farmer.Root.position;
-        return Vector2.Distance(new Vector2(position.x, position.z), new Vector2(SouqCenterX, SouqCenterZ)) < 26f;
+        return Mathf.Abs(position.x - SouqCenterX) < 8.2f
+            && Mathf.Abs(position.z - SouqCenterZ) < 20f;
     }
 
     private void UpdateTutorial()
@@ -3888,11 +3897,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (growingCrops.Count == 0 && !HasCollectedSeedPacket())
         {
             // Point at the souq entrance until the player is inside, then at the seed trays.
-            bool inside = Mathf.Abs(farmer.Root.position.x - SouqCenterX) < 8.2f
-                && Mathf.Abs(farmer.Root.position.z - SouqCenterZ) < 20f;
+            bool inside = IsNearSouq();
+            Vector3 position = farmer.Root.position;
+            // Approach along the roadside first; the only road-facing opening is at center Z.
+            bool alignedWithDoor = Mathf.Abs(position.z - SouqCenterZ) < 2.2f;
             Vector3 point = inside
                 ? new Vector3(SouqCenterX, 0f, SouqCenterZ - 16.3f)
-                : new Vector3(SouqCenterX + 9.6f, 0f, SouqCenterZ);
+                : new Vector3(SouqCenterX + (alignedWithDoor ? 7.2f : 11.1f), 0f, SouqCenterZ);
             point.y = GetTerrainHeight(point.x, point.z) + 0.09f;
             target = point;
             return true;
@@ -4570,7 +4581,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void DrawPrompt(string text)
     {
-        if (Input.touchSupported || Application.isMobilePlatform)
+        if (UseTouchHud)
         {
             return;
         }
@@ -9694,7 +9705,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     continue;
                 }
                 Material opaque = new Material(standard) { name = source.name + " (opaque)" };
-                if (source.HasProperty("_MainTex")) opaque.mainTexture = source.mainTexture;
+                Texture albedo = source.HasProperty("_MainTex") ? source.GetTexture("_MainTex") : null;
+                if (albedo == null && source.HasProperty("_BaseMap")) albedo = source.GetTexture("_BaseMap");
+                if (albedo != null) opaque.mainTexture = albedo;
                 if (source.HasProperty("_BumpMap") && source.GetTexture("_BumpMap") != null)
                 {
                     opaque.SetTexture("_BumpMap", source.GetTexture("_BumpMap"));
@@ -9719,10 +9732,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             return;
         }
-        DisableRenderers(villager.Root);
+        Renderer[] proceduralRenderers = villager.Root.GetComponentsInChildren<Renderer>(true);
         Transform model = CreateImportedHuman(villager.Root, resourceName, worldHeight, yaw);
         if (model != null)
         {
+            // Hide the fallback rig only after import succeeds; preserve imported renderer states.
+            foreach (Renderer renderer in proceduralRenderers)
+                renderer.enabled = false;
             villager.ImportedModel = model;
             villager.ImportedBaseLocalPosition = model.localPosition;
             villager.ImportedLeftArm = FindSkeletonBone(model, "leftarm", "leftupperarm", "leftshoulder");

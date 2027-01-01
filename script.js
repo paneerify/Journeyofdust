@@ -98,7 +98,7 @@ function launchUnityExperience() {
         if (unityFailed) return;
         unityReady = true;
         unityStatus.textContent = "";
-        movementJoystick.hidden = false;
+        movementJoystick.hidden = !window.matchMedia("(pointer: coarse)").matches;
         drivingObjective.hidden = false;
         unityCanvas.focus({ preventScroll: true });
       }).catch(showUnityError);
@@ -295,4 +295,46 @@ function shakeEventFx(strength) {
 
 window.JourneyDustFX = { show: showEventFx, hide: hideEventFx, shake: shakeEventFx };
 
-launchUnityExperience();
+
+// Restored Haima arrival from the historical title-screen design.
+const titleScreen = document.querySelector(".title-screen");
+const embarkButton = titleScreen.querySelector('[data-action="embark"]');
+const skipIntro = document.getElementById("startup-skip");
+const caption = document.getElementById("arrival-caption-text");
+const announcement = document.getElementById("arrival-caption-announcement");
+const arrivalMessage = "Welcome to Haima, where every seed is full of opportunities and challenges.";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let arrivalTimer = null;
+let introStage = "title";
+function startGame() {
+  if (introStage === "game") return;
+  introStage = "game";
+  window.clearTimeout(arrivalTimer);
+  titleScreen.hidden = true;
+  titleScreen.inert = true;
+  unityExperience.hidden = false;
+  unityExperience.setAttribute("aria-hidden", "false");
+  launchUnityExperience();
+}
+function finishArrival() {
+  if (introStage !== "arrival") return;
+  introStage = "ready";
+  titleScreen.classList.remove("is-cutscene");
+  titleScreen.classList.add("is-arrival-complete");
+  embarkButton.querySelector("span").textContent = "Continue journey";
+  embarkButton.disabled = false;
+  embarkButton.focus({ preventScroll: true });
+}
+embarkButton.addEventListener("click", () => {
+  if (introStage === "ready") { startGame(); return; }
+  if (introStage !== "title") return;
+  introStage = "arrival";
+  embarkButton.disabled = true;
+  titleScreen.classList.remove("is-start-screen");
+  titleScreen.classList.add("is-cutscene");
+  caption.textContent = arrivalMessage;
+  announcement.textContent = arrivalMessage;
+  arrivalTimer = window.setTimeout(finishArrival, reduceMotion ? 500 : 10000);
+});
+skipIntro.addEventListener("click", startGame);
+

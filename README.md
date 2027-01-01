@@ -2,7 +2,7 @@
 
 A browser-playable story game set in the Omani desert. You arrive in **Haima** (320 km from Adam) as a farmer trying to make it home with harvested crops and a well-fed family in 50°C+ heat — with just hope.
 
-The game opens straight into a playable **Unity WebGL** farm, with the player seated in the SUV beside the Haima road. Tap **GET OUT OF CAR** to step out; only then does the in-game tutorial begin. The five steps guide you to the Souq to pick seeds and tools, back to the farm to plant and water, and through the weather events to harvest food for the family. All choosing happens in the world at the Souq stalls — there is no farm-kit menu. Everything must be readable on phones and computers, and the build supports touch controls, keyboard, and mouse.
+After the restored title and optional Haima arrival introduction, the game opens into a playable **Unity WebGL** farm, with the player seated in the SUV beside the Haima road. Tap **GET OUT OF CAR** to step out; only then does the in-game tutorial begin. The five steps guide you to the Souq to pick seeds and tools, back to the farm to plant and water, and through the weather events to harvest food for the family. All choosing happens in the world at the Souq stalls — there is no farm-kit menu. Everything must be readable on phones and computers, and the build supports touch controls, keyboard, and mouse.
 
 ## Quick start
 
@@ -10,7 +10,7 @@ The game opens straight into a playable **Unity WebGL** farm, with the player se
 python3 serve_preview.py
 ```
 
-> Then open <http://127.0.0.1:8767/>. The game starts directly in the SUV — no title screen or menu. Tap **GET OUT OF CAR** to step out and the Chief's tutorial begins.
+> Then open <http://127.0.0.1:8767/>. Start farming to watch the Haima arrival, then Continue journey; Skip intro launches the SUV directly. Tap **GET OUT OF CAR** to step out and the Chief's tutorial begins.
 
 > Do not open `index.html` directly as a `file://` URL — browsers require HTTP to load the Unity WebGL player. The preview server also supplies the gzip `Content-Encoding` headers required by the compressed Unity build in `web-unity/Build`.
 
@@ -74,3 +74,4 @@ The town now has eight enterable lane homes, warm house interiors, a resident po
 ## Rebuilding the Unity player
 
 Open `UnityDesktop` in Unity Hub (Unity 6.3.31f1 or compatible), use **Journey of Dust > Build WebGL Player**, then copy `Build/WebGL/Build` into `web-unity/Build`. Full details are in [UnityDesktop/README.md](UnityDesktop/README.md).
+

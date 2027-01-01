@@ -24,3 +24,10 @@ Review target: successful Unity build eadf613c5c88fd8a9a41bac5174886d6497965d1, 
 - Check third-person camera near walls, vehicle reverse and braking, portrait/landscape HUD, touch+look/pinch, full farming progression through a weather event, and day restart.
 
 Do not deploy candidate changes to the root site before the Unity pipeline and manual gameplay checks pass.
+
+## Local Chrome playtest — 2 January 2027 (Oman)
+Tested the deployed eadf613 preview in the user's Chrome. Rendering, W driving, the Get Out of Car button, W walking, Shift sprinting, Tab controls/resume, and tutorial progression to step 2 worked. No warning/error entries were returned in the sampled browser console. The game started directly in the SUV. Objective text clipped; desktop displayed a joystick over the camera-view button; white untextured-looking character models and white-on-white meter labels were visible. Approaching the outside Souq wall advanced the tutorial before entering; pressing E there did not collect seeds. Full farming loop and frame timing remain untested.
+
+Historical removal: 3c4caa2582cf77778a5d8b969e67567152193cb7 explicitly removed the title and cutscene. Reused original title markup from 2ed1c9541935e1a61354896cbfe70e391758dc05 and existing CSS assets, with Start farming → arrival → Continue journey or Skip intro. This restores the title and arrival, not the longer historical family/chief cutscene. Preserved recent loader error handling. Nine mocked startup cases passed locally. No replacement for current published build yet.
+
+Candidate fixes: contextual touch HUD on compact or active-touch screens; coarse-pointer HTML joystick; auto-size objective text; dark backing for resource meters; tutorial only advances within Souq, marker approaches road-facing doorway. Shader albedo fallback from _BaseMap where needed and fallback rig retained on failed import. Imported texture presence still needs verification in Unity; the material changes do not guarantee the white mannequin is solved. Retest on desktop and mobile, test entry and seed pickup, and verify performance before promotion.

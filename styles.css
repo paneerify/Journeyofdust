@@ -3255,3 +3255,9 @@ dialog > p:not(.dialog-kicker) {
 .unity-load-error h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); margin: 0 0 12px; }
 .unity-load-error button { min-height: 48px; border: 0; border-radius: 6px; padding: 12px 20px; background: #e1a65c; color: #20180e; font-weight: 700; cursor: pointer; }
 .unity-load-error button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+/* Restore the original Haima arrival title while keeping the runtime isolated. */
+.title-screen[hidden], .unity-experience[hidden] { display: none !important; }
+.startup-skip { position: absolute; z-index: 15; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); padding: 12px 18px; border: 1px solid #d9b77e; border-radius: 5px; background: #241d20e8; color: #fff3dd; cursor: pointer; }
+@media (pointer: fine) { .unity-joystick { display: none; } }
+

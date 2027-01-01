@@ -7,8 +7,65 @@
     <title>Journey Of Dust</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body class="is-game-only">
-    <section class="unity-experience" id="unity-experience" aria-label="Playable Haima farm game">
+  <body>
+    <main class="title-screen is-start-screen" aria-label="Journey of Dust title screen">
+      <div class="landscape" aria-hidden="true"></div>
+      <canvas id="dust-canvas" aria-hidden="true"></canvas>
+      <div class="sun" aria-hidden="true"></div>
+      <div class="horizon-glow" aria-hidden="true"></div>
+      <div class="mist mist--back" aria-hidden="true"></div>
+      <div class="cloud cloud--one" aria-hidden="true"></div>
+      <div class="cloud cloud--two" aria-hidden="true"></div>
+      <div class="cloud cloud--three" aria-hidden="true"></div>
+      <div class="desert-sprout desert-sprout--left" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="desert-sprout desert-sprout--right" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="biotech-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="roadway" aria-hidden="true">
+        <div class="roadway__asphalt">
+          <span class="roadway__marking roadway__marking--left"></span>
+          <span class="roadway__marking roadway__marking--center"></span>
+          <span class="roadway__marking roadway__marking--right"></span>
+        </div>
+      </div>
+      <div class="arrival-billboard" role="group" aria-label="Roadside sign welcoming travellers to Haima">
+        <span class="arrival-billboard__support arrival-billboard__support--left" aria-hidden="true"></span>
+        <span class="arrival-billboard__support arrival-billboard__support--right" aria-hidden="true"></span>
+        <section class="arrival-location" aria-label="Welcome to Haima, 320 kilometres to Adam">
+          <span class="arrival-location__bolt arrival-location__bolt--top-left" aria-hidden="true"></span>
+          <span class="arrival-location__bolt arrival-location__bolt--top-right" aria-hidden="true"></span>
+          <span class="arrival-location__bolt arrival-location__bolt--bottom-left" aria-hidden="true"></span>
+          <span class="arrival-location__bolt arrival-location__bolt--bottom-right" aria-hidden="true"></span>
+          <p class="arrival-location__eyebrow">WELCOME TO</p>
+          <h2>HAIMA</h2>
+          <p class="arrival-location__arabic" lang="ar" dir="rtl">مرحباً بكم في هيما</p>
+          <p class="arrival-location__distance"><span>ADAM</span><span>320 KM</span></p>
+        </section>
+      </div>
+      <p class="arrival-caption" aria-hidden="true">
+        <span id="arrival-caption-text"></span><span class="arrival-caption__cursor"></span>
+      </p>
+      <p class="visually-hidden" id="arrival-caption-announcement" aria-live="polite"></p>
+
+      <section class="brand" aria-labelledby="game-title">
+        <h1 id="game-title">
+          <span>Journey</span>
+          <span class="of">of</span>
+          <span>Dust</span>
+        </h1>
+      </section>
+
+      <nav class="menu" aria-label="Main menu">
+        <button class="menu-button menu-button--primary" type="button" data-action="embark">
+          <span>Start farming</span>
+        </button>
+      </nav>
+      <button class="startup-skip" id="startup-skip" type="button">Skip intro</button>
+    </main>
+
+
+    <section class="unity-experience" id="unity-experience" hidden aria-hidden="true" aria-label="Playable Haima farm game">
       <canvas class="unity-experience__canvas" id="unity-canvas" width="960" height="600" tabindex="0" aria-label="Journey of Dust farm game"></canvas>
       <div class="unity-joystick" id="unity-joystick" hidden role="group" aria-label="Movement joystick">
         <span class="unity-joystick__base" aria-hidden="true"></span>
@@ -28,3 +85,4 @@
     <script src="./script.js"></script>
   </body>
 </html>
+

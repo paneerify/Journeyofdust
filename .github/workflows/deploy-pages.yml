@@ -60,17 +60,22 @@ jobs:
           run-id: '53203949990'
           github-token: ${{ github.token }}
           path: _preview_artifact
+          merge-multiple: true
       - name: Stage preview beside the existing live game
         if: steps.preview.outcome == 'success'
         run: |
           set -euo pipefail
-          test -s _preview_artifact/index.html
-          node --check _preview_artifact/script.js
+          preview_dir=_preview_artifact
+          if [[ ! -s "$preview_dir/index.html" ]]; then
+            preview_dir=_preview_artifact/journey-of-dust-webgl-preview
+          fi
+          test -s "$preview_dir/index.html"
+          node --check "$preview_dir/script.js"
           for file in WebGL.loader.js WebGL.data WebGL.framework.js WebGL.wasm; do
-            test -s "_preview_artifact/web-unity/Build/$file"
+            test -s "$preview_dir/web-unity/Build/$file"
           done
           mkdir -p _site/preview
-          cp -a _preview_artifact/. _site/preview/
+          cp -a "$preview_dir/." _site/preview/
           rm -f _site/preview/serve_preview.py _site/preview/START-HERE.txt
           echo 'Preview source: eadf613c5c88fd8a9a41bac5174886d6497965d1'
       - name: Report unavailable preview artifact

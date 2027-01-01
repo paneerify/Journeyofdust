@@ -3241,3 +3241,17 @@ dialog > p:not(.dialog-kicker) {
   14% { opacity: 0.95; }
   100% { transform: translate3d(var(--drift), 108vh, 0) rotate(540deg); opacity: 0.25; }
 }
+
+/* Startup recovery: keep game controls hidden until the runtime is ready. */
+.unity-joystick[hidden], .unity-load-error[hidden] { display: none !important; }
+.unity-load-error {
+  position: absolute; z-index: 20; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); width: min(92vw, 560px);
+  max-height: 90%; overflow: auto; padding: clamp(18px, 4vw, 32px);
+  border: 1px solid #a88a5d; border-radius: 12px; background: #202823;
+  color: #f5e6c9; box-shadow: 0 12px 48px #0009;
+  font: 1rem/1.5 system-ui, sans-serif; touch-action: auto;
+}
+.unity-load-error h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); margin: 0 0 12px; }
+.unity-load-error button { min-height: 48px; border: 0; border-radius: 6px; padding: 12px 20px; background: #e1a65c; color: #20180e; font-weight: 700; cursor: pointer; }
+.unity-load-error button:focus-visible { outline: 3px solid white; outline-offset: 3px; }

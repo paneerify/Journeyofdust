@@ -3,7 +3,7 @@ name: Deploy Journey of Dust to GitHub Pages
 on:
   push:
     branches:
-      - feature/unity-village-interactions
+      - release/pages-browser-fixes
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate browser startup
+        run: |
+          node --check script.js
+          node tests/webgl-startup.cjs script.js
 
       - name: Prepare static site
         run: |

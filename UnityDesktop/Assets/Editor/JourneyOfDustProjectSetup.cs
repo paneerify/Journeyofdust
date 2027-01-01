@@ -69,6 +69,12 @@ public static class JourneyOfDustProjectSetup
         int hijabiWomenCount = 0;
         int villageHouseCount = 0;
         int bioTechTrayCount = 0;
+        var expectedBioTechTrays = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Drip Irrigation bio-tech tray", "Mulch bio-tech tray", "Hydrogel bio-tech tray",
+            "Shade Net bio-tech tray", "Bio Fertilizer bio-tech tray", "Fence bio-tech tray"
+        };
+        var actualBioTechTrays = new HashSet<string>(StringComparer.Ordinal);
 
         bool hasCamel = false;
         bool hasFuelStation = false;
@@ -149,6 +155,7 @@ public static class JourneyOfDustProjectSetup
             else if (generated.name.EndsWith(" bio-tech tray", StringComparison.Ordinal))
             {
                 bioTechTrayCount++;
+                actualBioTechTrays.Add(generated.name);
             }
             else if (generated.name == "Souq BIO TECH wall signboard")
             {
@@ -287,7 +294,8 @@ public static class JourneyOfDustProjectSetup
             || !hasMaleHeadwear
             || !hasFemaleHeadCover
             || villageHouseCount != 4
-            || bioTechTrayCount != 5
+            || bioTechTrayCount != expectedBioTechTrays.Count
+            || !actualBioTechTrays.SetEquals(expectedBioTechTrays)
             || !hasBioTechSign
             || !hasSeedsSign)
 
@@ -296,7 +304,7 @@ public static class JourneyOfDustProjectSetup
                 $"Village center is incomplete: {goatCount} goats, camel: {hasCamel}, {villagerCount} villagers, " +
                 $"{fruitStallCount} fruit stalls, {fruitVendorCount} fruit vendors, {cropPlotCount} crop plots, " +
                 $"{irrigationHoseCount} sprinkler hoses, " +
-                $"{villageHouseCount} extra homes, {souqShopperCount} souq shoppers, {bioTechTrayCount} bio-tech trays, " +
+                $"{villageHouseCount} extra homes, {souqShopperCount} souq shoppers, {marketChildCount} market children, {hijabiWomenCount} hijabi women, {bioTechTrayCount} bio-tech trays ({string.Join(", ", actualBioTechTrays)}), " +
                 $"fuel station: {hasFuelStation}, washrooms: {hasWashrooms}, two-storey home: {hasTwoStoreyHome}, " +
                 $"balcony: {hasBalcony}, pet cat: {hasPetCat}, family bedroom: {hasFamilyBedroom}, " +
                 $"family portrait: {hasFamilyPortrait}, wife: {hasWife}, controlled farmer: {hasControlledFarmer}, " +

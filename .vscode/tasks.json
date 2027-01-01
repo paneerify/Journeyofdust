@@ -8,6 +8,15 @@
       "args": [
         "serve_preview.py"
       ],
+      "windows": {
+        "command": "python",
+        "args": [
+          "serve_preview.py"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "isBackground": true,
       "problemMatcher": {
         "owner": "journeyofdust",

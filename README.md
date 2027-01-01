@@ -10,6 +10,8 @@ The game opens straight into a playable **Unity WebGL** farm, with the player se
 python3 serve_preview.py
 ```
 
+On Windows, run `python serve_preview.py` instead. In VS Code, **Run Without Debugging** starts the preview task automatically.
+
 > Then open <http://127.0.0.1:8767/>. The game starts directly in the SUV — no title screen or menu. Tap **GET OUT OF CAR** to step out and the Chief's tutorial begins.
 
 > Do not open `index.html` directly as a `file://` URL — browsers require HTTP to load the Unity WebGL player. The preview server also supplies the gzip `Content-Encoding` headers required by the compressed Unity build in `web-unity/Build`.

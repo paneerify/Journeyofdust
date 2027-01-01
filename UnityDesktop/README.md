@@ -24,3 +24,9 @@ The desert environment is generated from `Assets/Scripts/JourneyOfDustScene.cs`.
 Use **Journey of Dust > Build WebGL Player** to build a browser-playable preview at `Build/WebGL/index.html`, or **Journey of Dust > Build Linux Player** to build `Build/JourneyOfDust.x86_64`. To update the integrated browser game after rebuilding, copy the contents of `Build/WebGL/Build` into the repository's `web-unity/Build` folder, and copy `Build/WebGL/StreamingAssets` too if it contains files. For another desktop platform, open **File > Build Profiles**, select the platform, and build with `Assets/Scenes/JourneyOfDust.unity`.
 
 The project uses built-in Unity rendering and does not require third-party packages.
+
+## Playability and performance candidate
+
+WebGL starts in **Low** graphics mode; open **Controls** (Tab or the on-screen button) to cycle Low, Medium and High. Menus and wife dialogue pause simulation. The irrigation assistance uses the Drip Irrigation inventory item; remove it from the inventory to stop automatic irrigation. Mulch and shade net apply their existing weather protections while collected. The same water charge cooldown applies to manual and assisted irrigation and crops cannot be charged while waiting for the next growth stage.
+
+See [the release QA checklist](../tests/PLAYABILITY-QA.md) before deploying a rebuilt WebGL player. These are candidate source changes, not a verified player build.

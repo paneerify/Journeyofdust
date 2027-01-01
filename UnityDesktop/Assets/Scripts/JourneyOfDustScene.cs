@@ -182,6 +182,22 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private float pinchTouchDistance;
     private Light sunLight;
     private Material dayNightSkyMaterial;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private int graphicsQuality = 0;
+#else
+    private int graphicsQuality = 1;
+#endif
+    private float nextVillageUpdateAt;
+    private float nextSkyUpdateAt;
+    private bool pausedByMenu;
+    private float savedTimeScale = 1f;
+    private readonly List<WaterDroplet> waterDroplets = new List<WaterDroplet>();
+    private Material waterDropletMaterial;
+    private sealed class WaterDroplet
+    {
+        public GameObject Root;
+        public float ExpiresAt;
+    }
     private bool lookDragging;
     private int lookTouchFingerId = -1;
     private Vector2 lookLastPointer;
@@ -353,9 +369,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private GameObject heldItem;
     private GameObject[] heldItemModels;
     private float nextWaterDropTime;
-    private Vector2 lastTouchPosition;
     private Vector2 touchStartPosition;
-    private bool touchStartedOnJoystick;
+    private int joystickFingerId = -1;
+    private int worldTapFingerId = -1;
     private bool touchMoved;
     private Vector2 mobileMoveInput;
     private bool mobileInteractPressed;
@@ -414,6 +430,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         public Renderer[] Renderers;
         public Color[] OriginalColors;
         public float NextWaterChargeAt;
+        public float PlantedAt;
     }
 
     private enum WeatherEvent
@@ -555,6 +572,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void Update()
     {
+        SetMenuPaused(helpOpen || tailorOpen || controlsOpen || cropInfoOpen || inventoryOpen || wifeDialogueLine >= 0);
+        UpdateWaterDroplets();
         if (helpOpen || tailorOpen)
         {
             driveSpeed = 0f;
@@ -564,8 +583,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             return;
         }
 
-        UpdateGameplayClock(Time.unscaledDeltaTime);
-        UpdateWeatherEvents(Time.unscaledDeltaTime);
+        if (!pausedByMenu)
+        {
+            UpdateGameplayClock(Time.deltaTime);
+            UpdateWeatherEvents(Time.deltaTime);
+        }
         if (gameplayEnded)
         {
             UpdateAudio();
@@ -741,14 +763,16 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         mobileGetInOutPressed = false;
         UpdateFarming(Time.deltaTime);
         if (vehicleMode == VehicleMode.OnFoot && !controlsOpen && !cropInfoOpen && !inventoryOpen
-            && IsSelected(FarmItemType.WateringCan) && (Input.GetMouseButton(0) || mobileWaterHeld))
+            && IsSelected(FarmItemType.WateringCan) && ((Input.touchCount == 0 && Input.GetMouseButton(0) && !IsPointerOverHud(Input.mousePosition)) || mobileWaterHeld))
         {
             SprinkleWater();
         }
         if (vehicleMode == VehicleMode.OnFoot && !controlsOpen && !cropInfoOpen && !inventoryOpen
-            && Input.GetMouseButtonDown(0) && !IsPointerOverHud(Input.mousePosition))
+            && Input.touchCount == 0 && Input.GetMouseButtonDown(0) && !IsPointerOverHud(Input.mousePosition))
         {
-            TrySowAtScreenPoint(Input.mousePosition);
+            int pickup = FindPickupAtScreenPoint(Input.mousePosition);
+            if (pickup >= 0) CollectPickup(pickup);
+            else if (!TryHarvestAtScreenPoint(Input.mousePosition)) TrySowAtScreenPoint(Input.mousePosition);
         }
 
         if (Time.time >= notificationUntil)
@@ -760,6 +784,21 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         UpdateTutorial();
         UpdateObjectiveMarker();
         UpdateVillageLife();
+    }
+
+    private void SetMenuPaused(bool pause)
+    {
+        if (pause == pausedByMenu) return;
+        if (pause)
+        {
+            savedTimeScale = Time.timeScale;
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Time.timeScale = savedTimeScale;
+        }
+        pausedByMenu = pause;
     }
 
     private void FixedUpdate()
@@ -807,7 +846,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         mobilePickupIndex = -1;
         if (Input.touchCount == 0)
         {
-            touchStartedOnJoystick = false;
+            joystickFingerId = worldTapFingerId = -1;
             return;
         }
 
@@ -815,52 +854,45 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             Touch touch = Input.GetTouch(i);
             Vector2 p = touch.position;
+            bool finished = touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled;
             if (touch.phase == TouchPhase.Began)
             {
-                lastTouchPosition = p;
-                touchStartPosition = p;
-                touchMoved = false;
-                touchStartedOnJoystick = p.x < Screen.width * 0.25f && p.y < Screen.height * 0.3f;
-                if (!IsMobileHudPoint(p))
+                if (joystickFingerId < 0 && p.x < Screen.width * 0.25f && p.y < Screen.height * 0.3f)
+                    joystickFingerId = touch.fingerId;
+                else if (worldTapFingerId < 0 && !IsMobileHudPoint(p))
                 {
-                    lastTouchPosition = p;
+                    worldTapFingerId = touch.fingerId;
+                    touchStartPosition = p;
+                    touchMoved = false;
                 }
+                else if (!IsMobileHudPoint(p))
+                    touchMoved = true; // Multi-finger gesture is not a world tap.
             }
-            if (touchStartedOnJoystick && p.x < Screen.width * 0.48f && p.y < Screen.height * 0.62f)
+
+            if (touch.fingerId == joystickFingerId)
             {
-                Vector2 delta = (p - new Vector2(Screen.width * 0.15f, Screen.height * 0.17f)) / (Screen.height * 0.11f);
-                mobileMoveInput = Vector2.ClampMagnitude(delta, 1f);
-            }
-            else if (touch.phase == TouchPhase.Stationary || touch.phase == TouchPhase.Moved)
-            {
-                if (touch.phase == TouchPhase.Moved && (p - touchStartPosition).sqrMagnitude > 324f) touchMoved = true;
-                if (IsSelected(FarmItemType.WateringCan) && p.x > Screen.width * 0.55f && p.y < Screen.height * 0.82f)
+                if (finished) joystickFingerId = -1;
+                else
                 {
-                    mobileWaterHeld = true;
+                    Vector2 delta = (p - new Vector2(Screen.width * 0.15f, Screen.height * 0.17f)) / (Screen.height * 0.11f);
+                    mobileMoveInput = Vector2.ClampMagnitude(delta, 1f);
                 }
+                continue;
             }
-            if (touch.phase == TouchPhase.Ended)
+            if (touch.fingerId != worldTapFingerId) continue;
+            if ((p - touchStartPosition).sqrMagnitude > 324f) touchMoved = true;
+            if (finished)
             {
-                if (touchStartedOnJoystick)
-                {
-                    touchStartedOnJoystick = false;
-                }
-                else if (!touchMoved && !IsMobileHudPoint(p))
-                {
+                worldTapFingerId = -1;
+                if (touch.phase == TouchPhase.Ended && !touchMoved && !IsMobileHudPoint(p))
                     HandleMobileTap(p);
-                }
             }
         }
     }
 
     private void HandleMobileTap(Vector2 screenPoint)
     {
-        if (vehicleMode == VehicleMode.Driving)
-        {
-            mobileGetInOutPressed = true;
-            return;
-        }
-        if (vehicleMode != VehicleMode.OnFoot || controlsOpen || inventoryOpen || cropInfoOpen)
+        if (vehicleMode != VehicleMode.OnFoot || controlsOpen || inventoryOpen || cropInfoOpen || wifeDialogueLine >= 0)
         {
             return;
         }
@@ -907,31 +939,24 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                         continue;
                     }
 
+                    if (!ChoseBiotech(0) || (pumpBroken && !pumpRepaired) || waterLitres < WaterPerWatering) continue;
                     for (int drop = 0; drop < 3; drop++)
                     {
                         float angle = UnityEngine.Random.Range(0f, 360f);
                         Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * UnityEngine.Random.Range(0.6f, 1.6f);
-                        GameObject grain = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                        grain.name = "Sprinkler droplet";
-                        grain.transform.position = head.position + offset + Vector3.down * UnityEngine.Random.Range(0.05f, 0.4f);
-                        grain.transform.localScale = Vector3.one * UnityEngine.Random.Range(0.03f, 0.06f);
-                        grain.GetComponent<Collider>().enabled = false;
-                        grain.GetComponent<Renderer>().material.color = new Color(0.4f, 0.78f, 0.98f);
-                        Destroy(grain, 0.35f);
+                        EmitWaterDroplet(head.position + offset + Vector3.down * UnityEngine.Random.Range(0.05f, 0.4f),
+                            UnityEngine.Random.Range(0.03f, 0.06f), 0.35f);
                     }
-
-                    bool pumpDown = pumpBroken && !pumpRepaired;
-                    foreach (GrowingCrop watered in growingCrops)
+                }
+                if (ChoseBiotech(0) && !(pumpBroken && !pumpRepaired))
+                {
+                    foreach (GrowingCrop crop in growingCrops)
                     {
-                        if (watered.Growth < 1f && Vector3.Distance(watered.Position, head.position) < 6f)
+                        foreach (Transform head in sprinklerHeads)
                         {
-                            if (pumpDown || waterLitres <= 0f)
-                            {
-                                continue;
-                            }
-                            float sprinkleGain = deltaTime * 0.09f;
-                            if (activeEvent == WeatherEvent.Sandstorm) sprinkleGain *= 0.35f;
-                            GrowCrop(watered, sprinkleGain);
+                            if (head == null || Vector3.Distance(crop.Position, head.position) >= 6f) continue;
+                            TryIrrigateCrop(crop, 0.22f * 0.09f, false);
+                            break;
                         }
                     }
                 }
@@ -1015,6 +1040,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
             point = ray.GetPoint(distance);
         }
+        if (farmer == null || farmer.Root == null || HorizontalDistance(farmer.Root.position, point) > 3f) return false;
         bool inWestPlot = Mathf.Abs(point.x - 24f) <= 4.25f && Mathf.Abs(point.z - 99f) <= 4.6f;
         bool inEastPlot = Mathf.Abs(point.x - 34f) <= 4.25f && Mathf.Abs(point.z - 99f) <= 4.6f;
         if (!inWestPlot && !inEastPlot) return false;
@@ -1028,13 +1054,17 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         point.y = GetTerrainHeight(point.x, point.z) + 0.2f;
         targetCameraZoom = 0.78f;
         FocusObjectiveCamera(point, 1.8f);
+        Transform world = transform.Find(GeneratedRootName);
+        if (world == null) return false;
         GameObject soil = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        soil.transform.SetParent(world, true);
         soil.name = "Sown " + GetItemDisplayName(seed);
         soil.transform.position = point;
         soil.transform.localScale = new Vector3(0.58f, 0.035f, 0.58f);
         soil.GetComponent<Collider>().enabled = false;
         soil.GetComponent<Renderer>().material.color = new Color(0.12f, 0.075f, 0.045f);
         GameObject sprout = new GameObject("Growing " + GetItemDisplayName(seed));
+        sprout.transform.SetParent(world, true);
         sprout.transform.position = point + Vector3.up * 0.15f;
         CreateCropVisual(sprout.transform, seed);
         foreach (Collider collider in sprout.GetComponentsInChildren<Collider>()) collider.enabled = false;
@@ -1044,6 +1074,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         GrowingCrop planted = new GrowingCrop
         {
             SeedType = seed,
+            PlantedAt = Time.time,
             Position = point,
             Root = sprout,
             Soil = soil,
@@ -1292,21 +1323,22 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             ShowNotification("The pump is broken. Repair it before watering.");
             return;
         }
-        if (waterLitres <= 0f)
+        if (waterLitres < WaterPerWatering)
         {
-            ShowNotification("Water finished! Go to Well to refill");
-            return;
+            ShowNotification("Not enough water. Go to the well to refill.");
         }
         if (Time.time >= nextWaterSfxTime)
         {
             nextWaterSfxTime = Time.time + 0.26f;
             PlaySfx("water");
         }
+        if (sceneCamera == null || farmer == null || farmer.Root == null) return;
         Ray ray = new Ray(sceneCamera.transform.position, sceneCamera.transform.forward);
-        float closest = 7f;
+        float closest = 20f;
         GrowingCrop target = null;
         foreach (GrowingCrop crop in growingCrops)
         {
+            if (HorizontalDistance(farmer.Root.position, crop.Position) > 3f) continue;
             Vector3 offset = crop.Position - ray.origin;
             float along = Vector3.Dot(offset, ray.direction);
             if (along > 0f && along < closest && Vector3.Distance(ray.GetPoint(along), crop.Position) < 0.8f)
@@ -1322,41 +1354,83 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         for (int grain = 0; grain < 5; grain++)
         {
             float t = (grain + 1f) / 6f;
-            GameObject drop = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            drop.name = "Fine water spray grain";
-            drop.transform.position = Vector3.Lerp(spout, sprayEnd, t) + UnityEngine.Random.insideUnitSphere * 0.035f;
-            drop.transform.localScale = Vector3.one * UnityEngine.Random.Range(0.018f, 0.034f);
-            drop.GetComponent<Collider>().enabled = false;
-            drop.GetComponent<Renderer>().material.color = new Color(0.24f, 0.7f, 0.95f);
-            Destroy(drop, 0.16f);
+            EmitWaterDroplet(Vector3.Lerp(spout, sprayEnd, t) + UnityEngine.Random.insideUnitSphere * 0.035f,
+                UnityEngine.Random.Range(0.018f, 0.034f), 0.16f);
         }
         if (target != null)
         {
             targetCameraZoom = 0.78f;
             FocusObjectiveCamera(target.Position, 1.4f);
-            float gain = 0.055f;
-            if (activeEvent == WeatherEvent.Sandstorm) gain *= 0.35f;
-            if (target.Growth < 1f)
+            if (TryIrrigateCrop(target, 0.055f, true) && activeEvent == WeatherEvent.SaltyWater)
             {
-                if (Time.time >= target.NextWaterChargeAt)
-                {
-                    target.NextWaterChargeAt = Time.time + WaterChargeCooldown;
-                    waterLitres = Mathf.Max(0f, waterLitres - WaterPerWatering);
-                    hasWateredAnyCrop = true;
-                    ShowNotification($"Water used: -{WaterPerWatering:0}L   Water left: {Mathf.RoundToInt(waterLitres):N0}L / {Mathf.RoundToInt(WaterCapacityLitres):N0}L");
-                }
-                GrowCrop(target, gain);
-                if (target.Growth >= 1f)
-                {
-                    ShowNotification("Crop mature! Press E to harvest.");
-                }
-            }
-            if (activeEvent == WeatherEvent.SaltyWater)
-            {
-                float saltDamage = selectedSeedIndex == 1 ? 0.2f : 0.55f;
-                ApplyCropDamage(target, saltDamage);
+                ApplyCropDamage(target, target.SeedType == FarmItemType.BarleySeeds ? 0.2f : 0.55f);
             }
         }
+    }
+
+    private bool TryIrrigateCrop(GrowingCrop crop, float gain, bool notify)
+    {
+        if (crop == null || crop.Root == null || crop.Growth >= GetCropGrowthCap(crop)) return false;
+        if (Time.time >= crop.NextWaterChargeAt)
+        {
+            if (waterLitres < WaterPerWatering) return false;
+            crop.NextWaterChargeAt = Time.time + WaterChargeCooldown;
+            waterLitres -= WaterPerWatering;
+            if (notify) ShowNotification($"Water used: -{WaterPerWatering:0}L   Water left: {Mathf.RoundToInt(waterLitres):N0}L / {Mathf.RoundToInt(WaterCapacityLitres):N0}L");
+        }
+        if (activeEvent == WeatherEvent.Sandstorm && !ChoseBiotech(1)) gain *= 0.35f;
+        hasWateredAnyCrop = true;
+        GrowCrop(crop, gain);
+        if (crop.Growth >= 1f) ShowNotification("Crop mature! Press E to harvest.");
+        return true;
+    }
+
+    private void UpdateWaterDroplets()
+    {
+        foreach (WaterDroplet drop in waterDroplets)
+        {
+            if (drop.Root != null && drop.Root.activeSelf && Time.time >= drop.ExpiresAt)
+                drop.Root.SetActive(false);
+        }
+    }
+
+    private void EmitWaterDroplet(Vector3 position, float size, float lifetime)
+    {
+        WaterDroplet available = null;
+        foreach (WaterDroplet drop in waterDroplets)
+        {
+            if (drop.Root != null && (!drop.Root.activeSelf || Time.time >= drop.ExpiresAt))
+            {
+                available = drop;
+                break;
+            }
+        }
+        if (available == null)
+        {
+            int limit = graphicsQuality == 0 ? 32 : 96;
+            if (waterDroplets.Count >= limit) return;
+            Transform world = transform.Find(GeneratedRootName);
+            if (world == null) return;
+            GameObject root = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            root.name = "Pooled water droplet";
+            root.transform.SetParent(world, true);
+            root.GetComponent<Collider>().enabled = false;
+            Renderer renderer = root.GetComponent<Renderer>();
+            if (waterDropletMaterial == null)
+            {
+                waterDropletMaterial = new Material(renderer.sharedMaterial);
+                waterDropletMaterial.color = new Color(0.35f, 0.76f, 0.98f);
+            }
+            renderer.sharedMaterial = waterDropletMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            available = new WaterDroplet { Root = root };
+            waterDroplets.Add(available);
+        }
+        available.Root.transform.position = position;
+        available.Root.transform.localScale = Vector3.one * size;
+        available.ExpiresAt = Time.time + lifetime;
+        available.Root.SetActive(true);
     }
 
     private bool TryHarvestNearestCrop()
@@ -1381,13 +1455,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return nearest;
     }
 
+    private static float HorizontalDistance(Vector3 a, Vector3 b)
+    {
+        return new Vector2(a.x - b.x, a.z - b.z).magnitude;
+    }
+
     private bool TryHarvestAtScreenPoint(Vector2 screenPoint)
     {
+        if (sceneCamera == null || farmer == null || farmer.Root == null) return false;
         Ray ray = sceneCamera.ScreenPointToRay(screenPoint);
         GrowingCrop nearest = null;
-        float distance = 3.2f;
+        float distance = 40f;
         foreach (GrowingCrop crop in growingCrops)
         {
+            if (HorizontalDistance(farmer.Root.position, crop.Position) > 2.7f) continue;
             float along = Vector3.Dot(crop.Position - ray.origin, ray.direction);
             if (crop.Growth >= 1f && along > 0f && along < distance && Vector3.Distance(ray.GetPoint(along), crop.Position) < 0.8f)
             { nearest = crop; distance = along; }
@@ -1442,14 +1523,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         bool overSeedInfo = p.x >= Screen.width - 124f
             && Mathf.Abs(p.y - Screen.height * 0.5f) <= 32f;
         bool overMeters = p.x >= Screen.width - 310f && p.y >= Screen.height - 158f;
-        return overHotbar || overSeedInfo || overMeters;
+        bool overControls = p.x <= 270f && p.y >= Screen.height - 108f;
+        return overHotbar || overSeedInfo || overMeters || overControls;
     }
 
     private bool IsMobileHudPoint(Vector2 p)
     {
         bool overMovePad = p.x < Screen.width * 0.25f && p.y < 170f;
-        bool overActionButtons = p.x > Screen.width - 160f && p.y < 205f;
-        return overMovePad || overActionButtons;
+        bool overActionButtons = p.x > Screen.width - 200f && p.y < 205f;
+        return overMovePad || overActionButtons || IsPointerOverHud(p);
     }
 
     private void UpdateOnFoot(float deltaTime)
@@ -1745,12 +1827,14 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private int FindPickupAtScreenPoint(Vector2 screenPoint)
     {
+        if (sceneCamera == null || farmer == null || farmer.Root == null) return -1;
         Ray ray = sceneCamera.ScreenPointToRay(screenPoint);
         int nearest = -1;
         float nearestAlong = 40f;
         for (int i = 0; i < farmPickups.Count; i++)
         {
-            Vector3 offset = farmPickups[i].Position - ray.origin;
+            if (HorizontalDistance(farmer.Root.position, farmPickups[i].Position) > 2.4f) continue;
+            Vector3 offset = farmPickups[i].Position + Vector3.up * 0.8f - ray.origin;
             float along = Vector3.Dot(offset, ray.direction);
             if (along > 0f && along < nearestAlong && Vector3.Distance(ray.GetPoint(along), farmPickups[i].Position + Vector3.up * 0.8f) < 1.7f)
             {
@@ -1935,7 +2019,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private bool ChoseBiotech(int index)
     {
-        return index >= 0 && index < selectedBiotech.Length && selectedBiotech[index];
+        return index >= 0 && index < BiotechChoiceItems.Length && HasCollected(BiotechChoiceItems[index]);
     }
 
     private static bool IsBadEvent(WeatherEvent weatherEvent)
@@ -2251,7 +2335,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 else if (activeEvent == WeatherEvent.SaltyWater)
                 {
                     float damage = 0.8f;
-                    if (selectedSeedIndex == 1) damage *= 0.35f;
+                    if (crop.SeedType == FarmItemType.BarleySeeds) damage *= 0.35f;
                     ApplyCropDamage(crop, damage);
                 }
                 else if (activeEvent == WeatherEvent.Rain)
@@ -2279,7 +2363,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private float GetCropGrowthCap(GrowingCrop crop)
     {
-        float age = cropStartedAt >= 0f ? Time.time - cropStartedAt : 0f;
+        float age = Time.time - crop.PlantedAt;
         float cap = GetGrowthCap(age);
         if (!event1Done) cap = Mathf.Min(cap, 0.55f);
         if (!event2Done) cap = Mathf.Min(cap, 0.88f);
@@ -2342,6 +2426,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (crop.Root != null) Destroy(crop.Root);
         if (crop.Soil != null) Destroy(crop.Soil);
         growingCrops.Remove(crop);
+        if (playerWon || growingCrops.Count > 0 || HasCollectedSeedPacket())
+        {
+            ShowNotification("A crop was lost. Protect the remaining crops or plant another seed.");
+            return;
+        }
         playerLostCrop = true;
         eventEndsAt = Time.time;
         chiefBannerText = ChiefAfterLossLines[0];
@@ -2756,11 +2845,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Vector2 pointer = Vector2.zero;
         float sensitivity = MouseLookSensitivity;
 
-        if (allowLook && Input.touchCount >= 2)
+        int pinchCount = 0;
+        Vector2 pinchA = Vector2.zero, pinchB = Vector2.zero;
+        for (int i = 0; allowLook && i < Input.touchCount; i++)
         {
-            Touch pinchA = Input.GetTouch(0);
-            Touch pinchB = Input.GetTouch(1);
-            float pinchDistance = Vector2.Distance(pinchA.position, pinchB.position);
+            Touch touch = Input.GetTouch(i);
+            if (touch.fingerId == joystickFingerId || touch.phase == TouchPhase.Ended ||
+                touch.phase == TouchPhase.Canceled || IsMobileHudPoint(touch.position)) continue;
+            if (pinchCount == 0) pinchA = touch.position;
+            else if (pinchCount == 1) pinchB = touch.position;
+            pinchCount++;
+        }
+        if (allowLook && pinchCount >= 2)
+        {
+            float pinchDistance = Vector2.Distance(pinchA, pinchB);
             if (pinchTouchDistance > 0f && pinchDistance > 24f)
             {
                 targetCameraZoom = Mathf.Clamp(
@@ -2780,6 +2878,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch touch = Input.GetTouch(i);
+                if (touch.fingerId == joystickFingerId) continue;
                 if (lookTouchFingerId == -1)
                 {
                     if (touch.phase == TouchPhase.Began)
@@ -3115,6 +3214,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     {
         if (shadowStyle != null)
         {
+            shadowStyle.font = style.font;
+            shadowStyle.fontSize = style.fontSize;
+            shadowStyle.fontStyle = style.fontStyle;
+            shadowStyle.alignment = style.alignment;
+            shadowStyle.wordWrap = style.wordWrap;
+            shadowStyle.clipping = style.clipping;
+            shadowStyle.padding = style.padding;
             GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), text, shadowStyle);
         }
         GUI.Label(rect, text, style);
@@ -3360,11 +3466,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Rect brand = new Rect(22f, 20f, brandWidth, 48f);
         GUI.Box(brand, GUIContent.none, panelStyle);
         GUI.Label(new Rect(brand.x + 12f, brand.y + 8f, brand.width - 24f, 32f), "JOURNEY OF DUST", brandStyle);
-        if (Screen.width >= 700f)
+        if (!gameplayEnded && GUI.Button(new Rect(22f, 70f, Screen.width >= 700f ? 244f : 128f, 34f),
+            Screen.width >= 700f ? "TAB - CONTROLS" : "CONTROLS", inventorySlotStyle))
         {
-            Rect controlsHint = new Rect(22f, 70f, 244f, 34f);
-            GUI.Box(controlsHint, GUIContent.none, panelStyle);
-            DrawLabelWithShadow(new Rect(34f, 75f, 222f, 26f), "TAB - CONTROLS", hintStyle, hintShadowStyle);
+            controlsOpen = !controlsOpen;
         }
         if (gameplayEnded)
         {
@@ -3656,7 +3761,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (gameplayElapsedSeconds < GameDayDuration)
         {
             gameplayElapsedSeconds = Mathf.Min(GameDayDuration, gameplayElapsedSeconds + deltaTime);
-            UpdateDaySky();
+            if (Time.time >= nextSkyUpdateAt)
+            {
+                nextSkyUpdateAt = Time.time + (graphicsQuality == 0 ? 0.15f : 0.03f);
+                UpdateDaySky();
+            }
         }
         else
         {
@@ -3716,7 +3825,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private string GetCurrentObjectiveText()
     {
         if (!hasExitedCar) return "Get out of the car";
-        if (!HasCollectedSeedPacket()) return "Go to the Souq and pick seeds";
+        if (playerWon) return "Family fed. Nice work!";
+        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return "Go to the Souq and pick seeds";
+        if (!HasCollected(FarmItemType.WateringCan)) return "Collect the watering can";
         if (growingCrops.Count == 0 && !playerWon) return "Back on farm, plant a seed";
         if (!hasWateredAnyCrop && !playerWon) return "Tap water to water crops";
         if (!event1Done) return activeEventNumber == 1 ? "Survive Event 1" : "Survive events and feed family";
@@ -3766,8 +3877,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private bool GetObjectiveMarkerTarget(out Vector3 target)
     {
         target = Vector3.zero;
-        if (!hasExitedCar || farmer == null || farmer.Root == null) return false;
-        if (!HasCollectedSeedPacket())
+        if (!hasExitedCar || farmer == null || farmer.Root == null || playerWon) return false;
+        if (growingCrops.Count == 0 && !HasCollectedSeedPacket())
         {
             // Point at the souq entrance until the player is inside, then at the seed trays.
             bool inside = Mathf.Abs(farmer.Root.position.x - SouqCenterX) < 8.2f
@@ -3780,14 +3891,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             return true;
         }
 
+        if (!HasCollected(FarmItemType.WateringCan))
+        {
+            target = new Vector3(34f, GetTerrainHeight(34f, 92.8f) + 0.09f, 92.8f);
+            return true;
+        }
         if (growingCrops.Count == 0 && !playerWon)
         {
-            if (!HasCollected(FarmItemType.WateringCan))
-            {
-                target = new Vector3(34f, GetTerrainHeight(34f, 92.8f) + 0.09f, 92.8f);
-                return true;
-            }
-
             target = new Vector3(24f, GetTerrainHeight(24f, 99f) + 0.09f, 99f);
             return true;
         }
@@ -4007,9 +4117,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void DrawControlsMenu()
     {
-        float width = Mathf.Min(560f, Screen.width - 40f);
-        float height = 410f;
-        Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+        Matrix4x4 previousMatrix = GUI.matrix;
+        float uiScale = Mathf.Clamp(Mathf.Min((Screen.width - 16f) / 560f, (Screen.height - 16f) / 460f), 0.1f, 1f);
+        GUI.matrix = previousMatrix * Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
+        float width = 560f;
+        float height = 460f;
+        Rect panel = new Rect((Screen.width / uiScale - width) * 0.5f, (Screen.height / uiScale - height) * 0.5f, width, height);
         GUI.Box(panel, GUIContent.none, panelStyle);
         GUI.Label(new Rect(panel.x + 24f, panel.y + 20f, panel.width - 48f, 38f), "CONTROLS", titleStyle);
         string controls = vehicleMode == VehicleMode.Driving
@@ -4034,6 +4147,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             new Rect(panel.x + panel.width - 64f, panel.y + 280f, 40f, 24f),
             $"{Mathf.RoundToInt(musicVolume * 100f)}%",
             hintStyle);
+        GUI.Label(new Rect(panel.x + 24f, panel.y + 316f, 110f, 24f), "GRAPHICS", hintStyle);
+        string qualityName = graphicsQuality == 0 ? "LOW" : graphicsQuality == 1 ? "MEDIUM" : "HIGH";
+        if (GUI.Button(new Rect(panel.x + 140f, panel.y + 312f, panel.width - 164f, 44f), qualityName + " (CHANGE)", selectedInventorySlotStyle))
+        {
+            graphicsQuality = (graphicsQuality + 1) % 3;
+            ApplyGraphicsQuality();
+        }
         if (GUI.Button(new Rect(panel.x + panel.width - 156f, panel.y + panel.height - 72f, 132f, 60f), "RESUME", selectedInventorySlotStyle))
         {
             controlsOpen = false;
@@ -4043,6 +4163,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             controlsOpen = false;
             RestartDay();
         }
+        GUI.matrix = previousMatrix;
     }
 
     private void ResetFarmKitSelection()
@@ -4171,7 +4292,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private string GetChiefObjectiveInstruction()
     {
         if (!hasExitedCar) return "Get out of the car first. Then walk to the Souq.";
-        if (!HasCollectedSeedPacket()) return "Walk to the glowing Souq marker and tap the seeds you want.";
+        if (playerWon) return "Your family is fed. Nice work.";
+        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return "Walk to the glowing Souq marker and tap the seeds you want.";
         if (!HasCollected(FarmItemType.WateringCan)) return "Pick up the watering can beside the east farm plot.";
         if (growingCrops.Count == 0) return "The farm is on the right side of the road past the Souq, marked HAIMA FARM. Select a seed and tap the soil.";
         if (!hasWateredAnyCrop) return "Select the watering can and tap your crop to water it.";
@@ -4735,7 +4857,20 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     public void BuildScene()
     {
+        SetMenuPaused(false);
         DestroyIrrigationHoseMaterial();
+        DestroyRuntimeVisuals();
+        // Also handle crops created before a generated root was available.
+        foreach (GrowingCrop crop in growingCrops)
+        {
+            if (crop.Root != null) DestroyObject(crop.Root);
+            if (crop.Soil != null) DestroyObject(crop.Soil);
+        }
+        nextVillageUpdateAt = nextSkyUpdateAt = nextSprinklerSprayTime = 0f;
+        nextWaterDropTime = nextWaterSfxTime = nextSprinklerSfxTime = 0f;
+        joystickFingerId = worldTapFingerId = -1;
+        mobileInteractPressed = mobileGetInOutPressed = mobileWaterHeld = false;
+        mobileMoveInput = Vector2.zero;
         animals.Clear();
         villagers.Clear();
         cats.Clear();
@@ -4913,7 +5048,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         Material fruitRed = LoadMaterial("FruitRed");
 
         ApplyRealisticMaterials();
-        SetupLighting();
+        SetupLighting(world);
         CreateSunriseSkybox();
         CreateTerrain(world, sand);
         CreateRoad(world, road, roadPaint);
@@ -5005,6 +5140,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateHeldItemModels(robeCream, robeRust, robeTeal, robeBlue, warmMetal, fruitRed, dark, glass, palmLeaf, roof);
         farmer.Root.gameObject.SetActive(false);
         sceneCamera = CreateCamera(world);
+        ApplyGraphicsQuality();
         cameraYaw = vehicle.eulerAngles.y;
         targetCameraYaw = cameraYaw;
         targetCameraPitch = cameraPitch;
@@ -5029,7 +5165,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         sceneCamera = mainCamera != null ? mainCamera : world.GetComponentInChildren<Camera>();
     }
 
-    private static void SetupLighting()
+    private void SetupLighting(Transform parent)
     {
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
         RenderSettings.ambientSkyColor = new Color(0.5f, 0.58f, 0.72f);
@@ -5041,7 +5177,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         RenderSettings.fogDensity = 0.0022f;
 
         GameObject lightObject = new GameObject("Desert sunset light");
+        lightObject.transform.SetParent(parent, false);
         Light sun = lightObject.AddComponent<Light>();
+        sunLight = sun;
         sun.type = LightType.Directional;
         sun.color = new Color(1f, 0.87f, 0.74f);
         sun.intensity = 1.22f;
@@ -5052,11 +5190,31 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         sun.shadowNormalBias = 0.35f;
         lightObject.transform.rotation = Quaternion.Euler(28f, -32f, 0f);
         RenderSettings.sun = sun;
-        QualitySettings.shadowDistance = 130f;
-        QualitySettings.shadowCascades = 4;
-        QualitySettings.shadowResolution = UnityEngine.ShadowResolution.VeryHigh;
         QualitySettings.shadowProjection = ShadowProjection.StableFit;
-        QualitySettings.antiAliasing = 4;
+    }
+
+    private void ApplyGraphicsQuality()
+    {
+        bool low = graphicsQuality == 0;
+        bool high = graphicsQuality == 2;
+        QualitySettings.shadows = low ? ShadowQuality.HardOnly : ShadowQuality.All;
+        QualitySettings.shadowDistance = low ? 25f : high ? 100f : 45f;
+        QualitySettings.shadowCascades = low ? 0 : high ? 4 : 2;
+        QualitySettings.shadowResolution = low ? ShadowResolution.Low : high ? ShadowResolution.High : ShadowResolution.Medium;
+        QualitySettings.antiAliasing = low ? 0 : high ? 4 : 2;
+        if (sunLight != null)
+        {
+            sunLight.shadows = low ? LightShadows.Hard : LightShadows.Soft;
+            sunLight.shadowResolution = low ? UnityEngine.Rendering.LightShadowResolution.Low
+                : high ? UnityEngine.Rendering.LightShadowResolution.High : UnityEngine.Rendering.LightShadowResolution.Medium;
+        }
+        if (sceneCamera != null)
+        {
+            sceneCamera.allowHDR = high;
+            sceneCamera.allowMSAA = !low;
+            JourneyColorGrade grade = sceneCamera.GetComponent<JourneyColorGrade>();
+            if (grade != null) grade.enabled = high;
+        }
     }
 
     private void CreateSunriseSkybox()
@@ -5085,12 +5243,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             dayNightSkyMaterial.SetFloat("_SkyPhotoBlend", 1f);
         }
         RenderSettings.skybox = dayNightSkyMaterial;
-
-        GameObject sunObject = GameObject.Find("Desert sunset light");
-        if (sunObject != null)
-        {
-            sunLight = sunObject.GetComponent<Light>();
-        }
 
         UpdateDaySky();
     }
@@ -8013,6 +8165,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private void UpdateVillageLife()
     {
         float time = Time.time;
+        if (graphicsQuality == 0 && time < nextVillageUpdateAt) return;
+        nextVillageUpdateAt = time + 0.05f;
         foreach (AnimalRig animal in animals)
         {
             float path = time * animal.MoveRate + animal.Phase;
@@ -9731,9 +9885,31 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return material;
     }
 
+    private void OnDisable()
+    {
+        SetMenuPaused(false);
+    }
+
     private void OnDestroy()
     {
+        SetMenuPaused(false);
         DestroyIrrigationHoseMaterial();
+        DestroyRuntimeVisuals();
+    }
+
+    private void DestroyRuntimeVisuals()
+    {
+        foreach (WaterDroplet drop in waterDroplets)
+            if (drop.Root != null) DestroyObject(drop.Root);
+        waterDroplets.Clear();
+        if (waterDropletMaterial != null) DestroyObject(waterDropletMaterial);
+        waterDropletMaterial = null;
+        if (dayNightSkyMaterial != null)
+        {
+            if (RenderSettings.skybox == dayNightSkyMaterial) RenderSettings.skybox = null;
+            DestroyObject(dayNightSkyMaterial);
+            dayNightSkyMaterial = null;
+        }
     }
 
     private void DestroyIrrigationHoseMaterial()
@@ -9755,7 +9931,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         irrigationHoseMaterial = null;
     }
 
-    private static void DestroyObject(GameObject target)
+    private static void DestroyObject(UnityEngine.Object target)
     {
         if (Application.isPlaying)
         {

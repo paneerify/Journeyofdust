@@ -3,11 +3,17 @@ const unityCanvas = document.getElementById("unity-canvas");
 const movementJoystick = document.getElementById("unity-joystick");
 const drivingObjective = document.getElementById("unity-driving-objective");
 const unityStatus = document.getElementById("unity-status");
+const unityErrorPanel = document.getElementById("unity-load-error");
+const unityErrorTitle = document.getElementById("unity-error-title");
+const unityErrorDetail = document.getElementById("unity-error-detail");
+const unityErrorHelp = document.getElementById("unity-error-help");
+const unityRetry = document.getElementById("unity-retry");
+let unityReady = false;
+let unityFailed = false;
+unityRetry.addEventListener("click", () => window.location.reload());
 unityCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
 unityCanvas.addEventListener("keydown", (event) => {
-  if (event.key === "Tab") {
-    event.preventDefault();
-  }
+  if (unityReady && event.key === "Tab") event.preventDefault();
   if (event.code === "KeyQ") {
     drivingObjective.hidden = true;
   }
@@ -16,14 +22,25 @@ unityCanvas.addEventListener("keydown", (event) => {
 let unityRuntimeRequested = false;
 
 function showUnityError(error) {
+  unityReady = false;
+  unityFailed = true;
+  releaseJoystick();
+  movementJoystick.hidden = true;
+  drivingObjective.hidden = true;
+  unityStatus.textContent = "";
   const message = error instanceof Error ? error.message : String(error);
-  unityStatus.textContent = `The village couldn't load: ${message}`;
+  unityErrorDetail.textContent = message;
+  unityErrorHelp.textContent = /webgl|graphics context/i.test(message)
+    ? "Use a WebGL 2 capable browser and device. If supported, enable hardware acceleration in your browser, restart it, and retry. Some virtual or remote browsers do not provide WebGL."
+    : "Check your connection and retry. If the error persists, report this message to the game developer.";
+  unityErrorPanel.hidden = false;
+  unityErrorTitle.focus({ preventScroll: true });
   console.error("Could not start the Unity village.", error);
 }
 
 function launchUnityExperience() {
   if (window.location.protocol === "file:") {
-    unityStatus.textContent = "Run python3 serve_preview.py from the project folder, then open http://127.0.0.1:8767/";
+    showUnityError(new Error("Open this game through HTTP(S), not from a local file. For local development, run python3 serve_preview.py."));
     return;
   }
 
@@ -31,6 +48,15 @@ function launchUnityExperience() {
     return;
   }
   unityRuntimeRequested = true;
+  try {
+    const probe = document.createElement("canvas");
+    const gl = probe.getContext("webgl2");
+    if (!gl) throw new Error("WebGL 2 is unavailable in this browser.");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch (error) {
+    showUnityError(error);
+    return;
+  }
   unityStatus.textContent = "Loading the village…";
 
   const loader = document.createElement("script");
@@ -67,9 +93,13 @@ function launchUnityExperience() {
 
     try {
       window.createUnityInstance(unityCanvas, config, (progress) => {
-        unityStatus.textContent = `Loading the village… ${Math.round(progress * 100)}%`;
+        if (!unityFailed) unityStatus.textContent = `Loading the village… ${Math.round(progress * 100)}%`;
       }).then(() => {
+        if (unityFailed) return;
+        unityReady = true;
         unityStatus.textContent = "";
+        movementJoystick.hidden = false;
+        drivingObjective.hidden = false;
         unityCanvas.focus({ preventScroll: true });
       }).catch(showUnityError);
     } catch (error) {
@@ -150,7 +180,7 @@ function releaseJoystick() {
 
 movementJoystick.addEventListener("pointerdown", (event) => {
   event.preventDefault();
-  if (joystickPointerId !== null) return;
+  if (!unityReady || joystickPointerId !== null) return;
   joystickPointerId = event.pointerId;
   movementJoystick.classList.add("is-active");
   movementJoystick.setPointerCapture(event.pointerId);
@@ -169,7 +199,16 @@ movementJoystick.addEventListener("pointerup", (event) => {
 movementJoystick.addEventListener("pointercancel", (event) => {
   if (event.pointerId === joystickPointerId) releaseJoystick();
 });
+movementJoystick.addEventListener("lostpointercapture", (event) => {
+  if (event.pointerId === joystickPointerId) releaseJoystick();
+});
 window.addEventListener("blur", releaseJoystick);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) releaseJoystick();
+});
+unityCanvas.addEventListener("webglcontextlost", () => {
+  showUnityError(new Error("The WebGL graphics context was lost. Retry loading the game."));
+});
 
 // Full-screen weather events are driven by the Unity weather system through JourneyDustFx.jslib.
 const eventFx = document.createElement("div");

@@ -320,6 +320,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private Material playerLegMaterial;
     private string playerImportedResource;
     private readonly List<Texture2D> playerTintedTextures = new List<Texture2D>();
+    private readonly Dictionary<Material, Material> importedOpaqueMaterials = new Dictionary<Material, Material>();
     private static readonly Color[] PlayerSkinTones =
     {
         new Color(0.93f, 0.76f, 0.63f),
@@ -765,7 +766,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (vehicleMode == VehicleMode.OnFoot && !controlsOpen && !cropInfoOpen && !inventoryOpen
             && IsSelected(FarmItemType.WateringCan) && ((Input.touchCount == 0 && Input.GetMouseButton(0) && !IsPointerOverHud(Input.mousePosition)) || mobileWaterHeld))
         {
-            SprinkleWater();
+            SprinkleWater(mobileWaterHeld ? (Vector2?)null : (Vector2)Input.mousePosition);
         }
         if (vehicleMode == VehicleMode.OnFoot && !controlsOpen && !cropInfoOpen && !inventoryOpen
             && Input.touchCount == 0 && Input.GetMouseButtonDown(0) && !IsPointerOverHud(Input.mousePosition))
@@ -1314,7 +1315,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         AddCropPart(root, "Pomegranate crown", PrimitiveType.Cylinder, position + Vector3.up * 0.25f, new Vector3(0.11f, 0.035f, 0.11f), new Color(0.25f, 0.42f, 0.18f));
     }
 
-    private void SprinkleWater()
+    private void SprinkleWater(Vector2? screenPoint)
     {
         if (Time.time < nextWaterDropTime) return;
         nextWaterDropTime = Time.time + 0.12f;
@@ -1333,7 +1334,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             PlaySfx("water");
         }
         if (sceneCamera == null || farmer == null || farmer.Root == null) return;
-        Ray ray = new Ray(sceneCamera.transform.position, sceneCamera.transform.forward);
+        Ray ray = screenPoint.HasValue
+            ? sceneCamera.ScreenPointToRay(screenPoint.Value)
+            : new Ray(sceneCamera.transform.position, sceneCamera.transform.forward);
         float closest = 20f;
         GrowingCrop target = null;
         foreach (GrowingCrop crop in growingCrops)
@@ -1359,8 +1362,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
         if (target != null)
         {
-            targetCameraZoom = 0.78f;
-            FocusObjectiveCamera(target.Position, 1.4f);
+            // Desktop aim stays under the cursor; preserve the cinematic focus for the mobile water button.
+            if (!screenPoint.HasValue)
+            {
+                targetCameraZoom = 0.78f;
+                FocusObjectiveCamera(target.Position, 1.4f);
+            }
             if (TryIrrigateCrop(target, 0.055f, true) && activeEvent == WeatherEvent.SaltyWater)
             {
                 ApplyCropDamage(target, target.SeedType == FarmItemType.BarleySeeds ? 0.2f : 0.55f);
@@ -1597,7 +1604,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 ? Mathf.Abs(Mathf.Sin(farmerGaitPhase)) * (sprinting ? 0.045f : 0.028f)
                 : Mathf.Sin(Time.time * 1.6f) * 0.006f;
             farmerImportedModel.localPosition = farmerImportedBasePosition + Vector3.up * visualBob;
-            if (farmer.ImportedLeftLeg != null)
+            if (farmer.ImportedLeftLeg != null && farmer.ImportedRightLeg != null)
             {
                 float swing = movement.sqrMagnitude > 0.001f ? Mathf.Sin(farmerGaitPhase) * (sprinting ? 30f : 22f) : 0f;
                 farmer.ImportedLeftLeg.localRotation = farmer.ImportedLeftLegRest * Quaternion.Euler(swing, 0f, 0f);
@@ -4444,12 +4451,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             Mathf.Lerp(1f, target.r / 0.78f, 0.45f),
             Mathf.Lerp(1f, target.g / 0.62f, 0.45f),
             Mathf.Lerp(1f, target.b / 0.45f, 0.45f));
+        var properties = new MaterialPropertyBlock();
         foreach (Renderer renderer in farmer.ImportedModel.GetComponentsInChildren<Renderer>(true))
         {
             if (renderer == null) continue;
-            Material material = renderer.material;
-            if (material == null) continue;
-            material.color = tint;
+            properties.Clear();
+            renderer.GetPropertyBlock(properties);
+            properties.SetColor("_Color", tint);
+            properties.SetColor("_BaseColor", tint);
+            renderer.SetPropertyBlock(properties);
         }
     }
 
@@ -8238,7 +8248,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             villager.RightArm.localRotation = Quaternion.Euler(step * 0.72f, 0f, -gesture * 24f);
             villager.LeftLeg.localRotation = Quaternion.Euler(step, 0f, 0f);
             villager.RightLeg.localRotation = Quaternion.Euler(-step, 0f, 0f);
-            if (villager.ImportedModel != null && villager.ImportedLeftLeg != null)
+            if (villager.ImportedModel != null && villager.ImportedLeftLeg != null && villager.ImportedRightLeg != null)
             {
                 villager.ImportedLeftLeg.localRotation = villager.ImportedLeftLegRest * Quaternion.Euler(step, 0f, 0f);
                 villager.ImportedRightLeg.localRotation = villager.ImportedRightLegRest * Quaternion.Euler(-step, 0f, 0f);
@@ -8257,7 +8267,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             if (person.Root == null) continue;
             float idle = time * 1.15f + person.Phase;
-            if (person.LeftLeg != null)
+            if (person.LeftLeg != null && person.RightLeg != null)
             {
                 float path = time * person.WalkRate + person.Phase;
                 float x = person.BaseLocalPosition.x + Mathf.Sin(path) * person.WalkRadius;
@@ -9621,7 +9631,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
     }
 
-    private static Transform CreateImportedHuman(Transform parent, string resourceName, float worldHeight, float yaw)
+    private Transform CreateImportedHuman(Transform parent, string resourceName, float worldHeight, float yaw)
     {
         GameObject prefab = Resources.Load<GameObject>("Characters/" + resourceName);
         if (prefab == null)
@@ -9662,13 +9672,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         return instance.transform;
     }
 
-    private static void ForceOpaqueMaterials(Renderer[] renderers)
+    private void ForceOpaqueMaterials(Renderer[] renderers)
     {
         Shader standard = Shader.Find("Standard");
         foreach (Renderer renderer in renderers)
         {
             if (renderer == null) continue;
-            Material[] materials = renderer.materials;
+            Material[] materials = renderer.sharedMaterials;
             for (int i = 0; i < materials.Length; i++)
             {
                 Material source = materials[i];
@@ -9678,6 +9688,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                     || (source.shader != null && source.shader.name.ToLowerInvariant().Contains("transparent"));
                 if (!transparent && source.shader != null && source.shader.name.Contains("Standard")) continue;
                 if (standard == null) continue;
+                if (importedOpaqueMaterials.TryGetValue(source, out Material cached) && cached != null)
+                {
+                    materials[i] = cached;
+                    continue;
+                }
                 Material opaque = new Material(standard) { name = source.name + " (opaque)" };
                 if (source.HasProperty("_MainTex")) opaque.mainTexture = source.mainTexture;
                 if (source.HasProperty("_BumpMap") && source.GetTexture("_BumpMap") != null)
@@ -9691,13 +9706,14 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 opaque.color = tint;
                 opaque.SetFloat("_Metallic", 0f);
                 opaque.SetFloat("_Glossiness", 0.26f);
+                importedOpaqueMaterials[source] = opaque;
                 materials[i] = opaque;
             }
-            renderer.materials = materials;
+            renderer.sharedMaterials = materials;
         }
     }
 
-    private static void AttachImportedVillagerVisual(VillagerRig villager, string resourceName, float worldHeight, float yaw = 0f)
+    private void AttachImportedVillagerVisual(VillagerRig villager, string resourceName, float worldHeight, float yaw = 0f)
     {
         if (villager == null || villager.Root == null)
         {
@@ -9899,6 +9915,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void DestroyRuntimeVisuals()
     {
+        foreach (Material material in importedOpaqueMaterials.Values)
+            if (material != null) DestroyObject(material);
+        importedOpaqueMaterials.Clear();
+        if (objectiveMarkerMaterial != null) DestroyObject(objectiveMarkerMaterial);
+        objectiveMarkerMaterial = null;
         foreach (WaterDroplet drop in waterDroplets)
             if (drop.Root != null) DestroyObject(drop.Root);
         waterDroplets.Clear();

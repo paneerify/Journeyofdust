@@ -24,6 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate browser startup
+        run: |
+          node --check script.js
+          node tests/webgl-startup.cjs script.js
+
       - name: Prepare static site
         run: |
           set -euo pipefail

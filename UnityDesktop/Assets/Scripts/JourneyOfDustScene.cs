@@ -45,6 +45,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private const float WaterPerWatering = 50f;
     private const float WaterChargeCooldown = 2f;
     private const float NightHour = 22f;
+    private const int SaltWaterGridCells = 32;
+    private const float SaltWaterMinX = 12f;
+    private const float SaltWaterMaxX = 48f;
+    private const float SaltWaterMinZ = 78f;
+    private const float SaltWaterMaxZ = 120f;
     private static readonly Color HudCream = new Color(1f, 0.93f, 0.78f);
     private static readonly Color ChoiceSelectedTint = new Color(1f, 0.78f, 0.38f);
     private static readonly string[] ChiefAfterWinLines =
@@ -150,6 +155,33 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private Material droughtCrackedGroundMaterial;
     private float droughtAtmosphereStrength;
     private float droughtAtmosphereTarget;
+    private float saltyWaterAtmosphereStrength;
+    private float saltyWaterAtmosphereTarget;
+    private float saltyWaterFloodProgress;
+    private float rainAtmosphereStrength;
+    private float rainAtmosphereTarget;
+    private float morningDewAtmosphereStrength;
+    private float morningDewAtmosphereTarget;
+    private Mesh saltyWaterMesh;
+    private MeshRenderer saltyWaterRenderer;
+    private Vector3[] saltyWaterVertices;
+    private Vector2[] saltyWaterUvs;
+    private Color[] saltyWaterVertexColors;
+    private float[] saltyWaterGroundHeights;
+    private LineRenderer saltyWaterFoam;
+    private float saltyWaterMinimumLevel;
+    private float saltyWaterMaximumLevel;
+    private readonly List<int> saltyWaterTriangles = new List<int>(SaltWaterGridCells * SaltWaterGridCells * 6);
+    private Material saltyWaterMaterial;
+    private Material saltCrustMaterial;
+    private Material rainParticleMaterial;
+    private Material marineMistMaterial;
+    private Material rainbowMaterial;
+    private GameObject saltCrustRoot;
+    private ParticleSystem rainParticles;
+    private ParticleSystem marineMist;
+    private readonly Light[] morningDewPlotLights = new Light[2];
+    private readonly LineRenderer[] rainbows = new LineRenderer[7];
     private bool lookDragging;
     private int lookTouchFingerId = -1;
     private Vector2 lookLastPointer;
@@ -567,14 +599,14 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         UpdateGameplayClock(Time.unscaledDeltaTime);
         if (gameplayEnded)
         {
-            UpdateDroughtAtmosphere(Time.unscaledDeltaTime);
+            UpdateEventAtmosphere(Time.unscaledDeltaTime);
             UpdateEndingCutscene(Time.unscaledDeltaTime);
             UpdateAudio();
             return;
         }
 
         UpdateWeatherEvents(Time.unscaledDeltaTime);
-        UpdateDroughtAtmosphere(Time.unscaledDeltaTime);
+        UpdateEventAtmosphere(Time.unscaledDeltaTime);
         if (gameplayElapsedSeconds >= GameDayDuration)
         {
             driveSpeed = 0f;
@@ -905,7 +937,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void UpdateFarming(float deltaTime)
     {
-        if (sprinklerHeads.Count > 0 && activeEvent != WeatherEvent.Sandstorm)
+        if (sprinklerHeads.Count > 0
+            && activeEvent != WeatherEvent.Sandstorm
+            && activeEvent != WeatherEvent.SaltyWater)
         {
             foreach (Transform head in sprinklerHeads)
             {
@@ -1611,6 +1645,17 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             targetCameraZoom = 0.78f;
             FocusObjectiveCamera(target.Position, 1.4f);
+            if (activeEvent == WeatherEvent.SaltyWater && !target.IsSaline)
+            {
+                if (Time.time >= target.NextWaterChargeAt)
+                {
+                    target.NextWaterChargeAt = Time.time + WaterChargeCooldown;
+                    waterLitres = Mathf.Max(0f, waterLitres - WaterPerWatering);
+                    ShowNotification("Salty water burns ordinary crop roots. Plant Saline Seeds instead.");
+                }
+                LoseCrop(target);
+                return;
+            }
             float gain = 0.055f;
             if (target.Growth < 1f)
             {
@@ -2462,6 +2507,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         eventStartsAt = Time.time;
         eventEndsAt = Time.time + EventDuration;
         droughtAtmosphereTarget = weatherEvent == WeatherEvent.PumpBroke ? 1f : 0f;
+        saltyWaterAtmosphereTarget = weatherEvent == WeatherEvent.SaltyWater ? 1f : 0f;
+        if (weatherEvent == WeatherEvent.SaltyWater)
+        {
+            saltyWaterFloodProgress = 0f;
+        }
+        rainAtmosphereTarget = weatherEvent == WeatherEvent.Rain ? 1f : 0f;
+        morningDewAtmosphereTarget = weatherEvent == WeatherEvent.MorningDew ? 1f : 0f;
         eventTickTimer = 0f;
         eventBannerTitle = GetEventDisplayName(weatherEvent);
         eventWarningShown = true;
@@ -2525,10 +2577,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         WeatherEvent ended = activeEvent;
         bool bad = IsBadEvent(ended);
-        if (ended == WeatherEvent.PumpBroke)
-        {
-            droughtAtmosphereTarget = 0f;
-        }
+        droughtAtmosphereTarget = 0f;
+        saltyWaterAtmosphereTarget = 0f;
+        rainAtmosphereTarget = 0f;
+        morningDewAtmosphereTarget = 0f;
         FadeEventFieldSupplies(ended);
         if (activeEventNumber == 1)
         {
@@ -2881,7 +2933,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
         float centerX = eventGoatPlotIndex == 0 ? 24f : 34f;
-        Vector3 start = new Vector3(centerX - 10f, 0f, 101.5f);
+        Vector3 start = new Vector3(centerX, 0f, 112f);
         eventGoat = CreateGoat(world, "Event goat", start, goatCoat, goatPatch, eye, hoof, 0.95f, 0f, 0f, 0f).Root.gameObject;
         eventGoat.transform.localPosition = new Vector3(start.x, GetTerrainHeight(start.x, start.z), start.z);
     }
@@ -2893,8 +2945,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         int plotIndex = Mathf.Clamp(eventGoatPlotIndex, 0, fencedPlots.Length - 1);
         float centerX = plotIndex == 0 ? 24f : 34f;
         Vector3 fieldCenter = new Vector3(centerX, 0f, 99f);
-        Vector3 start = fieldCenter + new Vector3(-10f, 0f, 2.5f);
-        Vector3 gate = fieldCenter + new Vector3(-4.45f, 0f, 2.5f);
+        Vector3 start = fieldCenter + new Vector3(0f, 0f, 13f);
+        Vector3 gate = fieldCenter + new Vector3(0f, 0f, 4.8f);
         GrowingCrop targetCrop = null;
         foreach (GrowingCrop crop in growingCrops)
         {
@@ -5723,15 +5775,48 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     public void BuildScene()
     {
         DestroyIrrigationHoseMaterial();
-        DestroyObject(droughtCrackedGroundMaterial);
-        DestroyObject(droughtDustMaterial);
+        Destroy(droughtCrackedGroundMaterial);
+        Destroy(droughtDustMaterial);
+        Destroy(saltyWaterMesh);
+        Destroy(saltyWaterMaterial);
+        Destroy(saltCrustMaterial);
+        Destroy(rainParticleMaterial);
+        Destroy(marineMistMaterial);
+        Destroy(rainbowMaterial);
         droughtCrackedGroundMaterial = null;
         droughtDustMaterial = null;
         droughtCrackedGround = null;
         droughtDust = null;
+        saltyWaterMesh = null;
+        saltyWaterRenderer = null;
+        saltyWaterVertices = null;
+        saltyWaterUvs = null;
+        saltyWaterVertexColors = null;
+        saltyWaterGroundHeights = null;
+        saltyWaterMaterial = null;
+        saltCrustMaterial = null;
+        rainParticleMaterial = null;
+        marineMistMaterial = null;
+        rainbowMaterial = null;
+        saltCrustRoot = null;
+        rainParticles = null;
+        marineMist = null;
+        Array.Clear(morningDewPlotLights, 0, morningDewPlotLights.Length);
+        Array.Clear(rainbows, 0, rainbows.Length);
+        saltyWaterFoam = null;
+        saltyWaterMinimumLevel = 0f;
+        saltyWaterMaximumLevel = 0f;
+        saltyWaterTriangles.Clear();
         journeyColorGrade = null;
         droughtAtmosphereStrength = 0f;
         droughtAtmosphereTarget = 0f;
+        saltyWaterAtmosphereStrength = 0f;
+        saltyWaterAtmosphereTarget = 0f;
+        saltyWaterFloodProgress = 0f;
+        rainAtmosphereStrength = 0f;
+        rainAtmosphereTarget = 0f;
+        morningDewAtmosphereStrength = 0f;
+        morningDewAtmosphereTarget = 0f;
         animals.Clear();
         villagers.Clear();
         cats.Clear();
@@ -5971,6 +6056,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         CreateVillageCenter(world);
         CreateDroughtCrackedGround(world);
         CreateDroughtDust(world);
+        CreateSaltyWaterSystem(world);
+        CreateRainSystem(world);
+        CreateMorningDewLights(world);
+        CreateRainbows(world);
         playerRobeMaterial = new Material(robeCream);
         playerLegMaterial = new Material(robeCream);
         Material playerHeadCover = new Material(robeCream);
@@ -6331,18 +6420,42 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         stage.Fog = Color.Lerp(stage.Fog, new Color(0.76f, 0.64f, 0.49f), droughtStrength * 0.62f);
         stage.Ambient = Color.Lerp(stage.Ambient, new Color(0.45f, 0.38f, 0.28f), droughtStrength * 0.52f);
         stage.Light = Color.Lerp(stage.Light, new Color(1f, 0.83f, 0.59f), droughtStrength * 0.4f);
+        float saltStrength = Mathf.Clamp01(saltyWaterAtmosphereStrength);
+        stage.Top = Color.Lerp(stage.Top, new Color(0.49f, 0.59f, 0.66f), saltStrength * 0.62f);
+        stage.Horizon = Color.Lerp(stage.Horizon, new Color(0.67f, 0.73f, 0.75f), saltStrength * 0.56f);
+        stage.Fog = Color.Lerp(stage.Fog, new Color(0.67f, 0.75f, 0.77f), saltStrength * 0.86f);
+        stage.Ambient = Color.Lerp(stage.Ambient, new Color(0.47f, 0.55f, 0.57f), saltStrength * 0.58f);
+        stage.Light = Color.Lerp(stage.Light, new Color(0.73f, 0.81f, 0.84f), saltStrength * 0.52f);
+        float rainStrength = Mathf.Clamp01(rainAtmosphereStrength);
+        stage.Top = Color.Lerp(stage.Top, new Color(0.25f, 0.32f, 0.4f), rainStrength * 0.78f);
+        stage.Horizon = Color.Lerp(stage.Horizon, new Color(0.44f, 0.5f, 0.55f), rainStrength * 0.74f);
+        stage.Fog = Color.Lerp(stage.Fog, new Color(0.41f, 0.48f, 0.54f), rainStrength * 0.8f);
+        stage.Ambient = Color.Lerp(stage.Ambient, new Color(0.36f, 0.42f, 0.48f), rainStrength * 0.68f);
+        stage.Light = Color.Lerp(stage.Light, new Color(0.58f, 0.66f, 0.74f), rainStrength * 0.56f);
+        float dewStrength = Mathf.Clamp01(morningDewAtmosphereStrength);
+        stage.Top = Color.Lerp(stage.Top, new Color(0.88f, 0.61f, 0.7f), dewStrength * 0.63f);
+        stage.Horizon = Color.Lerp(stage.Horizon, new Color(1f, 0.76f, 0.62f), dewStrength * 0.54f);
+        stage.Fog = Color.Lerp(stage.Fog, new Color(0.88f, 0.66f, 0.62f), dewStrength * 0.52f);
+        stage.Ambient = Color.Lerp(stage.Ambient, new Color(0.78f, 0.61f, 0.62f), dewStrength * 0.42f);
+        stage.Light = Color.Lerp(stage.Light, new Color(1f, 0.9f, 0.64f), dewStrength * 0.52f);
 
         if (sunLight != null)
         {
             sunLight.color = stage.Light;
-            sunLight.intensity = Mathf.Lerp(stage.LightIntensity, stage.LightIntensity * 0.9f, droughtStrength);
+            float lightIntensity = Mathf.Lerp(stage.LightIntensity, stage.LightIntensity * 0.9f, droughtStrength);
+            lightIntensity = Mathf.Lerp(lightIntensity, stage.LightIntensity * 0.58f, rainStrength);
+            lightIntensity = Mathf.Lerp(lightIntensity, stage.LightIntensity * 1.08f, dewStrength);
+            sunLight.intensity = lightIntensity;
         }
 
         RenderSettings.ambientSkyColor = Color.Lerp(stage.Ambient, stage.Top, 0.4f) * 1.25f;
         RenderSettings.ambientEquatorColor = stage.Ambient * 1.05f;
         RenderSettings.ambientGroundColor = Color.Lerp(stage.Ambient, stage.Ground, 0.55f) * 0.8f;
         RenderSettings.fogColor = stage.Fog;
-        RenderSettings.fogDensity = Mathf.Lerp(0.0022f, 0.0034f, droughtStrength);
+        float fogDensity = Mathf.Lerp(0.0022f, 0.0034f, droughtStrength);
+        fogDensity = Mathf.Lerp(fogDensity, 0.0085f, saltStrength);
+        fogDensity = Mathf.Lerp(fogDensity, 0.0105f, rainStrength);
+        RenderSettings.fogDensity = fogDensity;
 
         float nightGlow = cinematicSunrise
             ? 1f - sunriseProgress
@@ -6368,6 +6481,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             dayNightSkyMaterial.SetVector("_MoonDir", moonDirection);
             dayNightSkyMaterial.SetFloat("_MoonVisibility", Mathf.Clamp01((-elevation + 4f) / 14f));
             dayNightSkyMaterial.SetFloat("_Stars", stage.Stars);
+            dayNightSkyMaterial.SetFloat("_OvercastStrength", rainStrength);
         }
     }
 
@@ -8693,16 +8807,310 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
     }
 
-    private void UpdateDroughtAtmosphere(float deltaTime)
+    private void CreateSaltyWaterSystem(Transform parent)
+    {
+        saltyWaterMaterial = CreateAtmosphereMaterial(
+            "Salty water surface",
+            new Color(0.28f, 0.47f, 0.55f, 0.7f),
+            0.52f);
+        saltCrustMaterial = CreateAtmosphereMaterial(
+            "Crystalline salt crust",
+            new Color(0.91f, 0.9f, 0.78f, 0.84f),
+            0.08f);
+
+        GameObject waterObject = new GameObject("Salty water flood surface");
+        waterObject.transform.SetParent(parent, false);
+        MeshFilter filter = waterObject.AddComponent<MeshFilter>();
+        saltyWaterRenderer = waterObject.AddComponent<MeshRenderer>();
+        saltyWaterRenderer.sharedMaterial = saltyWaterMaterial;
+        saltyWaterRenderer.shadowCastingMode = ShadowCastingMode.Off;
+        saltyWaterRenderer.receiveShadows = false;
+        saltyWaterRenderer.enabled = false;
+
+        int width = SaltWaterGridCells + 1;
+        int vertexCount = width * width;
+        saltyWaterVertices = new Vector3[vertexCount];
+        saltyWaterUvs = new Vector2[vertexCount];
+        saltyWaterVertexColors = new Color[vertexCount];
+        saltyWaterGroundHeights = new float[vertexCount];
+        float minimumGround = float.MaxValue;
+        float maximumGround = float.MinValue;
+        for (int zIndex = 0; zIndex < width; zIndex++)
+        {
+            float z = Mathf.Lerp(SaltWaterMinZ, SaltWaterMaxZ, zIndex / (float)SaltWaterGridCells);
+            for (int xIndex = 0; xIndex < width; xIndex++)
+            {
+                float x = Mathf.Lerp(SaltWaterMinX, SaltWaterMaxX, xIndex / (float)SaltWaterGridCells);
+                int index = zIndex * width + xIndex;
+                float ground = GetTerrainHeight(x, z);
+                saltyWaterVertices[index] = new Vector3(x, ground - 0.6f, z);
+                saltyWaterUvs[index] = new Vector2(xIndex / (float)SaltWaterGridCells, zIndex / (float)SaltWaterGridCells);
+                saltyWaterGroundHeights[index] = ground;
+                minimumGround = Mathf.Min(minimumGround, ground);
+                maximumGround = Mathf.Max(maximumGround, ground);
+            }
+        }
+
+        saltyWaterMinimumLevel = minimumGround - 0.45f;
+        saltyWaterMaximumLevel = maximumGround + 0.4f;
+        saltyWaterTriangles.Clear();
+        for (int zIndex = 0; zIndex < SaltWaterGridCells; zIndex++)
+        {
+            for (int xIndex = 0; xIndex < SaltWaterGridCells; xIndex++)
+            {
+                int bottomLeft = zIndex * width + xIndex;
+                int bottomRight = bottomLeft + 1;
+                int topLeft = bottomLeft + width;
+                int topRight = topLeft + 1;
+                saltyWaterTriangles.Add(bottomLeft);
+                saltyWaterTriangles.Add(topLeft);
+                saltyWaterTriangles.Add(bottomRight);
+                saltyWaterTriangles.Add(bottomRight);
+                saltyWaterTriangles.Add(topLeft);
+                saltyWaterTriangles.Add(topRight);
+            }
+        }
+
+        saltyWaterMesh = new Mesh { name = "Salty water flood mesh" };
+        saltyWaterMesh.MarkDynamic();
+        saltyWaterMesh.vertices = saltyWaterVertices;
+        saltyWaterMesh.uv = saltyWaterUvs;
+        saltyWaterMesh.colors = saltyWaterVertexColors;
+        saltyWaterMesh.SetTriangles(saltyWaterTriangles, 0, false);
+        saltyWaterMesh.RecalculateNormals();
+        filter.sharedMesh = saltyWaterMesh;
+
+        saltCrustRoot = new GameObject("Salt deposits around the farm");
+        saltCrustRoot.transform.SetParent(parent, false);
+        for (int plot = 0; plot < 2; plot++)
+        {
+            float centerX = plot == 0 ? 24f : 34f;
+            for (int deposit = 0; deposit < 24; deposit++)
+            {
+                float angle = deposit * Mathf.PI * 2f / 24f;
+                float radius = 5.1f + Mathf.Repeat(deposit * 0.37f, 1f) * 1.25f;
+                float x = centerX + Mathf.Cos(angle) * radius;
+                float z = 99f + Mathf.Sin(angle) * radius;
+                GameObject crystal = CreatePrimitive(
+                    "Salt crust crystal patch",
+                    PrimitiveType.Sphere,
+                    saltCrustRoot.transform,
+                    saltCrustMaterial);
+                crystal.transform.localPosition = new Vector3(x, GetTerrainHeight(x, z) + 0.025f, z);
+                crystal.transform.localRotation = Quaternion.Euler(0f, deposit * 21f, 0f);
+                crystal.transform.localScale = new Vector3(
+                    0.38f + Mathf.Repeat(deposit * 0.61f, 1f) * 0.45f,
+                    0.025f,
+                    0.15f + Mathf.Repeat(deposit * 0.29f, 1f) * 0.19f);
+                Renderer crystalRenderer = crystal.GetComponent<Renderer>();
+                if (crystalRenderer != null)
+                {
+                    crystalRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                    crystalRenderer.receiveShadows = false;
+                }
+            }
+        }
+
+        GameObject foamObject = new GameObject("Salty shoreline foam");
+        foamObject.transform.SetParent(parent, false);
+        saltyWaterFoam = foamObject.AddComponent<LineRenderer>();
+        saltyWaterFoam.useWorldSpace = false;
+        saltyWaterFoam.sharedMaterial = saltCrustMaterial;
+        saltyWaterFoam.startWidth = 0.48f;
+        saltyWaterFoam.endWidth = 0.28f;
+        saltyWaterFoam.numCornerVertices = 4;
+        saltyWaterFoam.positionCount = 25;
+        saltyWaterFoam.enabled = false;
+    }
+
+    private void CreateRainSystem(Transform parent)
+    {
+        rainParticleMaterial = CreateParticleMaterial("Rain streak particle material");
+        marineMistMaterial = CreateParticleMaterial("Marine salt mist material");
+
+        GameObject rainObject = new GameObject("Rain over the farm");
+        rainObject.transform.SetParent(parent, false);
+        rainObject.transform.localPosition = new Vector3(29f, GetTerrainHeight(29f, 99f) + 15f, 99f);
+        rainParticles = rainObject.AddComponent<ParticleSystem>();
+        ParticleSystem.MainModule rainMain = rainParticles.main;
+        rainMain.loop = true;
+        rainMain.playOnAwake = false;
+        rainMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        rainMain.maxParticles = 950;
+        rainMain.startLifetime = new ParticleSystem.MinMaxCurve(1.15f, 1.85f);
+        rainMain.startSpeed = new ParticleSystem.MinMaxCurve(9f, 13f);
+        rainMain.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.055f);
+        rainMain.startColor = new Color(0.54f, 0.68f, 0.76f, 0.7f);
+        ParticleSystem.EmissionModule rainEmission = rainParticles.emission;
+        rainEmission.rateOverTime = 0f;
+        ParticleSystem.ShapeModule rainShape = rainParticles.shape;
+        rainShape.shapeType = ParticleSystemShapeType.Box;
+        rainShape.scale = new Vector3(44f, 0.1f, 42f);
+        ParticleSystem.VelocityOverLifetimeModule rainVelocity = rainParticles.velocityOverLifetime;
+        rainVelocity.enabled = true;
+        rainVelocity.x = new ParticleSystem.MinMaxCurve(-0.2f, 0.2f);
+        rainVelocity.y = new ParticleSystem.MinMaxCurve(-1f, -0.5f);
+        rainVelocity.z = new ParticleSystem.MinMaxCurve(-0.1f, 0.1f);
+        ParticleSystemRenderer rainRenderer = rainParticles.GetComponent<ParticleSystemRenderer>();
+        rainRenderer.renderMode = ParticleSystemRenderMode.Stretch;
+        rainRenderer.lengthScale = 4.5f;
+        rainRenderer.velocityScale = 0.08f;
+        rainRenderer.sharedMaterial = rainParticleMaterial;
+
+        GameObject mistObject = new GameObject("Coastal salt spray and mist");
+        mistObject.transform.SetParent(parent, false);
+        mistObject.transform.localPosition = new Vector3(29f, GetTerrainHeight(29f, 99f) + 1.5f, 99f);
+        marineMist = mistObject.AddComponent<ParticleSystem>();
+        ParticleSystem.MainModule mistMain = marineMist.main;
+        mistMain.loop = true;
+        mistMain.playOnAwake = false;
+        mistMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        mistMain.maxParticles = 80;
+        mistMain.startLifetime = new ParticleSystem.MinMaxCurve(5f, 9f);
+        mistMain.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.22f);
+        mistMain.startSize = new ParticleSystem.MinMaxCurve(2.5f, 5f);
+        mistMain.startColor = new Color(0.74f, 0.82f, 0.84f, 0.13f);
+        ParticleSystem.EmissionModule mistEmission = marineMist.emission;
+        mistEmission.rateOverTime = 0f;
+        ParticleSystem.ShapeModule mistShape = marineMist.shape;
+        mistShape.shapeType = ParticleSystemShapeType.Box;
+        mistShape.scale = new Vector3(34f, 2f, 35f);
+        ParticleSystem.VelocityOverLifetimeModule mistVelocity = marineMist.velocityOverLifetime;
+        mistVelocity.enabled = true;
+        mistVelocity.x = new ParticleSystem.MinMaxCurve(-0.15f, 0.2f);
+        mistVelocity.y = new ParticleSystem.MinMaxCurve(0.01f, 0.08f);
+        ParticleSystemRenderer mistRenderer = marineMist.GetComponent<ParticleSystemRenderer>();
+        mistRenderer.sharedMaterial = marineMistMaterial;
+    }
+
+    private void CreateMorningDewLights(Transform parent)
+    {
+        for (int plot = 0; plot < morningDewPlotLights.Length; plot++)
+        {
+            float x = plot == 0 ? 24f : 34f;
+            GameObject lightObject = new GameObject("Morning dew plot spotlight " + (plot + 1));
+            lightObject.transform.SetParent(parent, false);
+            lightObject.transform.localPosition = new Vector3(x, GetTerrainHeight(x, 99f) + 15f, 99f);
+            lightObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Light plotLight = lightObject.AddComponent<Light>();
+            plotLight.type = LightType.Spot;
+            plotLight.color = new Color(1f, 0.9f, 0.62f);
+            plotLight.intensity = 0f;
+            plotLight.range = 34f;
+            plotLight.spotAngle = 46f;
+            plotLight.shadows = LightShadows.None;
+            morningDewPlotLights[plot] = plotLight;
+        }
+    }
+
+    private void CreateRainbows(Transform parent)
+    {
+        rainbowMaterial = CreateParticleMaterial("Distant rainbow material");
+        GameObject rainbowRoot = new GameObject("Distant rainbow at the end of the road");
+        rainbowRoot.transform.SetParent(parent, false);
+        rainbowRoot.transform.localPosition = new Vector3(0f, GetTerrainHeight(0f, 154f), 154f);
+        Color[] colors =
+        {
+            new Color(0.9f, 0.16f, 0.12f, 0.68f),
+            new Color(1f, 0.48f, 0.08f, 0.68f),
+            new Color(1f, 0.88f, 0.18f, 0.68f),
+            new Color(0.2f, 0.75f, 0.39f, 0.68f),
+            new Color(0.15f, 0.54f, 0.91f, 0.68f),
+            new Color(0.3f, 0.29f, 0.78f, 0.68f),
+            new Color(0.66f, 0.25f, 0.75f, 0.68f)
+        };
+        for (int arc = 0; arc < rainbows.Length; arc++)
+        {
+            GameObject arcObject = new GameObject("Rainbow color arc " + (arc + 1));
+            arcObject.transform.SetParent(rainbowRoot.transform, false);
+            LineRenderer line = arcObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = false;
+            line.sharedMaterial = rainbowMaterial;
+            line.startWidth = 0.42f;
+            line.endWidth = 0.42f;
+            line.numCornerVertices = 5;
+            line.numCapVertices = 3;
+            line.positionCount = 25;
+            line.startColor = colors[arc];
+            line.endColor = colors[arc];
+            for (int point = 0; point < line.positionCount; point++)
+            {
+                float t = point / (float)(line.positionCount - 1);
+                float x = Mathf.Lerp(-9f, 9f, t);
+                float radius = 9f - arc * 0.34f;
+                float normalizedX = x / 9f;
+                float y = 7f + Mathf.Sqrt(Mathf.Max(0f, 1f - normalizedX * normalizedX)) * radius;
+                line.SetPosition(point, new Vector3(x, y, 0f));
+            }
+            line.enabled = false;
+            rainbows[arc] = line;
+        }
+    }
+
+    private static Material CreateAtmosphereMaterial(string name, Color color, float smoothness)
+    {
+        Shader shader = Shader.Find("Standard");
+        if (shader == null)
+        {
+            Debug.LogError("The Standard shader is required to create " + name + ".");
+            return null;
+        }
+
+        Material material = new Material(shader) { name = name };
+        material.SetFloat("_Mode", 3f);
+        material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+        material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+        material.SetInt("_ZWrite", 0);
+        material.DisableKeyword("_ALPHATEST_ON");
+        material.EnableKeyword("_ALPHABLEND_ON");
+        material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        material.renderQueue = (int)RenderQueue.Transparent;
+        material.color = color;
+        material.SetFloat("_Glossiness", smoothness);
+        return material;
+    }
+
+    private static Material CreateParticleMaterial(string name)
+    {
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null)
+        {
+            Debug.LogError("The Sprites/Default shader is required to create " + name + ".");
+            return null;
+        }
+        return new Material(shader) { name = name };
+    }
+
+    private void UpdateEventAtmosphere(float deltaTime)
     {
         droughtAtmosphereStrength = Mathf.MoveTowards(
             droughtAtmosphereStrength,
             droughtAtmosphereTarget,
             Mathf.Max(0f, deltaTime) / 1.4f);
+        saltyWaterAtmosphereStrength = Mathf.MoveTowards(
+            saltyWaterAtmosphereStrength,
+            saltyWaterAtmosphereTarget,
+            Mathf.Max(0f, deltaTime) / 1.4f);
+        if (activeEvent == WeatherEvent.SaltyWater && eventEndsAt > 0f)
+        {
+            saltyWaterFloodProgress = Mathf.Clamp01(1f - (eventEndsAt - Time.time) / EventDuration);
+        }
+        rainAtmosphereStrength = Mathf.MoveTowards(
+            rainAtmosphereStrength,
+            rainAtmosphereTarget,
+            Mathf.Max(0f, deltaTime) / 1.4f);
+        morningDewAtmosphereStrength = Mathf.MoveTowards(
+            morningDewAtmosphereStrength,
+            morningDewAtmosphereTarget,
+            Mathf.Max(0f, deltaTime) / 1.4f);
 
         if (journeyColorGrade != null)
         {
-            journeyColorGrade.SetDroughtStrength(droughtAtmosphereStrength);
+            journeyColorGrade.SetWeatherStrengths(
+                droughtAtmosphereStrength,
+                saltyWaterAtmosphereStrength,
+                rainAtmosphereStrength,
+                morningDewAtmosphereStrength);
         }
 
         if (droughtCrackedGround != null)
@@ -8738,7 +9146,134 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
 
+        UpdateSaltyWaterVisuals();
+        UpdateEventParticles(rainParticles, rainAtmosphereStrength, 360f, rainParticleMaterial, new Color(0.58f, 0.7f, 0.8f, 0.72f));
+        UpdateEventParticles(marineMist, saltyWaterAtmosphereStrength, 12f, marineMistMaterial, new Color(0.74f, 0.82f, 0.84f, 0.13f));
+        for (int plot = 0; plot < morningDewPlotLights.Length; plot++)
+        {
+            if (morningDewPlotLights[plot] != null)
+            {
+                morningDewPlotLights[plot].intensity = 5.5f * morningDewAtmosphereStrength;
+            }
+        }
+        for (int arc = 0; arc < rainbows.Length; arc++)
+        {
+            if (rainbows[arc] != null)
+            {
+                rainbows[arc].enabled = rainAtmosphereStrength > 0.02f;
+                float width = 0.42f * rainAtmosphereStrength;
+                rainbows[arc].startWidth = width;
+                rainbows[arc].endWidth = width;
+                Color tint = rainbows[arc].startColor;
+                tint.a = 0.68f * rainAtmosphereStrength;
+                rainbows[arc].startColor = tint;
+                rainbows[arc].endColor = tint;
+            }
+        }
+
         UpdateDaySky();
+    }
+
+    private void UpdateSaltyWaterVisuals()
+    {
+        if (saltyWaterMesh == null || saltyWaterVertices == null || saltyWaterGroundHeights == null)
+        {
+            return;
+        }
+
+        float strength = saltyWaterAtmosphereStrength;
+        float waterLevel = Mathf.Lerp(saltyWaterMinimumLevel, saltyWaterMaximumLevel, saltyWaterFloodProgress);
+        int width = SaltWaterGridCells + 1;
+        for (int index = 0; index < saltyWaterVertices.Length; index++)
+        {
+            int xIndex = index % width;
+            int zIndex = index / width;
+            float x = Mathf.Lerp(SaltWaterMinX, SaltWaterMaxX, xIndex / (float)SaltWaterGridCells);
+            float z = Mathf.Lerp(SaltWaterMinZ, SaltWaterMaxZ, zIndex / (float)SaltWaterGridCells);
+            float ground = saltyWaterGroundHeights[index];
+            float wave = Mathf.Sin(Time.time * 1.7f + x * 0.31f + z * 0.22f) * 0.065f;
+            bool submerged = waterLevel > ground - 0.16f;
+            saltyWaterVertices[index].y = submerged ? waterLevel + wave : ground - 0.6f;
+            float shoreAlpha = submerged ? Mathf.Clamp01((waterLevel - ground + 0.4f) * 2.2f) : 0f;
+            saltyWaterVertexColors[index] = new Color(1f, 1f, 1f, shoreAlpha);
+        }
+        saltyWaterMesh.vertices = saltyWaterVertices;
+        saltyWaterMesh.colors = saltyWaterVertexColors;
+        saltyWaterMesh.RecalculateNormals();
+        saltyWaterRenderer.enabled = strength > 0.015f;
+        if (saltyWaterMaterial != null)
+        {
+            Color waterColor = new Color(0.26f, 0.47f, 0.56f, 0.73f * strength);
+            saltyWaterMaterial.color = waterColor;
+        }
+        if (saltCrustMaterial != null)
+        {
+            Color crustColor = new Color(0.94f, 0.92f, 0.8f, 0.9f * strength);
+            saltCrustMaterial.color = crustColor;
+        }
+
+        if (saltyWaterFoam != null)
+        {
+            saltyWaterFoam.enabled = strength > 0.035f;
+            if (saltyWaterFoam.enabled)
+            {
+                for (int point = 0; point < saltyWaterFoam.positionCount; point++)
+                {
+                    float x = Mathf.Lerp(SaltWaterMinX, SaltWaterMaxX, point / (float)(saltyWaterFoam.positionCount - 1));
+                    float z = FindSaltyShorelineZ(x, waterLevel);
+                    saltyWaterFoam.SetPosition(point, new Vector3(x, GetTerrainHeight(x, z) + 0.16f, z));
+                }
+            }
+        }
+    }
+
+    private static float FindSaltyShorelineZ(float x, float waterLevel)
+    {
+        float lastZ = SaltWaterMaxZ;
+        for (float z = SaltWaterMaxZ; z >= SaltWaterMinZ; z -= 0.5f)
+        {
+            if (GetTerrainHeight(x, z) <= waterLevel)
+            {
+                return z;
+            }
+            lastZ = z;
+        }
+        return lastZ;
+    }
+
+    private static void UpdateEventParticles(
+        ParticleSystem particles,
+        float strength,
+        float emissionRate,
+        Material material,
+        Color startColor)
+    {
+        if (particles == null)
+        {
+            return;
+        }
+        ParticleSystem.MainModule main = particles.main;
+        startColor.a *= strength;
+        main.startColor = startColor;
+        ParticleSystem.EmissionModule emission = particles.emission;
+        emission.rateOverTime = emissionRate * strength;
+        ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
+        if (renderer != null && material != null)
+        {
+            renderer.sharedMaterial = material;
+        }
+
+        if (strength > 0.015f)
+        {
+            if (!particles.isPlaying)
+            {
+                particles.Play();
+            }
+        }
+        else if (particles.isPlaying)
+        {
+            particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+        }
     }
 
     private static void CreateIrrigationHose(Transform parent, Vector3 center, Material material)
@@ -10809,9 +11344,36 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private static void AttachImportedVillagerVisual(VillagerRig villager, string resourceName, float worldHeight, float yaw = 0f)
     {
         if (villager == null || villager.Root == null) return;
+        Transform importedModel = CreateImportedHuman(villager.Root, resourceName, worldHeight, yaw);
+        if (importedModel == null)
+        {
+            foreach (Renderer renderer in villager.Root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (renderer != null) renderer.enabled = true;
+            }
+            Debug.LogWarning("Could not load character model Characters/" + resourceName + "; keeping the stylized fallback.");
+            return;
+        }
+
+        villager.ImportedModel = importedModel;
+        villager.ImportedBaseLocalPosition = importedModel.localPosition;
+        villager.ImportedLeftArm = FindSkeletonBone(importedModel, "leftarm", "leftupperarm", "leftshoulder");
+        villager.ImportedRightArm = FindSkeletonBone(importedModel, "rightarm", "rightupperarm", "rightshoulder");
+        villager.ImportedLeftLeg = FindSkeletonBone(importedModel, "leftupleg", "leftthigh", "leftleg");
+        villager.ImportedRightLeg = FindSkeletonBone(importedModel, "rightupleg", "rightthigh", "rightleg");
+        if (villager.ImportedLeftArm != null) villager.ImportedLeftArmRest = villager.ImportedLeftArm.localRotation;
+        if (villager.ImportedRightArm != null) villager.ImportedRightArmRest = villager.ImportedRightArm.localRotation;
+        if (villager.ImportedLeftLeg != null) villager.ImportedLeftLegRest = villager.ImportedLeftLeg.localRotation;
+        if (villager.ImportedRightLeg != null) villager.ImportedRightLegRest = villager.ImportedRightLeg.localRotation;
+
         foreach (Renderer renderer in villager.Root.GetComponentsInChildren<Renderer>(true))
         {
-            if (renderer != null) renderer.enabled = true;
+            if (renderer != null
+                && renderer.transform != importedModel
+                && !renderer.transform.IsChildOf(importedModel))
+            {
+                renderer.enabled = false;
+            }
         }
     }
 

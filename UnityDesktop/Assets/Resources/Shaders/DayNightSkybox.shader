@@ -15,6 +15,7 @@ Shader "JourneyOfDust/DayNightSkybox"
         _SkyTexture ("Sky Photo", 2D) = "black" {}
         _SkyExposure ("Photo Exposure", Range(0, 4)) = 0.9
         _SkyPhotoBlend ("Photo Blend", Range(0, 1)) = 0
+        _OvercastStrength ("Overcast Strength", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -41,6 +42,7 @@ Shader "JourneyOfDust/DayNightSkybox"
             sampler2D _SkyTexture;
             float _SkyExposure;
             float _SkyPhotoBlend;
+            float _OvercastStrength;
 
             struct appdata
             {
@@ -97,10 +99,14 @@ Shader "JourneyOfDust/DayNightSkybox"
                     float n2 = sin(cloudUv.x * 3.1 - cloudUv.y * 2.2 + 1.3) * 0.5 + 0.5;
                     float n3 = sin(cloudUv.x * 5.7 + cloudUv.y * 4.1 + 2.7) * 0.5 + 0.5;
                     float cloud = smoothstep(0.58, 0.95, n1 * 0.55 + n2 * 0.3 + n3 * 0.15);
+                    float overcastCloud = smoothstep(0.34, 0.78, n1 * 0.42 + n2 * 0.34 + n3 * 0.24);
+                    cloud = max(cloud, overcastCloud * _OvercastStrength);
                     float band = saturate(dir.y * 2.6) * saturate(1.15 - dir.y * 1.25);
                     float day = 1.0 - saturate(_Stars);
                     fixed3 cloudColor = lerp(_SkyHorizon.rgb, fixed3(1.0, 1.0, 0.98), 0.45) * 1.02;
-                    col = lerp(col, cloudColor, cloud * band * 0.42 * day);
+                    cloudColor = lerp(cloudColor, fixed3(0.36, 0.43, 0.5), _OvercastStrength * 0.68);
+                    col = lerp(col, cloudColor, cloud * band * lerp(0.42, 0.88, _OvercastStrength) * day);
+                    col = lerp(col, fixed3(0.43, 0.5, 0.56), _OvercastStrength * 0.22 * day);
                 }
 
                 float3 sunDir = normalize(_SunDir.xyz);

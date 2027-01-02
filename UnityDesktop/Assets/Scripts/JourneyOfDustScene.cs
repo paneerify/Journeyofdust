@@ -47,7 +47,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     {
         "Enter the Souq through the road-facing doorway",
         "Pick up seeds (E or tap)",
-        "Back on farm, tap soil to plant",
+        "Choose protections, get the can, then select a seed and plant",
         "Tap water to water crops",
         "Survive events and feed family"
     };
@@ -334,6 +334,9 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     private bool souqCashierDone;
     private Transform objectiveMarker;
     private Material objectiveMarkerMaterial;
+    private TextMesh[] exhibitionWorldSigns = Array.Empty<TextMesh>();
+    private bool manualProtectionChoiceComplete;
+    private bool manualRouteSelected;
     private Vector3 objectiveFocusPoint;
     private float objectiveFocusUntil;
     private static Texture2D vignetteTexture;
@@ -791,6 +794,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         UpdateTutorial();
         UpdateObjectiveMarker();
         UpdateVillageLife();
+        KeepChiefClearOfFarmer();
     }
 
     private void SetMenuPaused(bool pause)
@@ -1928,6 +1932,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         }
 
         inventory[emptySlot] = pickup.Type;
+        if (!exhibitionKitUsed) manualRouteSelected = true;
         pickup.Taken = true;
         selectedInventorySlot = emptySlot < 5 ? emptySlot : selectedInventorySlot;
         if (IsSeedItem(pickup.Type))
@@ -1938,7 +1943,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         if (!cropInfoAvailable && HasCollectedSeedPacket() && HasCollected(FarmItemType.WateringCan))
         {
             cropInfoAvailable = true;
-            cropInfoOpen = true;
+            cropInfoOpen = false;
         }
         UpdateHeldItem();
         PlaySfx("collect");
@@ -1997,8 +2002,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     private int GetObjectiveStage()
     {
         if (!hasExitedCar) return 0;
-        if (!foundPlot) return 1;
-        if (!suppliesObjectiveCompleted) return 2;
+        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return 1;
+        if (!foundPlot || !HasCollected(FarmItemType.WateringCan)) return 2;
         if (growingCrops.Count == 0 && !playerWon) return 3;
         if (exhibitionCompletedEvents < 4) return 4;
         if (exhibitionCompletedEvents < ExhibitionEvents.Length) return 5;
@@ -2010,8 +2015,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         switch (stage)
         {
             case 0: return "Get out of the car";
-            case 1: return "Find the farm plot";
-            case 2: return "Collect seed + can";
+            case 1: return "Select a seed";
+            case 2: return "Find farm + collect can";
             case 3: return "Plant seeds";
             case 4: return "Face events 1-4";
             case 5: return "Face events 5-8";
@@ -2440,29 +2445,64 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     private void PlaceChiefForEvent()
     {
         if (villageChief == null || villageChief.Root == null || sceneCamera == null) return;
+        if (vehicleMode != VehicleMode.OnFoot || insideHome || farmer == null || farmer.Root == null) return;
+        Vector3 center = farmer.Root.position;
+        Vector3 forward = sceneCamera.transform.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+        forward.Normalize();
+        if (!TryFindChiefStand(center, forward, 3.4f, out Vector3 spot)) return;
         if (!chiefEventPlaced)
         {
             chiefHomeLocalPosition = villageChief.Root.localPosition;
             chiefEventPlaced = true;
         }
-        Transform focus = vehicleMode == VehicleMode.Driving && vehicle != null
-            ? vehicle
-            : farmer != null && farmer.Root != null ? farmer.Root : sceneCamera.transform;
-        Vector3 center = focus.position;
-        Vector3 forward = sceneCamera.transform.forward;
-        forward.y = 0f;
-        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
-        forward.Normalize();
-        Vector3 spot = center + forward * 4.5f + sceneCamera.transform.right * 3.0f;
-        Transform world = transform.Find(GeneratedRootName);
-        Vector3 local = world != null ? world.InverseTransformPoint(new Vector3(spot.x, GetTerrainHeight(spot.x, spot.z), spot.z)) : spot;
-        villageChief.Root.localPosition = local;
-        Vector3 look = center - spot;
-        look.y = 0f;
-        if (look.sqrMagnitude > 0.01f)
+        villageChief.Root.position = spot;
+        FaceChiefToward(center);
+    }
+
+    private bool TryFindChiefStand(Vector3 center, Vector3 forward, float radius, out Vector3 spot)
+    {
+        // Prefer an off-center speaking position, never spawn inside furniture or a wall.
+        foreach (float angle in new float[] { 58f, -58f, 105f, -105f, 150f, -150f })
         {
-            Quaternion rot = Quaternion.LookRotation(look.normalized, Vector3.up);
-            villageChief.Root.localRotation = world != null ? Quaternion.Inverse(world.rotation) * rot : rot;
+            Vector3 candidate = center + Quaternion.Euler(0f, angle, 0f) * forward * radius;
+            candidate.y = GetTerrainHeight(candidate.x, candidate.z) + 0.03f;
+            // Souq floor is raised; stand on top instead of intersecting its collider.
+            if (Physics.Raycast(candidate + Vector3.up * 1.5f, Vector3.down, out RaycastHit floor, 1.8f, ~0, QueryTriggerInteraction.Ignore)
+                && (floor.collider.name.Contains("floor") || floor.collider.name == "Rolling desert terrain" || floor.collider.name == "Desert road"))
+                candidate.y = Mathf.Max(candidate.y, floor.point.y + 0.03f);
+            bool blocked = false;
+            foreach (Collider hit in Physics.OverlapCapsule(candidate + Vector3.up * .48f, candidate + Vector3.up * 1.35f, .42f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit == null || hit.transform.IsChildOf(villageChief.Root) || hit.name == "Rolling desert terrain") continue;
+                blocked = true; break;
+            }
+            if (!blocked) { spot = candidate; return true; }
+        }
+        spot = Vector3.zero;
+        return false;
+    }
+
+    private void FaceChiefToward(Vector3 center)
+    {
+        Vector3 look = center - villageChief.Root.position;
+        look.y = 0f;
+        if (look.sqrMagnitude > 0.01f) villageChief.Root.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
+    }
+
+    private void KeepChiefClearOfFarmer()
+    {
+        if (vehicleMode != VehicleMode.OnFoot || villageChief == null || villageChief.Root == null || farmer == null || farmer.Root == null) return;
+        Vector3 center = farmer.Root.position;
+        Vector3 away = villageChief.Root.position - center;
+        away.y = 0f;
+        if (away.sqrMagnitude >= 1.25f * 1.25f) return;
+        if (away.sqrMagnitude < 0.001f) away = farmer.Root.right;
+        if (TryFindChiefStand(center, away.normalized, 2.3f, out Vector3 spot))
+        {
+            villageChief.Root.position = spot;
+            FaceChiefToward(center);
         }
     }
 
@@ -3128,6 +3168,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         {
             sceneCamera.transform.position = followTarget.position + Vector3.up * 1.67f;
             sceneCamera.transform.rotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
+            UpdateExhibitionSignFaces();
             return;
         }
 
@@ -3146,6 +3187,25 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
             ref cameraVelocity,
             0.3f);
         sceneCamera.transform.LookAt(focus);
+        UpdateExhibitionSignFaces();
+    }
+
+    private void UpdateExhibitionSignFaces()
+    {
+        foreach (TextMesh sign in exhibitionWorldSigns)
+        {
+            if (sign == null) continue;
+            Vector3 towardCamera = sceneCamera.transform.position - sign.transform.position;
+            bool floating = sign.name == "Village chief name tag" || sign.name == "Family waiting label";
+            if (floating)
+            {
+                towardCamera.y = 0f;
+                if (towardCamera.sqrMagnitude > 0.01f)
+                    sign.transform.rotation = Quaternion.LookRotation(-towardCamera.normalized, Vector3.up);
+            }
+            MeshRenderer renderer = sign.GetComponent<MeshRenderer>();
+            if (renderer != null) renderer.enabled = Vector3.Dot(-sign.transform.forward, towardCamera) > 0.01f;
+        }
     }
 
     private static void DrawLabelWithShadow(Rect rect, string text, GUIStyle style, GUIStyle shadowStyle)
@@ -3494,7 +3554,9 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
                 objectiveX = 12f;
                 objectiveWidth = Mathf.Max(104f, Mathf.Min(220f, Screen.width - 214f));
             }
-            string objectiveText = (showingObjectiveCompletion ? "NEXT: " : "OBJECTIVE: ") + GetCurrentObjectiveText();
+            string navigation = GetObjectiveNavigationText();
+            string objectiveDetails = GetCurrentObjectiveText() + (string.IsNullOrEmpty(navigation) ? "" : "\n" + navigation);
+            string objectiveText = (showingObjectiveCompletion ? "NEXT: " : "OBJECTIVE: ") + objectiveDetails;
             float textWidth = Mathf.Max(40f, objectiveWidth - 20f);
             float textHeight = objectiveHudStyle.CalcHeight(new GUIContent(objectiveText), textWidth);
             objectiveHeight = Mathf.Max(76f, textHeight + (showingObjectiveCompletion ? 42f : 20f));
@@ -3515,7 +3577,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
                 DrawLabelWithShadow(new Rect(objective.x + 38f, objective.y + 4f, objective.width - 46f, 28f),
                     "DONE!", objectiveHudStyle, objectiveShadowStyle);
                 GUI.color = previousGuiColor;
-                string nextObjective = GetCurrentObjectiveText();
+                string nextObjective = objectiveDetails;
                 Rect nextRect = new Rect(objective.x, objective.y + 32f, objective.width, objective.height - 34f);
                 DrawLabelWithShadow(new Rect(nextRect.x + 10f, nextRect.y + 2f, nextRect.width - 20f, nextRect.height - 4f),
                     "NEXT: " + nextObjective, objectiveHudStyle, objectiveShadowStyle);
@@ -3524,7 +3586,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
             {
                 GUI.Box(objective, GUIContent.none, panelStyle);
                 DrawLabelWithShadow(new Rect(objective.x + 10f, objective.y + 8f, objective.width - 20f, objective.height - 12f),
-                    "OBJECTIVE: " + GetCurrentObjectiveText(), objectiveHudStyle, objectiveShadowStyle);
+                    "OBJECTIVE: " + objectiveDetails, objectiveHudStyle, objectiveShadowStyle);
             }
             GUI.color = previousGuiColor;
         }
@@ -3547,19 +3609,6 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         bool eventMessageVisible = activeEvent != WeatherEvent.None
             || (!string.IsNullOrEmpty(warningText) && Time.time < warningUntil)
             || (!string.IsNullOrEmpty(eventFooterText) && Time.time < eventFooterUntil);
-        if (vehicleMode == VehicleMode.OnFoot && cropInfoAvailable && !cropInfoOpen && wifeDialogueLine < 0
-            && !chiefDialogueVisible && !eventMessageVisible && !notificationVisible && Screen.height >= 520f && growingCrops.Count == 0 && !exhibitionKitUsed)
-        {
-            float meterWidth = Mathf.Min(192f, Screen.width * 0.5f - 4f);
-            float leftAreaWidth = Screen.width - meterWidth - 32f;
-            float infoWidth = Mathf.Clamp(leftAreaWidth - 24f, 104f, 160f);
-            Rect infoButton = new Rect(12f, 102f, infoWidth, 46f);
-            if (GUI.Button(infoButton, "[SEED] INFO", inventorySlotStyle))
-            {
-                cropInfoOpen = true;
-            }
-        }
-
         if (cropInfoOpen)
         {
             DrawCropInfoMenu();
@@ -3720,9 +3769,10 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     {
         if (!hasExitedCar) return "Get out of the car";
         if (playerWon) return "Family fed. Nice work!";
-        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return exhibitionCompletedEvents > 0 || activeEvent != WeatherEvent.None ? "Crop lost — return to farm for recovery" : "Go to the Souq and pick seeds";
-        if (!HasCollected(FarmItemType.WateringCan)) return "Collect the watering can";
-        if (growingCrops.Count == 0 && !playerWon) return "Back on farm, plant a seed";
+        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return exhibitionCompletedEvents > 0 || activeEvent != WeatherEvent.None ? "Crop lost — recover at the farm" : IsNearSouq() ? "Approach a seed tray; press E or tap to collect" : "Follow the road to the Souq";
+        if (growingCrops.Count == 0 && !exhibitionKitUsed && !manualProtectionChoiceComplete && IsNearSouq()) return "Choose optional BIO TECH protections, then head to farm";
+        if (!HasCollected(FarmItemType.WateringCan)) return "Return to farm and collect the watering can";
+        if (growingCrops.Count == 0 && !playerWon) return "Select your seed in the bag, then tap the soil";
         if (!exhibitionManualWater && !playerWon) return "Tap water to water crops";
         if (exhibitionCompletedEvents < ExhibitionEvents.Length) return activeEvent != WeatherEvent.None ? GetEventDisplayName(activeEvent) + " (event " + activeEventNumber + "/8)" : "Prepare for event " + (exhibitionCompletedEvents + 1) + "/8";
         if (!playerWon) return "Harvest for your family";
@@ -3771,58 +3821,79 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         }
     }
 
+    private string objectiveWaypointLabel;
     private bool GetObjectiveMarkerTarget(out Vector3 target)
     {
         target = Vector3.zero;
-        if (!hasExitedCar || farmer == null || farmer.Root == null || playerWon) return false;
-        if (growingCrops.Count == 0 && !HasCollectedSeedPacket())
+        objectiveWaypointLabel = "";
+        if (!hasExitedCar || farmer == null || farmer.Root == null || playerWon || vehicleMode != VehicleMode.OnFoot) return false;
+        Vector3 position = farmer.Root.position;
+        bool inside = IsNearSouq();
+        bool needsSeed = growingCrops.Count == 0 && !HasCollectedSeedPacket();
+        bool needsProtections = growingCrops.Count == 0 && !exhibitionKitUsed && !manualProtectionChoiceComplete && HasCollectedSeedPacket() && inside;
+        float x, z;
+        if (needsSeed && (exhibitionCompletedEvents > 0 || activeEvent != WeatherEvent.None))
         {
-            // Point at the souq entrance until the player is inside, then at the seed trays.
-            bool inside = IsNearSouq();
-            Vector3 position = farmer.Root.position;
-            // Approach along the roadside first; the only road-facing opening is at center Z.
-            bool alignedWithDoor = Mathf.Abs(position.z - SouqCenterZ) < 2.2f;
-            Vector3 point = inside
-                ? new Vector3(SouqCenterX, 0f, SouqCenterZ - 16.3f)
-                : new Vector3(SouqCenterX + (alignedWithDoor ? 7.2f : 11.1f), 0f, SouqCenterZ);
-            point.y = GetTerrainHeight(point.x, point.z) + 0.09f;
-            target = point;
-            return true;
+            x = 24f; z = 99f; objectiveWaypointLabel = "Recovery plot";
         }
-
-        if (!HasCollected(FarmItemType.WateringCan))
+        else if (needsSeed || needsProtections)
         {
-            target = new Vector3(34f, GetTerrainHeight(34f, 92.8f) + 0.09f, 92.8f);
-            return true;
-        }
-        if (growingCrops.Count == 0 && !playerWon)
-        {
-            target = new Vector3(24f, GetTerrainHeight(24f, 99f) + 0.09f, 99f);
-            return true;
-        }
-
-        GrowingCrop focus = null;
-        if (!exhibitionManualWater)
-        {
-            foreach (GrowingCrop crop in growingCrops)
+            if (!inside)
             {
-                if (crop.Growth < 1f) { focus = crop; break; }
+                x = SouqCenterX + (Mathf.Abs(position.z - SouqCenterZ) < 2.2f ? 6.5f : 11.1f);
+                z = SouqCenterZ;
+                objectiveWaypointLabel = "Souq entrance";
+            }
+            else
+            {
+                x = SouqCenterX;
+                z = SouqCenterZ + (needsSeed ? -14.4f : 11.6f);
+                objectiveWaypointLabel = needsSeed ? "Seed selection" : "Optional protections";
             }
         }
-        if (focus == null)
+        else if (inside || (Mathf.Abs(position.z - SouqCenterZ) < 19.5f && position.x < SouqCenterX + 10.8f))
         {
-            foreach (GrowingCrop crop in growingCrops)
+            x = Mathf.Abs(position.z - SouqCenterZ) > 2f ? SouqCenterX + 5f : SouqCenterX + 11.5f;
+            z = SouqCenterZ;
+            objectiveWaypointLabel = "Souq exit";
+        }
+        else if (growingCrops.Count == 0)
+        {
+            // Return along the road, then turn toward the farm; do not direct through shops.
+            bool needsCan = !HasCollected(FarmItemType.WateringCan);
+            if (position.x < 9f && Mathf.Abs(position.z - 99f) > 4f)
             {
-                if (crop.Growth >= 1f) { focus = crop; break; }
+                x = 3f; z = 99f; objectiveWaypointLabel = "Farm road";
+            }
+            else
+            {
+                x = needsCan ? 34f : 24f;
+                z = needsCan ? 92.8f : 99f;
+                objectiveWaypointLabel = needsCan ? "Watering can" : "Planting plot";
             }
         }
-        if (focus != null)
+        else
         {
-            target = new Vector3(focus.Position.x, GetTerrainHeight(focus.Position.x, focus.Position.z) + 0.09f, focus.Position.z);
-            return true;
+            GrowingCrop focus = growingCrops[0];
+            if (exhibitionManualWater && focus.Growth < 1f && HorizontalDistance(position, focus.Position) < 5f) return false;
+            x = focus.Position.x; z = focus.Position.z;
+            objectiveWaypointLabel = focus.Growth >= 1f ? "Harvest" : "Your crop";
         }
+        target = new Vector3(x, GetTerrainHeight(x, z) + 0.08f, z);
+        return true;
+    }
 
-        return false;
+    private string GetObjectiveNavigationText()
+    {
+        if (!GetObjectiveMarkerTarget(out Vector3 target) || sceneCamera == null) return "";
+        Vector3 delta = target - farmer.Root.position;
+        delta.y = 0f;
+        float distance = delta.magnitude;
+        if (distance < 2.5f) return objectiveWaypointLabel + " • here";
+        Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, sceneCamera.transform.eulerAngles.y, 0f)) * delta;
+        float angle = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+        string direction = Mathf.Abs(angle) <= 35f ? "ahead" : Mathf.Abs(angle) >= 145f ? "behind" : angle < 0f ? "left" : "right";
+        return objectiveWaypointLabel + " • " + direction + " • " + Mathf.CeilToInt(distance) + " m";
     }
 
     private void EnsureObjectiveMarker()
@@ -3830,16 +3901,16 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         if (objectiveMarker != null) return;
         Transform world = transform.Find(GeneratedRootName);
         if (world == null) return;
-        objectiveMarkerMaterial = new Material(LoadMaterial("Headlight"))
+        objectiveMarkerMaterial = new Material(LoadMaterial("RobeTeal"))
         {
-            name = "Objective golden marker",
-            color = new Color(1f, 0.78f, 0.28f)
+            name = "Subtle objective pointer",
+            color = new Color(0.16f, 0.78f, 0.70f)
         };
         objectiveMarker = new GameObject("Objective marker").transform;
         objectiveMarker.SetParent(world, false);
-        CreateShape("Objective marker ring", objectiveMarker, objectiveMarkerMaterial, PrimitiveType.Cylinder, new Vector3(0f, 0.08f, 0f), new Vector3(1.8f, 0.03f, 1.8f));
-        CreateShape("Objective marker beam", objectiveMarker, objectiveMarkerMaterial, PrimitiveType.Cylinder, new Vector3(0f, 1.3f, 0f), new Vector3(0.1f, 1.3f, 0.1f));
-        CreateShape("Objective marker arrow", objectiveMarker, objectiveMarkerMaterial, PrimitiveType.Cube, new Vector3(0f, 2.6f, 0f), new Vector3(0.34f, 0.34f, 0.34f), new Vector3(0f, 45f, 45f));
+        // A compact floating diamond, no opaque disc, pillar or bloom.
+        CreateShape("Objective marker arrow", objectiveMarker, objectiveMarkerMaterial, PrimitiveType.Cube,
+            new Vector3(0f, 1.15f, 0f), new Vector3(0.22f, 0.22f, 0.22f), new Vector3(0f, 45f, 45f));
         foreach (Collider collider in objectiveMarker.GetComponentsInChildren<Collider>(true))
         {
             collider.enabled = false;
@@ -3858,13 +3929,10 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         if (objectiveMarker == null) return;
         objectiveMarker.gameObject.SetActive(true);
         objectiveMarker.position = target;
-        float pulse = 1f + Mathf.Sin(Time.time * 4f) * 0.08f;
-        Transform ring = objectiveMarker.Find("Objective marker ring");
-        if (ring != null) ring.localScale = new Vector3(1.8f * pulse, 0.03f, 1.8f * pulse);
         Transform arrow = objectiveMarker.Find("Objective marker arrow");
         if (arrow != null)
         {
-            arrow.localPosition = new Vector3(0f, 2.6f + Mathf.Sin(Time.time * 3f) * 0.2f, 0f);
+            arrow.localPosition = new Vector3(0f, 1.15f + Mathf.Sin(Time.time * 2f) * 0.10f, 0f);
             arrow.Rotate(Vector3.up, 90f * Time.deltaTime, Space.World);
         }
     }
@@ -4200,9 +4268,10 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     {
         if (!hasExitedCar) return "Get out of the car first. Then walk to the Souq.";
         if (playerWon) return "Your family is fed. Nice work.";
-        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return "Walk to the glowing Souq marker and tap the seeds you want.";
+        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return "Follow the Souq entrance and seed selection hints. Walk near a seed packet and press E or tap to collect.";
+        if (growingCrops.Count == 0 && !exhibitionKitUsed && !manualProtectionChoiceComplete && IsNearSouq()) return "Visit the BIO TECH aisle for optional protections, then choose HEAD TO FARM.";
         if (!HasCollected(FarmItemType.WateringCan)) return "Pick up the watering can beside the east farm plot.";
-        if (growingCrops.Count == 0) return "The farm is on the right side of the road past the Souq, marked HAIMA FARM. Select a seed and tap the soil.";
+        if (growingCrops.Count == 0) return "Leave via the Souq entrance and return along the road to HAIMA FARM. Select a seed and tap the soil.";
         if (!hasWateredAnyCrop) return "Select the watering can and tap your crop to water it.";
         if (!playerWon) return "Survive the events, then harvest your crop to feed your family.";
         return "Your family is fed. Nice work.";
@@ -4850,6 +4919,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         souqCashierDone = false;
         objectiveMarker = null;
         objectiveMarkerMaterial = null;
+        manualProtectionChoiceComplete = manualRouteSelected = false;
         objectiveFocusUntil = 0f;
         ResetFarmKitSelection();
         cropInfoOpen = false;
@@ -5053,6 +5123,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         CreateHeldItemModels(robeCream, robeRust, robeTeal, robeBlue, warmMetal, fruitRed, dark, glass, palmLeaf, roof);
         farmer.Root.gameObject.SetActive(false);
         sceneCamera = CreateCamera(world);
+        exhibitionWorldSigns = world.GetComponentsInChildren<TextMesh>(true);
         ApplyGraphicsQuality();
         cameraYaw = vehicle.eulerAngles.y;
         targetCameraYaw = cameraYaw;
@@ -5076,6 +5147,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         vehicle = vehicleTransform;
         Camera mainCamera = Camera.main;
         sceneCamera = mainCamera != null ? mainCamera : world.GetComponentInChildren<Camera>();
+        exhibitionWorldSigns = world.GetComponentsInChildren<TextMesh>(true);
     }
 
     private void SetupLighting(Transform parent)
@@ -6067,10 +6139,11 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
             rust, cream, skin, eyes, eyeWhite, cheeks, false, false, true, 2.4f, 0f);
         AttachImportedVillagerVisual(villageChief, "realistic-old-man", 1.72f);
         villagers.Add(villageChief);
-        float chiefGround = GetTerrainHeight(5.4f, 82.5f);
-        CreateSignText(parent, "Village chief name tag", "VILLAGE CHIEF", new Vector3(5.4f, chiefGround + 2.25f, 82.5f), 40, 0.13f);
-        Transform chiefStaff = CreateShape("Village chief staff", parent, wood, PrimitiveType.Cylinder, new Vector3(6.0f, chiefGround + 0.85f, 82.5f), new Vector3(0.07f, 0.95f, 0.07f));
+        CreateSignText(villageChief.Root, "Village chief name tag", "VILLAGE CHIEF", new Vector3(0f, 2.22f, 0f), 40, 0.10f);
+        Transform chiefStaff = CreateShape("Village chief staff", villageChief.Root, wood, PrimitiveType.Cylinder, new Vector3(0.6f, 0.85f, 0f), new Vector3(0.07f, 0.95f, 0.07f));
         CreateShape("Village chief staff head", chiefStaff, cream, PrimitiveType.Sphere, new Vector3(0f, 1.05f, 0f), new Vector3(0.2f, 0.16f, 0.2f));
+        // The chief is a dialogue NPC. Avoid solid staff/limb collision that traps the player.
+        foreach (Collider collider in villageChief.Root.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         float seedTrayZ = SouqCenterZ - 16.3f;
         CreateSeedPickup(parent, "Wheat Seeds", FarmItemType.WheatSeeds, new Vector3(SouqCenterX - 6.4f, 0f, seedTrayZ), wood, cream, fruitYellow);
         CreateSeedPickup(parent, "Barley Seeds", FarmItemType.BarleySeeds, new Vector3(SouqCenterX - 3.2f, 0f, seedTrayZ), wood, cream, fruitGreen);
@@ -6327,13 +6400,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         }
 
         CreateBox("Souq entrance signboard", souq, sign, new Vector3(9.18f, 3.78f, 0f), new Vector3(0.18f, 0.72f, 6.2f));
-        CreateSignText(souq, "Omani souq sign", "SOUQ AL-BALAD", new Vector3(9.29f, 3.78f, 0f), 42, 0.12f);
-        Transform souqSignLettering = souq.Find("Omani souq sign");
-        if (souqSignLettering != null)
-        {
-            souqSignLettering.localRotation = Quaternion.Euler(0f, 90f, 0f);
-        }
-        souq.Find("Omani souq sign").localRotation = Quaternion.Euler(0f, 90f, 0f);
+        CreateSignText(souq, "Omani souq sign", "SOUQ AL-BALAD", new Vector3(9.29f, 3.78f, 0f), 42, 0.12f, -90f);
         CreateBox("Souq central ridge beam", souq, wood, new Vector3(0f, 6.05f, 0f), new Vector3(0.45f, 0.42f, 42f));
 
         for (int panel = 0; panel < 8; panel++)
@@ -7114,7 +7181,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         }
 
         string textName = $"{objectName} lettering";
-        CreateSignText(signRoot, textName, title, new Vector3(0f, centerY, frontZ + towardCenter * 0.01f), 68, 0.12f);
+        CreateSignText(signRoot, textName, title, new Vector3(0f, centerY, frontZ + towardCenter * 0.01f), 68, 0.12f, northWall ? 0f : 180f);
     }
 
     private void CreateWateringCanPickup(Transform parent, Vector3 position, Material wood, Material warmMetal, Material dark)
@@ -7150,6 +7217,9 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         CreateBox("Farm sign board", post, sign, new Vector3(0f, 3.3f, -0.02f), new Vector3(2.9f, 1.3f, 0.14f));
         CreateSignText(post, "Farm sign title", "HAIMA FARM", new Vector3(0f, 3.52f, -0.12f), 42, 0.1f);
         CreateSignText(post, "Farm sign direction", ">>>", new Vector3(0f, 3.0f, -0.12f), 40, 0.11f);
+        CreateBox("Farm rear sign panel", post, sign, new Vector3(0f, 3.3f, 0.12f), new Vector3(2.9f, 1.3f, 0.06f));
+        CreateSignText(post, "Farm sign rear title", "HAIMA FARM", new Vector3(0f, 3.52f, 0.16f), 42, 0.1f, 180f);
+        CreateSignText(post, "Farm sign rear direction", "<<<", new Vector3(0f, 3.0f, 0.16f), 40, 0.11f, 180f);
     }
 
     private void CreateSouqCashier(Transform parent, Material wood, Material cream, Material sign, Material metal)
@@ -7578,9 +7648,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         }
         CreateBox("Local growers plot sign", plot, wood, new Vector3(center.x, signGround + 0.82f, center.z - 5.15f), new Vector3(2.4f, 0.9f, 0.14f));
         CreateSignText(plot, "Local growers sign text", "HAIMA FARM", new Vector3(center.x, signGround + 0.83f, center.z - 5.24f), 26, 0.085f);
-        CreateSignText(plot, "Local growers back sign text", "HAIMA FARM", new Vector3(center.x, signGround + 0.83f, center.z - 5.06f), 26, 0.085f);
-        Transform backText = plot.Find("Local growers back sign text");
-        if (backText != null) backText.localRotation = Quaternion.identity;
+        CreateSignText(plot, "Local growers back sign text", "HAIMA FARM", new Vector3(center.x, signGround + 0.83f, center.z - 5.06f), 26, 0.085f, 180f);
 
         // Tall banner pole so the farm is easy to spot from the road.
         float poleX = center.x + 4.7f;
@@ -8514,7 +8582,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         string content,
         Vector3 position,
         int fontSize,
-        float characterSize)
+        float characterSize,
+        float facingYaw = 0f)
     {
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (font == null)
@@ -8525,8 +8594,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         GameObject textObject = new GameObject(objectName);
         textObject.transform.SetParent(parent, false);
         textObject.transform.localPosition = position;
-        textObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-        textObject.transform.localScale = new Vector3(-1f, 1f, 1f);
+        textObject.transform.localRotation = Quaternion.Euler(0f, facingYaw, 0f);
+        textObject.transform.localScale = Vector3.one;
         TextMesh text = textObject.AddComponent<TextMesh>();
         text.font = font;
         text.text = content;

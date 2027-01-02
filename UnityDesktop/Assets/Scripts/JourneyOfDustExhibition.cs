@@ -85,7 +85,7 @@ public sealed partial class JourneyOfDustScene
         }
 
         // Give first-time visitors a guided escape from the exploration phase.
-        if (elapsed >= 45f && elapsed < 65f && !exhibitionKitPrompted && !exhibitionKitUsed && growingCrops.Count == 0 && !HasCollectedSeedPacket())
+        if (elapsed >= 45f && elapsed < 65f && !exhibitionKitPrompted && !manualRouteSelected && !exhibitionKitUsed && growingCrops.Count == 0 && !HasCollectedSeedPacket())
         {
             exhibitionKitPrompted = true;
             CloseExhibitionMenus();
@@ -344,6 +344,23 @@ public sealed partial class JourneyOfDustScene
         else
             GUI.Label(new Rect(rect.x + 8f, rect.y + 24f, rect.width - 16f, 22f),
                 activeEvent == WeatherEvent.None ? "Farm and prepare" : GetEventDisplayName(activeEvent), GUI.skin.label);
+        if (growingCrops.Count == 0 && !exhibitionKitUsed && !manualProtectionChoiceComplete && HasCollectedSeedPacket() && IsNearSouq())
+        {
+            GUI.Label(new Rect(rect.x + 8f, rect.y + 48f, rect.width - 16f, 22f), "Optional: collect protections", GUI.skin.label);
+            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 92f, rect.width - 10f, 34f), "HEAD TO FARM"))
+            {
+                manualProtectionChoiceComplete = true;
+                ShowNotification("Leave through the Souq door and follow the farm road.");
+            }
+        }
+        if (growingCrops.Count == 0 && !exhibitionKitUsed && HasCollectedSeedPacket() && HasCollected(FarmItemType.WateringCan))
+        {
+            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 66f, rect.width - 10f, 22f), "SEED INFORMATION"))
+            {
+                cropInfoOpen = true;
+                return;
+            }
+        }
         GrowingCrop near = ExhibitionNearbyCrop();
         GrowingCrop statusCrop = near ?? (growingCrops.Count > 0 ? growingCrops[0] : null);
         if (statusCrop != null)
@@ -487,7 +504,7 @@ public sealed partial class JourneyOfDustScene
             }
         }
         GUI.Label(new Rect(panel.x + 16, panel.y + 495, 548, 32), biotechValidationMessage ?? (count + "/3 protections. Seed traits are simulated; no crop is immune."), GUI.skin.label);
-        if (GUI.Button(new Rect(panel.x + 14, panel.y + 540, 150, 44), "KEEP EXPLORING")) exhibitionKitOpen = false;
+        if (GUI.Button(new Rect(panel.x + 14, panel.y + 540, 150, 44), "KEEP EXPLORING")) { manualRouteSelected = true; exhibitionKitOpen = false; }
         if (GUI.Button(new Rect(panel.x + 176, panel.y + 540, 390, 44), "TAKE KIT AND GO TO FARM")) ApplyExhibitionKit();
         GUI.matrix = old;
     }
@@ -541,6 +558,35 @@ public sealed partial class JourneyOfDustScene
     public void ValidateExhibitionGameplayForCI()
     {
         RequireExhibition(exhibitionResults.Count == 0 && growingCrops.Count == 0, "fixture starts clean");
+        // Verify the manual path through actual doorway and both market aisles.
+        WalkToExhibitionFarm();
+        MoveExhibitionFixture(new Vector3(SouqCenterX + 11.2f, 0f, SouqCenterZ - 7f));
+        RequireExhibition(GetObjectiveMarkerTarget(out Vector3 door) && objectiveWaypointLabel == "Souq entrance"
+            && Mathf.Abs(door.z - SouqCenterZ) < .01f, "manual route guides to door before crossing wall");
+        MoveExhibitionFixture(new Vector3(SouqCenterX, 0f, SouqCenterZ));
+        RequireExhibition(GetObjectiveMarkerTarget(out Vector3 seedAisle) && seedAisle.z < SouqCenterZ
+            && objectiveWaypointLabel == "Seed selection", "manual route leads toward seeds");
+        AddExhibitionItem(FarmItemType.BarleySeeds);
+        RequireExhibition(GetObjectiveMarkerTarget(out Vector3 biotechAisle) && biotechAisle.z > SouqCenterZ
+            && objectiveWaypointLabel == "Optional protections", "manual route leads toward optional protections");
+        manualProtectionChoiceComplete = true;
+        RequireExhibition(GetObjectiveMarkerTarget(out Vector3 exit) && Mathf.Abs(exit.z - SouqCenterZ) < .01f
+            && objectiveWaypointLabel == "Souq exit", "manual return leads through doorway");
+        MoveExhibitionFixture(new Vector3(0f, 0f, 120f));
+        RequireExhibition(GetObjectiveMarkerTarget(out Vector3 road) && objectiveWaypointLabel == "Farm road"
+            && Mathf.Abs(road.z - 99f) < .01f, "manual return leads along farm road");
+        RequireExhibition(exhibitionWorldSigns.Length > 10, "world signs cached");
+        foreach (TextMesh sign in exhibitionWorldSigns)
+        {
+            RequireExhibition(sign.transform.localScale == Vector3.one, "sign has no negative scale: " + sign.name);
+            if (sign.name == "Omani souq sign") RequireExhibition(Vector3.Dot(-sign.transform.forward, Vector3.right) > .99f, "Souq sign faces road");
+            if (sign.name == "Local growers back sign text") RequireExhibition(Vector3.Dot(-sign.transform.forward, Vector3.forward) > .99f, "rear farm sign faces opposite direction");
+        }
+        foreach (Collider collider in villageChief.Root.GetComponentsInChildren<Collider>(true))
+            RequireExhibition(!collider.enabled, "chief and staff cannot trap player");
+        Debug.Log("JOURNEY_GAMEPLAY_CI_PASS: doorway route, seeds, optional protections, farm route, positive sign transforms and non-blocking chief.");
+        inventory[System.Array.IndexOf(inventory, FarmItemType.BarleySeeds)] = FarmItemType.None;
+        manualProtectionChoiceComplete = false;
         selectedCropIndex = 0; // barley
         selectedSeedIndex = 2; // heat tolerant
         selectedBiotech[0] = selectedBiotech[1] = selectedBiotech[5] = true;

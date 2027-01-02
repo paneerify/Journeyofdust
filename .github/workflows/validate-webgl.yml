@@ -2,7 +2,7 @@ name: Validate and build Journey of Dust preview
 
 on:
   push:
-    branches: [fix/playability-performance]
+    branches: [fix/playability-performance, fix/exhibition-readiness]
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - run: node tests/exhibition-plan.cjs
 
   unity-preview:
-    if: github.ref == 'refs/heads/fix/playability-performance'
+    if: github.ref == 'refs/heads/fix/playability-performance' || github.ref == 'refs/heads/fix/exhibition-readiness'
     needs: web-startup
     runs-on: ubuntu-latest
     timeout-minutes: 90

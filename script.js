@@ -216,15 +216,16 @@ eventFx.className = "event-fx";
 eventFx.setAttribute("aria-hidden", "true");
 eventFx.innerHTML = `
   <div class="event-fx__tint"></div>
-  <div class="event-fx__sun"></div>
-  <div class="event-fx__shimmer"></div>
   <div class="event-fx__clouds"></div>
-  <div class="event-fx__rainbow"></div>
   <div class="event-fx__ground"></div>
   <div class="event-fx__particles"></div>
-  <div class="event-fx__goat"><span>🐐</span><i></i><i></i><i></i></div>
-  <div class="event-fx__sign">⚠ PUMP BROKEN</div>
 `;
+// Unity draws its HUD inside the canvas. Limit the DOM overlay to a subtle
+// peripheral vignette so weather cannot cover controls or lesson text.
+eventFx.style.setProperty("pointer-events", "none");
+eventFx.style.setProperty("filter", "none", "important");
+eventFx.style.setProperty("mask-image", "radial-gradient(ellipse at center, transparent 0%, transparent 52%, black 100%)");
+eventFx.style.setProperty("mix-blend-mode", "normal");
 unityExperience.appendChild(eventFx);
 const eventFxParticles = eventFx.querySelector(".event-fx__particles");
 let eventFxClearTimer = null;
@@ -232,7 +233,7 @@ let eventFxShakeTimer = null;
 
 function buildEventFxParticles(kind) {
   eventFxParticles.replaceChildren();
-  const counts = { drought: 30, heatwave: 46, sandstorm: 150, rain: 130, dew: 60, salty: 85, pump: 26 };
+  const counts = { drought: 10, heatwave: 12, sandstorm: 40, rain: 44, dew: 16, salty: 20, pump: 8 };
   const count = counts[kind] || 0;
   const fragment = document.createDocumentFragment();
   for (let i = 0; i < count; i += 1) {
@@ -267,10 +268,12 @@ function showEventFx(kind) {
   // Force a style flush so the same visual can replay cleanly.
   void eventFx.offsetWidth;
   eventFx.classList.add("is-active", `is-${kind}`);
+  eventFx.style.setProperty("opacity", "0.16", "important");
 }
 
 function hideEventFx() {
   eventFx.classList.remove("is-active", "is-shaking");
+  eventFx.style.setProperty("opacity", "0", "important");
   eventFxClearTimer = window.setTimeout(() => {
     eventFxClearTimer = null;
     if (!eventFx.classList.contains("is-active")) {
@@ -324,7 +327,7 @@ function finishArrival() {
   embarkButton.querySelector("span").textContent = "Continue journey";
   embarkButton.disabled = false;
   embarkButton.focus({ preventScroll: true });
-  arrivalTimer = window.setTimeout(startGame, 5000);
+  arrivalTimer = window.setTimeout(startGame, 3000);
 }
 embarkButton.addEventListener("click", () => {
   if (introStage === "ready") { startGame(); return; }
@@ -335,7 +338,7 @@ embarkButton.addEventListener("click", () => {
   titleScreen.classList.add("is-cutscene");
   caption.textContent = arrivalMessage;
   announcement.textContent = arrivalMessage;
-  arrivalTimer = window.setTimeout(finishArrival, reduceMotion ? 500 : 10000);
+  arrivalTimer = window.setTimeout(finishArrival, reduceMotion ? 500 : 6000);
 });
 skipIntro.addEventListener("click", startGame);
 

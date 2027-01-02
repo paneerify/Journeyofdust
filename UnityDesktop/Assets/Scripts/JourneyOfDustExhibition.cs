@@ -4,9 +4,9 @@ using UnityEngine;
 // A bounded, visitor-paced session. The village, controls and real farm remain the same.
 public sealed partial class JourneyOfDustScene
 {
-    private const float ExhibitionPrepSeconds = 120f;
-    private const float ExhibitionEventSpacing = 30f;
-    private const float ExhibitionResultsSeconds = 435f;
+    private const float ExhibitionPrepSeconds = 95f;
+    private const float ExhibitionEventSpacing = 33f;
+    private const float ExhibitionResultsSeconds = 420f;
     private static readonly WeatherEvent[] ExhibitionEvents =
     {
         WeatherEvent.Heatwave, WeatherEvent.Sandstorm, WeatherEvent.Drought,
@@ -29,6 +29,7 @@ public sealed partial class JourneyOfDustScene
         public float Before, After;
         public int Losses;
         public bool Missed;
+        public bool Interrupted;
         public string Explanation;
     }
 
@@ -42,6 +43,9 @@ public sealed partial class JourneyOfDustScene
     private float exhibitionHarvestHealth;
     private bool exhibitionManualWater;
     private bool exhibitionAssisted;
+    private bool exhibitionTutorialDismissed;
+    private bool exhibitionKitPrompted;
+    private bool exhibitionHarvestAssisted;
     private bool exhibitionKitOpen;
     private bool exhibitionKitUsed;
     private int exhibitionSeedTrait = -1;
@@ -58,6 +62,7 @@ public sealed partial class JourneyOfDustScene
         exhibitionCompletedEvents = exhibitionCropLosses = exhibitionLossesAtStart = 0;
         exhibitionHealthAtStart = exhibitionHarvestHealth = exhibitionObservedSeconds = 0f;
         exhibitionManualWater = exhibitionAssisted = exhibitionKitOpen = exhibitionKitUsed = false;
+        exhibitionTutorialDismissed = exhibitionKitPrompted = exhibitionHarvestAssisted = false;
         exhibitionSeedTrait = -1;
         exhibitionProtectionAtStart = null;
         exhibitionSummaryScroll = Vector2.zero;
@@ -79,8 +84,18 @@ public sealed partial class JourneyOfDustScene
             UpdateDaySky();
         }
 
+        // Give first-time visitors a guided escape from the exploration phase.
+        if (elapsed >= 45f && elapsed < 65f && !exhibitionKitPrompted && !exhibitionKitUsed && growingCrops.Count == 0 && !HasCollectedSeedPacket())
+        {
+            exhibitionKitPrompted = true;
+            CloseExhibitionMenus();
+            exhibitionKitOpen = true;
+            driveSpeed = throttleInput = steeringInput = 0f;
+        }
         if (activeEvent != WeatherEvent.None)
         {
+            // Event instructions stay visible; other windows are for preparation and breaks.
+            if (helpOpen || controlsOpen || cropInfoOpen || inventoryOpen || tailorOpen || wifeDialogueLine >= 0) CloseExhibitionMenus();
             float slotEnd = ExhibitionPrepSeconds + (activeEventNumber - 1) * ExhibitionEventSpacing + EventDuration;
             if (elapsed >= slotEnd)
             {
@@ -89,7 +104,7 @@ public sealed partial class JourneyOfDustScene
             else
             {
                 float visibleStep = Mathf.Min(Time.unscaledDeltaTime, 0.5f);
-                if (!exhibitionKitOpen && !helpOpen && !controlsOpen && !cropInfoOpen && !inventoryOpen && !tailorOpen && wifeDialogueLine < 0)
+                if (Application.isFocused && !exhibitionKitOpen && !helpOpen && !controlsOpen && !cropInfoOpen && !inventoryOpen && !tailorOpen && wifeDialogueLine < 0)
                     exhibitionObservedSeconds += visibleStep;
                 UpdateActiveEvent(visibleStep);
                 if (chiefEventPlaced && Time.time >= chiefReturnAt) RestoreChief();
@@ -108,14 +123,15 @@ public sealed partial class JourneyOfDustScene
                 {
                     exhibitionResults.Add(new ExhibitionResult
                     {
-                        Event = next, Missed = true,
-                        Explanation = "Not witnessed (the session was interrupted)."
+                        Event = next, Missed = true, Interrupted = true,
+                        Explanation = "The session was interrupted. " + GetEventProtectionHint(next)
                     });
                     exhibitionCompletedEvents++;
                     continue;
                 }
 
                 CloseExhibitionMenus();
+                if (exhibitionCompletedEvents == 0 && growingCrops.Count == 0 && exhibitionKitUsed && !playerWon) ShowNotification("Preparation time ended. We will demonstrate with your chosen kit.");
                 if (growingCrops.Count == 0 && !playerWon)
                     PrepareDemonstrationCrop();
                 StartWeatherEvent(next, exhibitionCompletedEvents + 1);
@@ -125,7 +141,7 @@ public sealed partial class JourneyOfDustScene
             }
         }
 
-        if (elapsed >= ExhibitionResultsSeconds || (playerWon && exhibitionCompletedEvents == ExhibitionEvents.Length && elapsed >= 370f))
+        if (elapsed >= ExhibitionResultsSeconds || (playerWon && exhibitionCompletedEvents == ExhibitionEvents.Length))
         {
             if (activeEvent != WeatherEvent.None) EndWeatherEvent();
             CloseExhibitionMenus();
@@ -161,11 +177,15 @@ public sealed partial class JourneyOfDustScene
         {
             Event = weather, Before = exhibitionHealthAtStart, After = ExhibitionAverageHealth(),
             Losses = exhibitionCropLosses - exhibitionLossesAtStart,
-            Missed = exhibitionObservedSeconds < EventDuration * 0.75f,
-            Explanation = exhibitionObservedSeconds < EventDuration * 0.75f ? "Partly witnessed or interrupted. " + explanation : explanation
+            Missed = exhibitionObservedSeconds <= 0.01f,
+            Interrupted = exhibitionObservedSeconds < EventDuration * 0.75f,
+            Explanation = explanation
         });
         exhibitionCompletedEvents++;
-        ShowChiefBanner(explanation, 6f);
+        float after = ExhibitionAverageHealth();
+        string verdict = exhibitionCropLosses > exhibitionLossesAtStart ? "Crop lost. " :
+            after < exhibitionHealthAtStart - 5f ? "Your crop was stressed. " : "Well done. ";
+        ShowChiefBanner(verdict + explanation, ExhibitionEventSpacing - EventDuration - 0.5f);
         if (growingCrops.Count == 0 && !playerWon && exhibitionCompletedEvents < ExhibitionEvents.Length)
             ShowNotification("The next event will use an assisted replacement crop. The original loss is recorded.");
     }
@@ -239,14 +259,14 @@ public sealed partial class JourneyOfDustScene
         enteringHome = insideHome = false;
         farmer.Root.gameObject.SetActive(true);
         farmerController.enabled = false;
-        Vector3 approach = growingCrops.Count > 0 ? growingCrops[0].Position + Vector3.back * 2.3f : new Vector3(24f, 0f, 96.7f);
+        Vector3 approach = growingCrops.Count > 0 ? growingCrops[0].Position + Vector3.back * 2.3f : new Vector3(22.4f, 0f, 97.2f);
         approach.y = GetTerrainHeight(approach.x, approach.z) + 0.03f;
         farmer.Root.position = approach;
         farmer.Root.rotation = Quaternion.identity;
         farmerController.enabled = true;
         foundPlot = true;
-        tutorialOpen = true;
-        tutorialStep = 2;
+        tutorialOpen = !exhibitionTutorialDismissed && !exhibitionManualWater;
+        tutorialStep = growingCrops.Count == 0 ? 2 : 3;
         cameraVelocity = Vector3.zero;
         UpdateFarmerVisibility();
         UpdateHeldItem();
@@ -262,7 +282,7 @@ public sealed partial class JourneyOfDustScene
         int available = 0;
         foreach (FarmItemType item in inventory) if (item == FarmItemType.None) available++;
         if (available < needed) { biotechValidationMessage = "Your bag is full; make room before taking the kit."; return; }
-        exhibitionSeedTrait = selectedSeedIndex;
+        exhibitionSeedTrait = selectedSeedIndex == 4 ? -1 : selectedSeedIndex;
         exhibitionKitUsed = true;
         FarmItemType seed = CropChoiceSeeds[selectedCropIndex];
         AddExhibitionItem(seed);
@@ -296,8 +316,8 @@ public sealed partial class JourneyOfDustScene
     private Rect ExhibitionHudRect()
     {
         float width = Mathf.Min(240f, Screen.width - 24f);
-        float y = activeEvent == WeatherEvent.None ? 108f : Mathf.Max(195f, Screen.height - 235f);
-        return new Rect(12f, y, width, 76f);
+        float y = 112f;
+        return new Rect(12f, y, width, 132f);
     }
 
     private bool ExhibitionHudContains(Vector2 pointer)
@@ -325,23 +345,48 @@ public sealed partial class JourneyOfDustScene
             GUI.Label(new Rect(rect.x + 8f, rect.y + 24f, rect.width - 16f, 22f),
                 activeEvent == WeatherEvent.None ? "Farm and prepare" : GetEventDisplayName(activeEvent), GUI.skin.label);
         GrowingCrop near = ExhibitionNearbyCrop();
+        GrowingCrop statusCrop = near ?? (growingCrops.Count > 0 ? growingCrops[0] : null);
+        if (statusCrop != null)
+        {
+            GUI.Label(new Rect(rect.x + 8f, rect.y + 47f, rect.width - 16f, 20f), $"Health {Mathf.RoundToInt(statusCrop.Health)}%  |  Growth {Mathf.RoundToInt(statusCrop.Growth * 100f)}%", GUI.skin.label);
+            GUI.Label(new Rect(rect.x + 8f, rect.y + 66f, rect.width - 16f, 20f), $"Moisture {Mathf.RoundToInt(statusCrop.Moisture)}%  |  Salt {Mathf.RoundToInt(statusCrop.Salinity)}%", GUI.skin.label);
+        }
+        if (growingCrops.Count == 0 && exhibitionKitUsed && !playerWon && gameplayElapsedSeconds < ExhibitionPrepSeconds)
+        {
+            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 92f, rect.width - 10f, 34f), "PLANT SELECTED SEED"))
+            {
+                FarmItemType seed = CropChoiceSeeds[selectedCropIndex];
+                int slot = System.Array.IndexOf(inventory, seed);
+                if (slot >= 0)
+                {
+                    WalkToExhibitionFarm();
+                    selectedInventorySlot = slot;
+                    PlantCropAt(new Vector3(24f, 0f, 99f), seed, true);
+                }
+                else ShowNotification("Select a seed from the Souq.");
+            }
+        }
         if (near == null && growingCrops.Count > 0 && farmer != null && farmer.Root != null
             && HorizontalDistance(farmer.Root.position, growingCrops[0].Position) > 5f)
         {
-            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 49f, rect.width - 10f, 23f), "RETURN TO FARM")) WalkToExhibitionFarm();
+            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 92f, rect.width - 10f, 34f), "RETURN TO FARM")) WalkToExhibitionFarm();
         }
         if (near != null && HasCollected(FarmItemType.WateringCan))
         {
-            string label = near.Growth >= 1f ? "HARVEST" : $"WATER  |  growth {Mathf.RoundToInt(near.Growth * 100f)}%";
-            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 49f, rect.width - 10f, 23f), label))
+            string label = near.Growth >= 1f ? "HARVEST" : pumpBroken && !pumpRepaired ? "REPAIR PUMP ABOVE" : near.Growth >= GetCropGrowthCap(near) ? "WATER / STAGE LIMIT" : "WATER CROP";
+            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 92f, rect.width - 10f, 34f), label))
             {
                 if (near.Growth >= 1f) HarvestCrop(near);
                 else if (Time.time >= nextExhibitionWaterAt)
                 {
                     nextExhibitionWaterAt = Time.time + 0.6f;
-                    if (TryIrrigateCrop(near, 0.10f, true) && activeEvent == WeatherEvent.SaltyWater)
-                        ApplyCropDamage(near, IsSaltTolerant(near) ? 0.2f : 0.55f);
+                    if (TryIrrigateCrop(near, 0.12f, true))
+                    {
+                        if (activeEvent == WeatherEvent.SaltyWater) ApplyCropDamage(near, IsSaltTolerant(near) ? 0.2f : 0.55f);
+                        ShowNotification("Water applied. Check the soil moisture.");
+                    }
                     else if (pumpBroken && !pumpRepaired) ShowNotification("Repair the pump first.");
+                    else ShowNotification("Water not needed yet, or the tank is empty.");
                 }
             }
         }
@@ -360,6 +405,47 @@ public sealed partial class JourneyOfDustScene
         return found;
     }
 
+    // The kit automatically deploys these non-colliding visual aids at sowing.
+    private void BuildExhibitionProtections(GrowingCrop crop, Transform world)
+    {
+        if (!ChoseBiotech(5) && !ChoseBiotech(3) && !ChoseBiotech(1) && !ChoseBiotech(2) && !ChoseBiotech(0) && !ChoseBiotech(4)) return;
+        var root = new GameObject("Installed farm protections");
+        root.transform.SetParent(world, true);
+        root.transform.position = crop.Position;
+        crop.Protections = root;
+        void Part(string name, Vector3 offset, Vector3 size, Color color)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            part.transform.SetParent(root.transform, false);
+            part.transform.localPosition = offset;
+            part.transform.localScale = size;
+            part.GetComponent<Collider>().enabled = false;
+            ApplyExhibitionTint(part.GetComponent<Renderer>(), color);
+        }
+        Color wood = new Color(.38f, .22f, .11f);
+        if (ChoseBiotech(5))
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int corner = -1; corner <= 1; corner += 2)
+                    Part("Fence post", new Vector3(side * 2f, .4f, corner * 2f), new Vector3(.12f, 1.05f, .12f), wood);
+                Part("Fence rail", new Vector3(side * 2f, .48f, 0f), new Vector3(.09f, .15f, 4f), wood);
+                Part("Fence rail", new Vector3(0f, .48f, side * 2f), new Vector3(4f, .15f, .09f), wood);
+            }
+        }
+        if (ChoseBiotech(3))
+        {
+            for (int side = -1; side <= 1; side += 2)
+                Part("Shade support", new Vector3(side * 1.3f, 1.1f, .7f), new Vector3(.11f, 2.2f, .11f), wood);
+            Part("Shade net", new Vector3(0f, 2.2f, .7f), new Vector3(2.8f, .05f, 1.4f), new Color(.14f,.38f,.22f));
+        }
+        if (ChoseBiotech(0)) Part("Drip line", new Vector3(0f, -.08f, .45f), new Vector3(2.7f, .06f, .07f), new Color(.08f,.20f,.26f));
+        if (ChoseBiotech(1)) Part("Mulch layer", new Vector3(0f, -.12f, 0f), new Vector3(1.4f,.045f,1.4f), new Color(.62f,.44f,.23f));
+        if (ChoseBiotech(2)) Part("Hydrogel marker", new Vector3(.9f, -.04f, -.8f), new Vector3(.13f,.13f,.13f), new Color(.15f,.67f,.86f));
+        if (ChoseBiotech(4)) Part("Biofertilizer marker", new Vector3(-.9f, -.04f, -.8f), new Vector3(.13f,.13f,.13f), new Color(.43f,.78f,.30f));
+    }
+
     private void ApplyExhibitionTint(Renderer renderer, Color color)
     {
         Material material = renderer.sharedMaterial;
@@ -374,31 +460,35 @@ public sealed partial class JourneyOfDustScene
     private void DrawExhibitionKit()
     {
         Matrix4x4 old = GUI.matrix;
-        float scale = Mathf.Min(1f, Mathf.Min((Screen.width - 12f) / 580f, (Screen.height - 12f) / 510f));
+        float scale = Mathf.Min(1f, Mathf.Min((Screen.width - 12f) / 580f, (Screen.height - 12f) / 600f));
         GUI.matrix = old * Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-        Rect panel = new Rect((Screen.width / scale - 580f) / 2f, (Screen.height / scale - 510f) / 2f, 580f, 510f);
+        Rect panel = new Rect((Screen.width / scale - 580f) / 2f, (Screen.height / scale - 600f) / 2f, 580f, 600f);
         GUI.Box(panel, GUIContent.none, panelStyle);
         GUI.Label(new Rect(panel.x + 16, panel.y + 8, 548, 38), "Choose your farm kit", titleStyle);
         GUI.Label(new Rect(panel.x + 16, panel.y + 49, 548, 28), "1. Choose a crop", sectionStyle);
         selectedCropIndex = GUI.SelectionGrid(new Rect(panel.x + 16, panel.y + 78, 548, 66), selectedCropIndex, CropChoiceNames, 3);
-        GUI.Label(new Rect(panel.x + 16, panel.y + 150, 548, 28), "2. Choose a seed variety (simulation)", sectionStyle);
-        selectedSeedIndex = GUI.SelectionGrid(new Rect(panel.x + 16, panel.y + 181, 548, 66), selectedSeedIndex, SeedChoiceNames, 2);
-        GUI.Label(new Rect(panel.x + 16, panel.y + 252, 548, 28), "3. Select up to three protections", sectionStyle);
+        GUI.Label(new Rect(panel.x + 16, panel.y + 146, 548, 24), "2. Choose a seed variety (simulation)", sectionStyle);
+        selectedSeedIndex = GUI.SelectionGrid(new Rect(panel.x + 16, panel.y + 181, 548, 90), selectedSeedIndex, SeedChoiceNames, 2);
+        string[] seedInfo = { "Reduces drought stress.", "Reduces salt stress; does not remove salt.", "Reduces heat stress.", "Broad, weaker tolerance; slightly slower growth.", "Baseline seeds: no extra simulated trait." };
+        GUI.Label(new Rect(panel.x + 16, panel.y + 275, 548, 24), seedInfo[selectedSeedIndex], GUI.skin.label);
+        GUI.Label(new Rect(panel.x + 16, panel.y + 301, 548, 28), "3. Select up to three protections", sectionStyle);
         int count = 0;
         for (int i = 0; i < selectedBiotech.Length; i++) if (selectedBiotech[i]) count++;
         for (int i = 0; i < selectedBiotech.Length; i++)
         {
-            Rect check = new Rect(panel.x + 18 + (i % 2) * 272, panel.y + 286 + (i / 2) * 42, 268, 38);
+            Rect check = new Rect(panel.x + 18 + (i % 2) * 272, panel.y + 333 + (i / 2) * 53, 268, 30);
             bool selected = GUI.Toggle(check, selectedBiotech[i], BiotechChoiceNames[i]);
+            string[] tips = { "Efficient water delivery", "Slows soil moisture loss", "Retains soil water", "Reduces heat stress", "Beneficial microbes / nutrients", "Blocks grazing animals" };
+            GUI.Label(new Rect(check.x + 17, check.y + 25, check.width - 17, 22), tips[i], GUI.skin.label);
             if (selected != selectedBiotech[i] && (!selected || count < 3))
             {
                 selectedBiotech[i] = selected;
                 count += selected ? 1 : -1;
             }
         }
-        GUI.Label(new Rect(panel.x + 16, panel.y + 416, 548, 26), biotechValidationMessage ?? (count + "/3 protections. Varieties vary; no crop is immune."), GUI.skin.label);
-        if (GUI.Button(new Rect(panel.x + 14, panel.y + 450, 150, 44), "KEEP EXPLORING")) exhibitionKitOpen = false;
-        if (GUI.Button(new Rect(panel.x + 176, panel.y + 450, 390, 44), "TAKE KIT AND GO TO FARM")) ApplyExhibitionKit();
+        GUI.Label(new Rect(panel.x + 16, panel.y + 495, 548, 32), biotechValidationMessage ?? (count + "/3 protections. Seed traits are simulated; no crop is immune."), GUI.skin.label);
+        if (GUI.Button(new Rect(panel.x + 14, panel.y + 540, 150, 44), "KEEP EXPLORING")) exhibitionKitOpen = false;
+        if (GUI.Button(new Rect(panel.x + 176, panel.y + 540, 390, 44), "TAKE KIT AND GO TO FARM")) ApplyExhibitionKit();
         GUI.matrix = old;
     }
 
@@ -411,28 +501,28 @@ public sealed partial class JourneyOfDustScene
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         GUI.color = Color.white;
         GUI.Box(panel, GUIContent.none, panelStyle);
-        int witnessed = 0;
-        foreach (ExhibitionResult result in exhibitionResults) if (!result.Missed) witnessed++;
+        int witnessed = 0, partial = 0;
+        foreach (ExhibitionResult result in exhibitionResults) { if (!result.Missed && !result.Interrupted) witnessed++; else if (!result.Missed) partial++; }
         GUIStyle header = new GUIStyle(titleStyle) { fontSize = width < 500 ? 20 : 27, wordWrap = true };
         GUIStyle text = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = width < 500 ? 13 : 17, normal = { textColor = HudCream } };
         GUI.Label(new Rect(panel.x + 14, panel.y + 8, width - 28, 40), "VILLAGE CHIEF | FIELD REPORT", header);
-        string outcome = playerWon ? "Harvest secured" : "No harvest this session";
+        string outcome = playerWon && !exhibitionHarvestAssisted ? (exhibitionHarvestHealth >= 65f ? "Congratulations! Your family has food." : "Partial harvest — learn from the stress.") : playerWon ? "Demonstration harvest; original crop outcome remains." : "No harvest — every experiment teaches us something.";
         if (exhibitionAssisted) outcome += " (assisted crop)";
         if (exhibitionCropLosses > 0) outcome += " | crops lost: " + exhibitionCropLosses;
-        GUI.Label(new Rect(panel.x + 14, panel.y + 55, width - 28, 58),
-            outcome + "\nEvents witnessed " + witnessed + "/8 | Manual watering: " + (exhibitionManualWater ? "yes" : "no") + (playerWon ? " | Harvest health: " + Mathf.RoundToInt(exhibitionHarvestHealth) + "%" : ""), text);
-        Rect view = new Rect(panel.x + 12, panel.y + 116, width - 24, Mathf.Max(64f, height - 178f));
+        GUI.Label(new Rect(panel.x + 14, panel.y + 55, width - 28, 72),
+            outcome + "\nEvents recorded " + exhibitionResults.Count + "/8 | Fully seen " + witnessed + "/8 | Partial " + partial + " | Manual water: " + (exhibitionManualWater ? "yes" : "no") + (playerWon ? " | Harvest health: " + Mathf.RoundToInt(exhibitionHarvestHealth) + "%" : ""), text);
+        Rect view = new Rect(panel.x + 12, panel.y + 130, width - 24, Mathf.Max(64f, height - 192f));
         float innerWidth = view.width - 22;
-        exhibitionSummaryScroll = GUI.BeginScrollView(view, exhibitionSummaryScroll, new Rect(0, 0, innerWidth, exhibitionResults.Count * 100f + 64f));
+        exhibitionSummaryScroll = GUI.BeginScrollView(view, exhibitionSummaryScroll, new Rect(0, 0, innerWidth, exhibitionResults.Count * 100f + 100f));
         float y = 0f;
         foreach (ExhibitionResult result in exhibitionResults)
         {
-            string line = GetEventDisplayName(result.Event) + " — " + (result.Missed ? "Not witnessed" : "Health " + Mathf.RoundToInt(result.Before) + "% → " + Mathf.RoundToInt(result.After) + "%; lost " + result.Losses);
+            string line = GetEventDisplayName(result.Event) + ": " + (result.Missed ? "Not seen / review lesson" : "Health " + Mathf.RoundToInt(result.Before) + "% to " + Mathf.RoundToInt(result.After) + "%; lost " + result.Losses + (result.Interrupted ? " (partial)" : ""));
             GUI.Label(new Rect(6, y, innerWidth - 12, 28), line, text);
             GUI.Label(new Rect(6, y + 29, innerWidth - 12, 67), result.Explanation, text);
             y += 100f;
         }
-        GUI.Label(new Rect(6, y, innerWidth - 12, 64), "This is a learning simulation, not a prediction of real crop yields. Use appropriate varieties and local agricultural advice.", text);
+        GUI.Label(new Rect(6, y, innerWidth - 12, 100), "Seed traits may be developed by breeding or biotechnology. Irrigation, shade, fencing and mulch are farming practices; biofertilizers use beneficial microbes. This is a learning simulation, not a real yield prediction.", text);
         GUI.EndScrollView();
         if (GUI.Button(new Rect(panel.x + 12, panel.y + height - 52, width - 24, 40), "PLAY AGAIN / NEXT VISITOR"))
         {
@@ -480,6 +570,9 @@ public sealed partial class JourneyOfDustScene
         RequireExhibition(!HarvestCrop(crop), "immature crop cannot be harvested");
         crop.PlantedAt = Time.realtimeSinceStartup - 100f;
         float waterBefore = waterLitres;
+        TryIrrigateCrop(crop, 0.01f, false);
+        RequireExhibition(!exhibitionManualWater, "automatic irrigation is not manual watering");
+        crop.NextWaterChargeAt = 0f;
         RequireExhibition(TryIrrigateCrop(crop, 0.10f, true) && waterLitres < waterBefore && crop.Growth > 0f, "manual water changes crop and tank");
         float charged = waterLitres;
         TryIrrigateCrop(crop, 0.10f, true);
@@ -500,7 +593,11 @@ public sealed partial class JourneyOfDustScene
             for (int tick = 0; tick < 48; tick++) { exhibitionObservedSeconds += 0.5f; UpdateActiveEvent(0.5f); }
             if (ExhibitionEvents[i] == WeatherEvent.Goat) RequireExhibition(eventGoatBitten && Mathf.Approximately(before, ExhibitionAverageHealth()), "fence blocks goat damage");
             if (ExhibitionEvents[i] == WeatherEvent.Rain || ExhibitionEvents[i] == WeatherEvent.MorningDew)
+            {
                 RequireExhibition(ExhibitionAverageHealth() >= before, "positive weather does not harm crop");
+                RequireExhibition(ExhibitionAverageHealth() - before <= 12.01f, "weather recovery is bounded");
+                RequireExhibition(crop.Health <= 100f - crop.PermanentDamage + 0.01f, "permanent damage cannot heal");
+            }
             EndWeatherEvent();
             RequireExhibition(exhibitionCompletedEvents == i + 1 && exhibitionResults[i].Event == ExhibitionEvents[i] && !exhibitionResults[i].Missed, "each event recorded once");
             RequireExhibition(growingCrops.Count == 1, "protected fixture survives this event");

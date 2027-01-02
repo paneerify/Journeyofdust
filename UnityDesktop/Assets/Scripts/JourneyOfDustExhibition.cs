@@ -576,6 +576,20 @@ public sealed partial class JourneyOfDustScene
         RequireExhibition(GetObjectiveMarkerTarget(out Vector3 road) && objectiveWaypointLabel == "Farm road"
             && Mathf.Abs(road.z - 99f) < .01f, "manual return leads along farm road");
         RequireExhibition(exhibitionWorldSigns.Length > 10, "world signs cached");
+        RequireExhibition(exhibitionSignMaterial != null && exhibitionSignMaterial.shader.name == "JourneyOfDust/ExhibitionWorldText", "world lettering uses depth-tested shader");
+        var initiallyDisabled = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer renderer in farmerRenderers) if (!renderer.enabled) initiallyDisabled.Add(renderer);
+        firstPersonView = true;
+        UpdateFarmerVisibility();
+        firstPersonView = false;
+        UpdateFarmerVisibility();
+        foreach (Renderer renderer in initiallyDisabled)
+            RequireExhibition(!renderer.enabled, "camera switching preserves disabled fallback renderer");
+        if (farmer.ImportedModel != null)
+            foreach (Renderer renderer in farmerRenderers)
+                if (!renderer.transform.IsChildOf(farmer.ImportedModel))
+                    RequireExhibition(!renderer.enabled, "only one player representation is rendered");
+
         foreach (TextMesh sign in exhibitionWorldSigns)
         {
             RequireExhibition(sign.transform.localScale == Vector3.one, "sign has no negative scale: " + sign.name);

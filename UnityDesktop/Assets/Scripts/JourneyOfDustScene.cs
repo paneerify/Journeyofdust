@@ -335,6 +335,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     private Transform objectiveMarker;
     private Material objectiveMarkerMaterial;
     private TextMesh[] exhibitionWorldSigns = Array.Empty<TextMesh>();
+    private Material exhibitionSignMaterial;
+    private Font exhibitionSignFont;
     private bool manualProtectionChoiceComplete;
     private bool manualRouteSelected;
     private Vector3 objectiveFocusPoint;
@@ -2057,7 +2059,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         {
             if (renderer != null)
             {
-                renderer.enabled = !firstPersonView;
+                // Camera visibility must not re-enable the inactive fallback rig.
+                renderer.forceRenderingOff = firstPersonView;
             }
         }
     }
@@ -2451,7 +2454,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
         forward.Normalize();
-        if (!TryFindChiefStand(center, forward, 3.4f, out Vector3 spot)) return;
+        if (!TryFindChiefStand(center, forward, 4.2f, out Vector3 spot)) return;
         if (!chiefEventPlaced)
         {
             chiefHomeLocalPosition = villageChief.Root.localPosition;
@@ -2464,7 +2467,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     private bool TryFindChiefStand(Vector3 center, Vector3 forward, float radius, out Vector3 spot)
     {
         // Prefer an off-center speaking position, never spawn inside furniture or a wall.
-        foreach (float angle in new float[] { 58f, -58f, 105f, -105f, 150f, -150f })
+        foreach (float angle in new float[] { 85f, -85f, 110f, -110f, 150f, -150f })
         {
             Vector3 candidate = center + Quaternion.Euler(0f, angle, 0f) * forward * radius;
             candidate.y = GetTerrainHeight(candidate.x, candidate.z) + 0.03f;
@@ -2497,9 +2500,9 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         Vector3 center = farmer.Root.position;
         Vector3 away = villageChief.Root.position - center;
         away.y = 0f;
-        if (away.sqrMagnitude >= 1.25f * 1.25f) return;
+        if (away.sqrMagnitude >= 1.75f * 1.75f) return;
         if (away.sqrMagnitude < 0.001f) away = farmer.Root.right;
-        if (TryFindChiefStand(center, away.normalized, 2.3f, out Vector3 spot))
+        if (TryFindChiefStand(center, away.normalized, 3.0f, out Vector3 spot))
         {
             villageChief.Root.position = spot;
             FaceChiefToward(center);
@@ -3190,8 +3193,24 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         UpdateExhibitionSignFaces();
     }
 
+    private void CacheExhibitionSignMaterials(Transform world)
+    {
+        exhibitionWorldSigns = world.GetComponentsInChildren<TextMesh>(true);
+        if (exhibitionWorldSigns.Length == 0) return;
+        Shader shader = Resources.Load<Shader>("ExhibitionWorldText");
+        if (shader == null) throw new InvalidOperationException("Exhibition depth-tested text shader is missing.");
+        exhibitionSignFont = exhibitionWorldSigns[0].font;
+        if (exhibitionSignMaterial != null) DestroyObject(exhibitionSignMaterial);
+        exhibitionSignMaterial = new Material(shader) { name = "Exhibition world text", mainTexture = exhibitionSignFont.material.mainTexture };
+        foreach (TextMesh sign in exhibitionWorldSigns)
+            sign.GetComponent<MeshRenderer>().sharedMaterial = exhibitionSignMaterial;
+    }
+
     private void UpdateExhibitionSignFaces()
     {
+        // Dynamic font atlases can be rebuilt when new characters are requested.
+        if (exhibitionSignMaterial != null && exhibitionSignFont != null)
+            exhibitionSignMaterial.mainTexture = exhibitionSignFont.material.mainTexture;
         foreach (TextMesh sign in exhibitionWorldSigns)
         {
             if (sign == null) continue;
@@ -4385,7 +4404,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         {
             playerLegMaterial.color = arabic ? new Color(0.94f, 0.92f, 0.86f) : new Color(0.16f, 0.23f, 0.42f);
         }
-        if (farmer.Head != null)
+        if (farmer.Head != null && farmer.ImportedModel == null)
         {
             foreach (Renderer renderer in farmer.Head.GetComponentsInChildren<Renderer>(true))
             {
@@ -4398,15 +4417,37 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         }
 
         string wantedModel = arabic ? "middle-aged-man" : "man-in-casual-clothes";
-        if (farmer.ImportedModel != null && playerImportedResource != wantedModel)
+        if (playerImportedResource != wantedModel)
         {
-            DestroyObject(farmer.ImportedModel.gameObject);
-            farmer.ImportedModel = null;
+            if (farmer.ImportedModel != null)
+            {
+                farmer.ImportedModel.gameObject.SetActive(false);
+                DestroyObject(farmer.ImportedModel.gameObject);
+                farmer.ImportedModel = null;
+            }
+            // Restore the procedural representation in case the new import is unavailable.
+            foreach (Renderer renderer in farmer.Root.GetComponentsInChildren<Renderer>(true))
+                renderer.enabled = true;
             AttachImportedVillagerVisual(farmer, wantedModel, 1.78f);
             farmerImportedModel = farmer.ImportedModel;
             farmerImportedBasePosition = farmer.ImportedBaseLocalPosition;
             playerImportedResource = wantedModel;
         }
+        // Reapply the representation rule, including after changing clothes.
+        if (farmer.ImportedModel != null)
+        {
+            foreach (Renderer renderer in farmer.Root.GetComponentsInChildren<Renderer>(true))
+            {
+                bool isHeld = false;
+                if (heldItemModels != null)
+                    foreach (GameObject held in heldItemModels)
+                        if (held != null && renderer.transform.IsChildOf(held.transform)) { isHeld = true; break; }
+                if (isHeld) renderer.enabled = true;
+                else if (!renderer.transform.IsChildOf(farmer.ImportedModel)) renderer.enabled = false;
+            }
+        }
+        farmerRenderers = farmer.Root.GetComponentsInChildren<Renderer>(true);
+        UpdateFarmerVisibility();
         ApplyImportedSkinTint();
     }
 
@@ -5123,7 +5164,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         CreateHeldItemModels(robeCream, robeRust, robeTeal, robeBlue, warmMetal, fruitRed, dark, glass, palmLeaf, roof);
         farmer.Root.gameObject.SetActive(false);
         sceneCamera = CreateCamera(world);
-        exhibitionWorldSigns = world.GetComponentsInChildren<TextMesh>(true);
+        CacheExhibitionSignMaterials(world);
         ApplyGraphicsQuality();
         cameraYaw = vehicle.eulerAngles.y;
         targetCameraYaw = cameraYaw;
@@ -5147,7 +5188,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         vehicle = vehicleTransform;
         Camera mainCamera = Camera.main;
         sceneCamera = mainCamera != null ? mainCamera : world.GetComponentInChildren<Camera>();
-        exhibitionWorldSigns = world.GetComponentsInChildren<TextMesh>(true);
+        CacheExhibitionSignMaterials(world);
     }
 
     private void SetupLighting(Transform parent)
@@ -9700,6 +9741,17 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         Transform model = CreateImportedHuman(villager.Root, resourceName, worldHeight, yaw);
         if (model != null)
         {
+            bool textured = false;
+            foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true))
+                foreach (Material material in renderer.sharedMaterials)
+                    if (material != null && material.mainTexture != null && material.mainTexture.width > 4 && material.mainTexture.height > 4)
+                        textured = true;
+            if (!textured)
+            {
+                model.gameObject.SetActive(false);
+                DestroyObject(model.gameObject);
+                return; // Existing coloured character rig remains visible.
+            }
             // Hide the fallback rig only after import succeeds; preserve imported renderer states.
             foreach (Renderer renderer in proceduralRenderers)
                 renderer.enabled = false;
@@ -9898,6 +9950,9 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         foreach (Material material in importedOpaqueMaterials.Values)
             if (material != null) DestroyObject(material);
         importedOpaqueMaterials.Clear();
+        if (exhibitionSignMaterial != null) DestroyObject(exhibitionSignMaterial);
+        exhibitionSignMaterial = null;
+        exhibitionSignFont = null;
         if (objectiveMarkerMaterial != null) DestroyObject(objectiveMarkerMaterial);
         objectiveMarkerMaterial = null;
         foreach (WaterDroplet drop in waterDroplets)

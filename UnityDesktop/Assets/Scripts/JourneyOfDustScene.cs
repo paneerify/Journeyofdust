@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-public sealed class JourneyOfDustScene : MonoBehaviour
+public sealed partial class JourneyOfDustScene : MonoBehaviour
 {
     private const string GeneratedRootName = "Generated World";
     private const float HomeX = 14f;
@@ -92,9 +92,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private static readonly int[] CropRecommendedSeed = { 1, 3, 0, 3, 2, 3 };
     private static readonly string[] SeedChoiceNames =
     {
-        "Drought Seed", "Saline Seed", "Heat Seed", "Biotech Seed"
+        "Drought tolerant", "Salt tolerant", "Heat tolerant", "Multi-trait (sim.)"
     };
-    private const string BiotechSeedTooltip = "Made for Haima, survives heat / salt / drought.";
+    private const string BiotechSeedTooltip = "Simulated multi-trait variety reduces some stress; no crop is immune.";
     private static readonly string[] BiotechChoiceNames =
     {
         "Drip", "Mulch", "Hydrogel", "Shade Net", "Biofertilizer", "Fence"
@@ -114,8 +114,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         "Keeps soil cool, saves water, blocks sandstorm.",
         "Stores water, makes 1 stage free.",
         "Protects from 48C heatwave.",
-        "Stronger plant, recovers from locust.",
-        "Keeps camels out."
+        "Beneficial microbes can support nutrient availability and growth.",
+        "Physical barrier reduces animal grazing."
     };
     private static readonly string[] ChiefDialogue =
     {
@@ -432,6 +432,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         public Color[] OriginalColors;
         public float NextWaterChargeAt;
         public float PlantedAt;
+        public int SeedTrait = -1;
     }
 
     private enum WeatherEvent
@@ -443,7 +444,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         MorningDew,
         Goat,
         PumpBroke,
-        SaltyWater
+        SaltyWater,
+        Drought
     }
 
     private sealed class FarmPickup
@@ -573,7 +575,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private void Update()
     {
-        SetMenuPaused(helpOpen || tailorOpen || controlsOpen || cropInfoOpen || inventoryOpen || wifeDialogueLine >= 0);
+        UpdateExhibitionSession();
+        if (gameplayEnded) { UpdateAudio(); return; }
+        SetMenuPaused(false);
+        if (exhibitionKitOpen) { driveSpeed = throttleInput = steeringInput = 0f; UpdateAudio(); return; }
         UpdateWaterDroplets();
         if (helpOpen || tailorOpen)
         {
@@ -584,11 +589,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             return;
         }
 
-        if (!pausedByMenu)
-        {
-            UpdateGameplayClock(Time.deltaTime);
-            UpdateWeatherEvents(Time.deltaTime);
-        }
+        // Exhibition time and the eight events are driven by the unscaled session controller.
         if (gameplayEnded)
         {
             UpdateAudio();
@@ -964,6 +965,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
 
+        if (Time.time < nextExhibitionCropVisualAt) return;
+        nextExhibitionCropVisualAt = Time.time + (graphicsQuality == 0 ? 0.10f : 0.04f);
         for (int i = growingCrops.Count - 1; i >= 0; i--)
         {
             GrowingCrop crop = growingCrops[i];
@@ -996,10 +999,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                         grownColor = Color.Lerp(grownColor, new Color(0.16f, 0.7f, 0.2f), 0.24f);
                     }
                     grownColor = Color.Lerp(grownColor, stressTint, Mathf.Clamp01(stress * 0.6f));
-                    Material material = renderer.material;
-                    material.color = grownColor;
-                    if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", grownColor);
-                    if (material.HasProperty("_Color")) material.SetColor("_Color", grownColor);
+                    ApplyExhibitionTint(renderer, grownColor);
                 }
             }
             if (crop.Soil != null)
@@ -1007,12 +1007,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 Color soilColor = new Color(0.12f, 0.075f, 0.045f);
                 if (activeEvent == WeatherEvent.SaltyWater) soilColor = Color.Lerp(soilColor, new Color(0.93f, 0.92f, 0.86f), 0.72f);
                 else if (activeEvent == WeatherEvent.PumpBroke) soilColor = new Color(0.36f, 0.25f, 0.14f);
+                else if (activeEvent == WeatherEvent.Drought) soilColor = new Color(0.57f, 0.43f, 0.28f);
                 else if (activeEvent == WeatherEvent.Heatwave) soilColor = new Color(0.24f, 0.13f, 0.07f);
                 else if (activeEvent == WeatherEvent.Rain) soilColor = new Color(0.07f, 0.055f, 0.04f);
                 Renderer soilRenderer = crop.Soil.GetComponent<Renderer>();
                 if (soilRenderer != null)
                 {
-                    soilRenderer.material.color = soilColor;
+                    ApplyExhibitionTint(soilRenderer, soilColor);
                 }
             }
         }
@@ -1052,6 +1053,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 return false;
             }
         }
+        return PlantCropAt(point, seed, true);
+    }
+
+    private bool PlantCropAt(Vector3 point, FarmItemType seed, bool consume)
+    {
+        if (!IsSeedItem(seed)) return false;
         point.y = GetTerrainHeight(point.x, point.z) + 0.2f;
         targetCameraZoom = 0.78f;
         FocusObjectiveCamera(point, 1.8f);
@@ -1071,10 +1078,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         foreach (Collider collider in sprout.GetComponentsInChildren<Collider>()) collider.enabled = false;
         Renderer[] cropRenderers = sprout.GetComponentsInChildren<Renderer>();
         Color[] originalColors = new Color[cropRenderers.Length];
-        for (int i = 0; i < cropRenderers.Length; i++) originalColors[i] = cropRenderers[i].material.color;
+        for (int i = 0; i < cropRenderers.Length; i++) originalColors[i] = cropRenderers[i].sharedMaterial != null ? cropRenderers[i].sharedMaterial.color : Color.white;
         GrowingCrop planted = new GrowingCrop
         {
             SeedType = seed,
+            SeedTrait = exhibitionKitUsed && seed == CropChoiceSeeds[selectedCropIndex] ? exhibitionSeedTrait : -1,
             PlantedAt = Time.time,
             Position = point,
             Root = sprout,
@@ -1084,12 +1092,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         };
         planted.Growth = Mathf.Min(planted.Growth, GetCropGrowthCap(planted));
         growingCrops.Add(planted);
-        if (cropStartedAt < 0f)
-        {
-            BeginWeatherSchedule();
-        }
+        if (cropStartedAt < 0f) cropStartedAt = Time.time;
         lastGrowthStageNotified = 0;
-        inventory[selectedInventorySlot] = FarmItemType.None;
+        if (consume) inventory[selectedInventorySlot] = FarmItemType.None;
         UpdateHeldItem();
         PlaySfx("sow");
         ShowNotification(GetItemDisplayName(seed) + " sown. Water it in 4 stages to help it grow.");
@@ -1370,14 +1375,15 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
             if (TryIrrigateCrop(target, 0.055f, true) && activeEvent == WeatherEvent.SaltyWater)
             {
-                ApplyCropDamage(target, target.SeedType == FarmItemType.BarleySeeds ? 0.2f : 0.55f);
+                ApplyCropDamage(target, IsSaltTolerant(target) ? 0.2f : 0.55f);
             }
         }
     }
 
     private bool TryIrrigateCrop(GrowingCrop crop, float gain, bool notify)
     {
-        if (crop == null || crop.Root == null || crop.Growth >= GetCropGrowthCap(crop)) return false;
+        if (crop == null || crop.Root == null || (pumpBroken && !pumpRepaired)) return false;
+        if (crop.Growth >= GetCropGrowthCap(crop) && crop.Health >= 100f) return false;
         if (Time.time >= crop.NextWaterChargeAt)
         {
             if (waterLitres < WaterPerWatering) return false;
@@ -1386,8 +1392,12 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             if (notify) ShowNotification($"Water used: -{WaterPerWatering:0}L   Water left: {Mathf.RoundToInt(waterLitres):N0}L / {Mathf.RoundToInt(WaterCapacityLitres):N0}L");
         }
         if (activeEvent == WeatherEvent.Sandstorm && !ChoseBiotech(1)) gain *= 0.35f;
+        if (activeEvent == WeatherEvent.Drought && !ChoseBiotech(2) && !ChoseBiotech(1)) gain *= 0.6f;
+        if (ChoseBiotech(4)) gain *= 1.18f;
+        if (notify) exhibitionManualWater = true;
         hasWateredAnyCrop = true;
         GrowCrop(crop, gain);
+        if (activeEvent != WeatherEvent.SaltyWater) HealCrop(crop, gain * 5f);
         if (crop.Growth >= 1f) ShowNotification("Crop mature! Press E to harvest.");
         return true;
     }
@@ -1485,6 +1495,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private bool HarvestCrop(GrowingCrop crop)
     {
+        if (exhibitionCompletedEvents < ExhibitionEvents.Length) { ShowNotification("Keep growing until all eight events finish."); return true; }
         int slot = Array.IndexOf(inventory, FarmItemType.None);
         if (slot < 0) { ShowNotification("MAX INVENTORY"); return true; }
         inventory[slot] = GetCropItem(crop.SeedType);
@@ -1499,7 +1510,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             playerWon = true;
             familyFoodKg = 180f;
-            chiefBannerText = ChiefAfterWinLines[0];
+            exhibitionHarvestHealth = crop.Health;
+            chiefBannerText = "Well done. Your crop survived and you harvested it. Review how your choices helped.";
             chiefBannerUntil = Time.time + 7f;
             PlaySfx("win");
         }
@@ -1531,7 +1543,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             && Mathf.Abs(p.y - Screen.height * 0.5f) <= 32f;
         bool overMeters = p.x >= Screen.width - 310f && p.y >= Screen.height - 158f;
         bool overControls = p.x <= 270f && p.y >= Screen.height - 108f;
-        return overHotbar || overSeedInfo || overMeters || overControls;
+        return exhibitionKitOpen || ExhibitionHudContains(p) || overHotbar || overSeedInfo || overMeters || overControls;
     }
 
     private bool IsMobileHudPoint(Vector2 p)
@@ -1664,7 +1676,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                         hasExitedCar = true;
                         tutorialOpen = true;
                         tutorialStep = 0;
-                        ShowChiefBanner("Hmph! The Souq is up the road. Follow the golden marker and pick your seeds.", 6f);
+                        ShowChiefBanner("The Souq is up the road. Choose seeds and tools, or use the farm kit to go straight to planting.", 6f);
                     }
                 }
                 break;
@@ -1956,8 +1968,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (!foundPlot) return 1;
         if (!suppliesObjectiveCompleted) return 2;
         if (growingCrops.Count == 0 && !playerWon) return 3;
-        if (!event1Done) return 4;
-        if (!event2Done) return 5;
+        if (exhibitionCompletedEvents < 4) return 4;
+        if (exhibitionCompletedEvents < ExhibitionEvents.Length) return 5;
         return playerWon ? 7 : 6;
     }
 
@@ -1969,8 +1981,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             case 1: return "Find the farm plot";
             case 2: return "Collect seed + can";
             case 3: return "Plant seeds";
-            case 4: return "Survive Event 1";
-            case 5: return "Survive Event 2";
+            case 4: return "Face events 1-4";
+            case 5: return "Face events 5-8";
             case 6: return "Harvest and feed your family";
             default: return "Family fed";
         }
@@ -2035,17 +2047,19 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             || weatherEvent == WeatherEvent.Sandstorm
             || weatherEvent == WeatherEvent.Goat
             || weatherEvent == WeatherEvent.PumpBroke
-            || weatherEvent == WeatherEvent.SaltyWater;
+            || weatherEvent == WeatherEvent.SaltyWater
+            || weatherEvent == WeatherEvent.Drought;
     }
 
     private static string GetEventProtectionHint(WeatherEvent weatherEvent)
     {
         switch (weatherEvent)
         {
-            case WeatherEvent.Heatwave: return "Heat drains crop health. Shade Net or Mulch protects it.";
+            case WeatherEvent.Heatwave: return "Heat increases water loss. Heat-tolerant seeds, shade net or mulch reduce stress.";
+            case WeatherEvent.Drought: return "Drought means scarce water. Drought-tolerant varieties, hydrogel, drip or mulch help conserve it.";
             case WeatherEvent.Sandstorm: return "Wind blocks the drip lines. Mulch keeps the soil wet.";
             case WeatherEvent.Rain: return "Free water and a healthier crop. Nothing to protect.";
-            case WeatherEvent.MorningDew: return "Cool dew gives one growth stage for free.";
+            case WeatherEvent.MorningDew: return "Dew adds a small amount of moisture. It is not a substitute for irrigation.";
             case WeatherEvent.Goat: return "A goat will eat your crop. A Fence keeps it out.";
             case WeatherEvent.PumpBroke: return "The pump fails and water stops. Repair it on screen.";
             case WeatherEvent.SaltyWater: return "Salty water burns the roots. Saline seeds resist it.";
@@ -2062,7 +2076,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             case WeatherEvent.Rain: return "RAIN";
             case WeatherEvent.MorningDew: return "MORNING DEW";
             case WeatherEvent.Goat: return "GOAT EATS CROP";
-            case WeatherEvent.PumpBroke: return "PUMP BROKE / DROUGHT";
+            case WeatherEvent.PumpBroke: return "PUMP FAILURE";
+            case WeatherEvent.Drought: return "DROUGHT";
             case WeatherEvent.SaltyWater: return "SALTY WATER";
             default: return string.Empty;
         }
@@ -2078,129 +2093,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             case WeatherEvent.MorningDew: return "dew";
             case WeatherEvent.Goat: return "goat";
             case WeatherEvent.PumpBroke: return "pump";
+            case WeatherEvent.Drought: return "drought";
             case WeatherEvent.SaltyWater: return "salty";
             default: return string.Empty;
         }
-    }
-
-    private string GetChiefPreEventLine(WeatherEvent weatherEvent)
-    {
-        switch (weatherEvent)
-        {
-            case WeatherEvent.None:
-                return "Hmph! You can't even grow one plant. Look at the sky, something is coming... you should have put up shade.";
-            case WeatherEvent.Rain:
-                return "Hmph! You got lucky today. Don't get too happy, it won't happen again.";
-            case WeatherEvent.MorningDew:
-                return "Hmph! You think the sky is being kind? Don't get used to it. The cool morning is the only break you get.";
-            case WeatherEvent.Goat:
-                return ChoseBiotech(5)
-                    ? "Hmph! A goat still came sniffing around. At least you finally built a fence, genius."
-                    : "Are you serious? You farmed without a fence, of course the goat came.";
-            case WeatherEvent.PumpBroke:
-                return "I told you to check the pump!... Fine, I already called the mechanic.";
-            case WeatherEvent.SaltyWater:
-                return "Hmph! You pumped water without tasting it? Of course the well turned salty.";
-            default:
-                return "Hmph! Something is coming. Try not to lose everything before dinner.";
-        }
-    }
-
-    private void BeginWeatherSchedule()
-    {
-        cropStartedAt = Time.time;
-        float remaining = Mathf.Max(0f, GameDayDuration - gameplayElapsedSeconds);
-        event1StartsAt = Time.time + Mathf.Min(Event1Delay, Mathf.Max(2f, remaining - 5.5f * GameHourDuration));
-        event2StartsAt = -1f;
-        event1Done = false;
-        event2Done = false;
-        eventWarningShown = false;
-        eventChiefLineShown = false;
-        event2ChiefLineShown = false;
-        plannedEvent2 = WeatherEvent.None;
-    }
-
-    private void UpdateWeatherEvents(float deltaTime)
-    {
-        if (activeEvent != WeatherEvent.None)
-        {
-            if (gameplayElapsedSeconds >= GameDayDuration)
-            {
-                EndWeatherEvent();
-                return;
-            }
-            UpdateActiveEvent(deltaTime);
-            if (chiefEventPlaced && Time.time >= chiefReturnAt)
-            {
-                RestoreChief();
-            }
-            return;
-        }
-
-        if (playerLostCrop && lossFadeAt >= 0f && Time.time >= lossFadeAt)
-        {
-            lossFadeAt = -1f;
-            gameplayElapsedSeconds = GameDayDuration;
-        }
-
-        if (event1Done && !event2Done && event2StartsAt < 0f)
-        {
-            float remaining = Mathf.Max(0f, GameDayDuration - gameplayElapsedSeconds);
-            event2StartsAt = Time.time + Mathf.Min(Event2Delay, Mathf.Max(1f, remaining - 2.2f * GameHourDuration));
-            plannedEvent2 = PickRandomEvent2();
-            event2ChiefLineShown = false;
-        }
-
-        if (!event1Done && event1StartsAt > 0f)
-        {
-            if (!eventWarningShown && event1StartsAt - Time.time <= EventWarningLeadTime)
-            {
-                eventWarningShown = true;
-                ShowWarning(Event1WarningText, ChiefPreEventLeadTime + 1.5f);
-                PlaySfx("warning");
-            }
-            if (!eventChiefLineShown && event1StartsAt - Time.time <= ChiefPreEventLeadTime)
-            {
-                eventChiefLineShown = true;
-                ShowChiefBanner(GetChiefPreEventLine(WeatherEvent.None), 6f);
-                PlaceChiefForEvent();
-                chiefReturnAt = Mathf.Max(event1StartsAt + 6f, Time.time + 5f);
-            }
-            if (Time.time >= event1StartsAt)
-            {
-                WeatherEvent chosen = UnityEngine.Random.value < 0.5f ? WeatherEvent.Heatwave : WeatherEvent.Sandstorm;
-                StartWeatherEvent(chosen, 1);
-            }
-        }
-        else if (!event2Done && event2StartsAt > 0f)
-        {
-            if (plannedEvent2 == WeatherEvent.None)
-            {
-                plannedEvent2 = PickRandomEvent2();
-            }
-            if (!event2ChiefLineShown && event2StartsAt - Time.time <= ChiefPreEventLeadTime)
-            {
-                event2ChiefLineShown = true;
-                chiefBannerText = GetChiefPreEventLine(plannedEvent2);
-                chiefBannerUntil = Mathf.Max(Time.time + 5.5f, event2StartsAt + 5.5f);
-                PlaceChiefForEvent();
-                chiefReturnAt = Mathf.Max(event2StartsAt + 6f, Time.time + 5f);
-            }
-            if (Time.time >= event2StartsAt)
-            {
-                StartWeatherEvent(plannedEvent2, 2);
-            }
-        }
-    }
-
-    private static WeatherEvent PickRandomEvent2()
-    {
-        int roll = UnityEngine.Random.Range(0, 5);
-        return roll == 0 ? WeatherEvent.Rain
-            : roll == 1 ? WeatherEvent.MorningDew
-            : roll == 2 ? WeatherEvent.Goat
-            : roll == 3 ? WeatherEvent.PumpBroke
-            : WeatherEvent.SaltyWater;
     }
 
     private void StartWeatherEvent(WeatherEvent weatherEvent, int eventNumber)
@@ -2210,15 +2106,16 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         activeEventNumber = eventNumber;
         eventStartsAt = Time.time;
         eventEndsAt = Time.time + EventDuration;
+        ExhibitionRecordStart(weatherEvent);
         eventTickTimer = 0f;
         eventBannerTitle = GetEventDisplayName(weatherEvent);
         eventWarningShown = true;
         eventChiefLineShown = true;
         warningUntil = 0f;
         ShowWarning(null, 0f);
-        chiefBannerText = GetChiefPreEventLine(weatherEvent);
+        chiefBannerText = GetEventProtectionHint(weatherEvent);
         chiefBannerUntil = Time.time + 6f;
-        if (eventNumber == 2)
+        if (eventNumber >= 1)
         {
             PlaceChiefForEvent();
             chiefReturnAt = Time.time + 6f;
@@ -2235,7 +2132,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
         if (weatherEvent == WeatherEvent.Rain)
         {
-            waterLitres = WaterCapacityLitres;
+            waterLitres = Mathf.Min(WaterCapacityLitres, waterLitres + 600f);
             foreach (GrowingCrop crop in growingCrops)
             {
                 if (crop != null && crop.Root != null) HealCrop(crop, 22f);
@@ -2243,7 +2140,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         }
         else if (weatherEvent == WeatherEvent.MorningDew)
         {
-            waterLitres = Mathf.Min(WaterCapacityLitres, waterLitres + WaterCapacityLitres);
+            waterLitres = Mathf.Min(WaterCapacityLitres, waterLitres + 50f);
             foreach (GrowingCrop crop in growingCrops)
             {
                 if (crop != null && crop.Root != null) HealCrop(crop, 10f);
@@ -2265,6 +2162,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         WeatherEvent ended = activeEvent;
         bool bad = IsBadEvent(ended);
+        ExhibitionRecordEnd(ended);
         if (activeEventNumber == 1)
         {
             event1Done = true;
@@ -2292,16 +2190,13 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         RestoreChief();
 
         if (bad) PlaySfx("badEnd"); else PlaySfx("goodEnd");
-        if (lastEvent == WeatherEvent.PumpBroke && !bad)
-        {
-            ShowNotification("The mechanic fixed the pump. Water is flowing again.");
-        }
+
 
         if (lastEvent == WeatherEvent.Rain || lastEvent == WeatherEvent.MorningDew)
         {
             ShowNotification(lastEvent == WeatherEvent.Rain
-                ? "Rain! Free water, and the crop is drinking it in."
-                : "Morning dew saved a day of water.");
+                ? "Rain adds moisture; reduce unnecessary watering."
+                : "Morning dew added a small amount of moisture.");
         }
     }
 
@@ -2336,14 +2231,31 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 if (activeEvent == WeatherEvent.Heatwave)
                 {
                     float damage = 1.55f;
-                    if (ChoseBiotech(3) || ChoseBiotech(1)) damage *= 0.35f;
+                    if (ChoseBiotech(3) || ChoseBiotech(1) || crop.SeedTrait == 2) damage *= 0.35f;
+                    else if (crop.SeedTrait == 3) damage *= 0.65f;
                     ApplyCropDamage(crop, damage);
                 }
                 else if (activeEvent == WeatherEvent.SaltyWater)
                 {
                     float damage = 0.8f;
-                    if (crop.SeedType == FarmItemType.BarleySeeds) damage *= 0.35f;
+                    if (crop.SeedTrait == 3 && crop.SeedType != FarmItemType.BarleySeeds) damage *= 0.65f;
+                    else if (IsSaltTolerant(crop)) damage *= 0.35f;
                     ApplyCropDamage(crop, damage);
+                }
+                else if (activeEvent == WeatherEvent.Drought)
+                {
+                    float damage = 1.45f;
+                    if (crop.SeedTrait == 0 || ChoseBiotech(0) || ChoseBiotech(1) || ChoseBiotech(2)) damage *= 0.3f;
+                    else if (crop.SeedTrait == 3) damage *= 0.65f;
+                    ApplyCropDamage(crop, damage);
+                }
+                else if (activeEvent == WeatherEvent.Sandstorm)
+                {
+                    ApplyCropDamage(crop, ChoseBiotech(1) ? 0.15f : 0.65f);
+                }
+                else if (activeEvent == WeatherEvent.PumpBroke && !pumpRepaired)
+                {
+                    ApplyCropDamage(crop, ChoseBiotech(2) ? 0.15f : 0.75f);
                 }
                 else if (activeEvent == WeatherEvent.Rain)
                 {
@@ -2364,7 +2276,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
     private static float GetGrowthCap(float cropAge)
     {
-        float stage = Mathf.Floor(Mathf.Max(0f, cropAge) / GrowthStageInterval) + 1f;
+        float stage = Mathf.Floor(Mathf.Max(0f, cropAge) / 25f) + 1f;
         return Mathf.Min(1f, stage * 0.25f);
     }
 
@@ -2372,8 +2284,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     {
         float age = Time.time - crop.PlantedAt;
         float cap = GetGrowthCap(age);
-        if (!event1Done) cap = Mathf.Min(cap, 0.55f);
-        if (!event2Done) cap = Mathf.Min(cap, 0.88f);
+        if (exhibitionCompletedEvents < 4) cap = Mathf.Min(cap, 0.55f);
+        else if (exhibitionCompletedEvents < ExhibitionEvents.Length) cap = Mathf.Min(cap, 0.88f);
         return cap;
     }
 
@@ -2407,20 +2319,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     private void ApplyCropDamage(GrowingCrop crop, float damage)
     {
         if (crop == null || crop.Root == null) return;
-        bool secretlyHelped = false;
-        if (crop.Health - damage <= 0f && !chiefSecretHelpUsed && CurrentHour24() < 20f)
-        {
-            chiefSecretHelpUsed = true;
-            damage *= 0.9f;
-            secretlyHelped = true;
-            PlaySfx("secret");
-            ShowNotification("A cool breeze passes over the crop...");
-        }
         crop.Health = Mathf.Max(0f, crop.Health - damage);
-        if (secretlyHelped && crop.Health <= 0f)
-        {
-            crop.Health = 1f;
-        }
         if (crop.Health <= 0f)
         {
             LoseCrop(crop);
@@ -2433,16 +2332,9 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (crop.Root != null) Destroy(crop.Root);
         if (crop.Soil != null) Destroy(crop.Soil);
         growingCrops.Remove(crop);
-        if (playerWon || growingCrops.Count > 0 || HasCollectedSeedPacket())
-        {
-            ShowNotification("A crop was lost. Protect the remaining crops or plant another seed.");
-            return;
-        }
+        exhibitionCropLosses++;
         playerLostCrop = true;
-        eventEndsAt = Time.time;
-        chiefBannerText = ChiefAfterLossLines[0];
-        chiefBannerUntil = Time.time + 7f;
-        lossFadeAt = Time.time + 6.5f;
+        ShowChiefBanner("Your crop was lost during " + GetEventDisplayName(activeEvent) + ". " + GetEventProtectionHint(activeEvent) + " You can recover and finish the remaining events.", 6f);
         PlaySfx("lose");
     }
 
@@ -2560,7 +2452,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (!pumpBroken || pumpRepaired) return;
         pumpRepaired = true;
         pumpBroken = false;
-        eventEndsAt = Mathf.Min(eventEndsAt, Time.time + 1.2f);
+        // Successful repair restores water but keeps the event's observation window.
         PlaySfx("repair");
         ShowNotification("Pump repaired. Water is flowing again.");
     }
@@ -3426,6 +3318,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             meterValueShadowStyle = new GUIStyle(meterValueStyle) { normal = { textColor = shadowInk } };
         }
 
+        if (gameplayEnded) { DrawExhibitionSummary(); return; }
+        if (exhibitionKitOpen) { DrawExhibitionKit(); return; }
         DrawEventOverlays();
 
         if (vehicleMode == VehicleMode.OnFoot && Time.time < objectiveFocusUntil && !helpOpen && !tailorOpen)
@@ -3478,13 +3372,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         {
             controlsOpen = !controlsOpen;
         }
-        if (gameplayEnded)
-        {
-            DrawDayEndFade();
-            DrawEndSummary();
-            return;
-        }
-
         if (controlsOpen)
         {
             DrawControlsMenu();
@@ -3617,22 +3504,6 @@ public sealed class JourneyOfDustScene : MonoBehaviour
             }
         }
 
-        if (!helpOpen && !controlsOpen && !gameplayEnded && IsNightTime())
-        {
-            float nightWidth = Mathf.Min(500f, Screen.width - 32f);
-            Rect nightRect = new Rect((Screen.width - nightWidth) * 0.5f, 128f, nightWidth, 92f);
-            GUI.Box(nightRect, GUIContent.none, panelStyle);
-            GUIStyle nightStyle = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleCenter };
-            DrawLabelWithShadow(new Rect(nightRect.x + 8f, nightRect.y + 8f, nightRect.width - 16f, 30f),
-                "It's night - rest to start the next day", nightStyle, hintShadowStyle);
-            Rect restButton = new Rect(nightRect.x + (nightRect.width - 190f) * 0.5f, nightRect.y + 40f, 190f, 42f);
-            if (GUI.Button(restButton, "REST UNTIL MORNING", selectedInventorySlotStyle))
-            {
-                RestartDay();
-                return;
-            }
-        }
-
         bool notificationVisible = !string.IsNullOrEmpty(notification) && Time.time < notificationUntil;
         bool eventMessageVisible = activeEvent != WeatherEvent.None
             || (!string.IsNullOrEmpty(warningText) && Time.time < warningUntil)
@@ -3756,39 +3627,11 @@ public sealed class JourneyOfDustScene : MonoBehaviour
 
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
         {
-            Application.Quit();
+            controlsOpen = !controlsOpen;
         }
 
+        DrawExhibitionHud();
         DrawDayEndFade();
-    }
-
-    private void UpdateGameplayClock(float deltaTime)
-    {
-        if (gameplayEnded)
-        {
-            return;
-        }
-
-        if (gameplayElapsedSeconds < GameDayDuration)
-        {
-            gameplayElapsedSeconds = Mathf.Min(GameDayDuration, gameplayElapsedSeconds + deltaTime);
-            if (Time.time >= nextSkyUpdateAt)
-            {
-                nextSkyUpdateAt = Time.time + (graphicsQuality == 0 ? 0.15f : 0.03f);
-                UpdateDaySky();
-            }
-        }
-        else
-        {
-            dayEndFadeElapsed += deltaTime;
-            if (dayEndFadeElapsed >= DayEndFadeDuration)
-            {
-                gameplayEnded = true;
-                driveSpeed = 0f;
-                throttleInput = 0f;
-                steeringInput = 0f;
-            }
-        }
     }
 
     private void DrawSurvivalMeters()
@@ -3842,8 +3685,7 @@ public sealed class JourneyOfDustScene : MonoBehaviour
         if (!HasCollected(FarmItemType.WateringCan)) return "Collect the watering can";
         if (growingCrops.Count == 0 && !playerWon) return "Back on farm, plant a seed";
         if (!hasWateredAnyCrop && !playerWon) return "Tap water to water crops";
-        if (!event1Done) return activeEventNumber == 1 ? "Survive Event 1" : "Survive events and feed family";
-        if (!event2Done) return activeEventNumber == 2 ? "Survive Event 2" : "Survive events and feed family";
+        if (exhibitionCompletedEvents < ExhibitionEvents.Length) return activeEvent != WeatherEvent.None ? GetEventDisplayName(activeEvent) + " (event " + activeEventNumber + "/8)" : "Prepare for event " + (exhibitionCompletedEvents + 1) + "/8";
         if (!playerWon) return "Harvest for your family";
         return "Family fed. Nice work!";
     }
@@ -4044,9 +3886,10 @@ public sealed class JourneyOfDustScene : MonoBehaviour
                 wordWrap = true
             };
             DrawLabelWithShadow(new Rect(title.x + 8f, title.y + 6f, title.width - 16f, 40f), eventBannerTitle + subtitle, activeEventStyle, eventTitleShadowStyle);
-            DrawLabelWithShadow(new Rect(title.x + 10f, title.y + 48f, title.width - 20f, 42f), GetEventProtectionHint(activeEvent), hintStyle, hintShadowStyle);
+            GUIStyle eventHint = new GUIStyle(hintStyle) { fontSize = Mathf.Clamp(Mathf.FloorToInt(width / 24f), 12, 17), wordWrap = true };
+            GUI.Label(new Rect(title.x + 10f, title.y + 46f, title.width - 20f, 48f), GetEventProtectionHint(activeEvent), eventHint);
 
-            if (activeEvent == WeatherEvent.PumpBroke && !pumpRepaired && !chiefVisible)
+            if (activeEvent == WeatherEvent.PumpBroke && !pumpRepaired)
             {
                 float buttonWidth = Mathf.Min(210f, leftAreaWidth);
                 Rect repair = new Rect((leftAreaWidth - buttonWidth) * 0.5f, 188f, buttonWidth, 60f);
@@ -4879,6 +4722,8 @@ public sealed class JourneyOfDustScene : MonoBehaviour
     public void BuildScene()
     {
         SetMenuPaused(false);
+        ResetExhibitionSession();
+        WebFxHide();
         DestroyIrrigationHoseMaterial();
         DestroyRuntimeVisuals();
         // Also handle crops created before a generated root was available.

@@ -23,6 +23,7 @@ jobs:
           node-version: '22'
       - run: node --check script.js
       - run: node tests/webgl-startup.cjs script.js
+      - run: node tests/exhibition-plan.cjs
 
   unity-preview:
     if: github.ref == 'refs/heads/fix/playability-performance'

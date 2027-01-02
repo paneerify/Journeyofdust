@@ -99,7 +99,7 @@ function launchUnityExperience() {
         unityReady = true;
         unityStatus.textContent = "";
         movementJoystick.hidden = !window.matchMedia("(pointer: coarse)").matches;
-        drivingObjective.hidden = false;
+        drivingObjective.hidden = true; // Unity renders the current objective after startup.
         unityCanvas.focus({ preventScroll: true });
       }).catch(showUnityError);
     } catch (error) {
@@ -232,7 +232,7 @@ let eventFxShakeTimer = null;
 
 function buildEventFxParticles(kind) {
   eventFxParticles.replaceChildren();
-  const counts = { heatwave: 46, sandstorm: 150, rain: 130, dew: 60, salty: 85, pump: 26 };
+  const counts = { drought: 30, heatwave: 46, sandstorm: 150, rain: 130, dew: 60, salty: 85, pump: 26 };
   const count = counts[kind] || 0;
   const fragment = document.createDocumentFragment();
   for (let i = 0; i < count; i += 1) {
@@ -302,7 +302,7 @@ const embarkButton = titleScreen.querySelector('[data-action="embark"]');
 const skipIntro = document.getElementById("startup-skip");
 const caption = document.getElementById("arrival-caption-text");
 const announcement = document.getElementById("arrival-caption-announcement");
-const arrivalMessage = "Welcome to Haima, where every seed is full of opportunities and challenges.";
+const arrivalMessage = "Welcome to Haima. Your family needs food tonight. Choose seeds, protect your crops, and learn how biotechnology and farming practices help each challenge.";
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let arrivalTimer = null;
 let introStage = "title";
@@ -324,6 +324,7 @@ function finishArrival() {
   embarkButton.querySelector("span").textContent = "Continue journey";
   embarkButton.disabled = false;
   embarkButton.focus({ preventScroll: true });
+  arrivalTimer = window.setTimeout(startGame, 5000);
 }
 embarkButton.addEventListener("click", () => {
   if (introStage === "ready") { startGame(); return; }

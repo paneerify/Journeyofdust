@@ -24,6 +24,7 @@ function setup({webgl=true,protocol='https:',mode='success',coarse=true,skip=tru
 const id=(s,n)=>s.elements['unity-'+n];
 (async ()=>{
  let s=setup({skip:false});assert.equal(s.scripts.length,0);s.elements['[data-action="embark"]'].listeners.click();assert.equal(s.scripts.length,0);s.timers[0]();s.elements['[data-action="embark"]'].listeners.click();assert.equal(s.scripts.length,1);s.elements['startup-skip'].listeners.click();assert.equal(s.scripts.length,1);console.log('PASS title, arrival, continue and duplicate-start guard');
+ s=setup({skip:false});s.elements['[data-action="embark"]'].listeners.click();s.timers[0]();assert.equal(s.scripts.length,0);s.timers[1]();assert.equal(s.scripts.length,1);console.log('PASS arrival auto-continues for exhibition pacing');
  s=setup({webgl:false}); assert.equal(s.scripts.length,0);assert.equal(id(s,'load-error').hidden,false);assert.equal(id(s,'joystick').hidden,true);assert.match(id(s,'error-detail').textContent,/WebGL 2/);id(s,'retry').listeners.click();assert.equal(s.reloads(),1);console.log('PASS unsupported WebGL + retry');
  s=setup({protocol:'file:'});assert.equal(s.scripts.length,0);assert.match(id(s,'error-detail').textContent,/HTTP/);console.log('PASS file protocol');
  s=setup();assert.equal(s.scripts.length,1);assert.equal(id(s,'joystick').hidden,true);s.scripts[0].listeners.error();assert.match(id(s,'error-detail').textContent,/downloaded/);console.log('PASS loader download failure');

@@ -3261,3 +3261,8 @@ dialog > p:not(.dialog-kicker) {
 .startup-skip { position: absolute; z-index: 15; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); padding: 12px 18px; border: 1px solid #d9b77e; border-radius: 5px; background: #241d20e8; color: #fff3dd; cursor: pointer; }
 @media (pointer: fine) { .unity-joystick { display: none; } }
 
+
+/* Drought is distinct from heatwave: dusty, dry ground rather than a bright heat flare. */
+.event-fx.is-drought .event-fx__tint { background: linear-gradient(0deg, rgba(133, 81, 39, .32), rgba(221, 172, 92, .08)); }
+.event-fx.is-drought .event-fx__tint, .event-fx.is-drought .event-fx__particles { opacity: 1; }
+.event-fx.is-drought .event-fx__particles i { background: #c89a5d; opacity: .34; }

@@ -13,6 +13,7 @@ public static class JourneyOfDustCiBuild
     {
         try
         {
+            JourneyOfDustScene.ValidateExhibitionPlanForCI();
             JourneyOfDustProjectSetup.ValidateSceneGeneration();
             // The validator creates a temporary scene. Reopen the saved starter scene
             // before building; do not save the generated validation objects into it.

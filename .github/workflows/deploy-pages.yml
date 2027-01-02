@@ -65,8 +65,8 @@ jobs:
         id: preview
         uses: actions/download-artifact@v4
         with:
-          artifact-ids: '18461177800'
-          run-id: '53287350816'
+          artifact-ids: '18463002225'
+          run-id: '53290002363'
           github-token: ${{ github.token }}
           path: _preview_artifact
           merge-multiple: true
@@ -87,14 +87,14 @@ jobs:
           cp -a "$preview_dir/." _site/preview/
           rm -f _site/preview/serve_preview.py _site/preview/START-HERE.txt
           # Bind cached wrapper and Unity binary URLs to one immutable build.
-          version=8da15d7be44d8c65d4899fccf5b5ca447806360c
+          version=5b26f7ac1b83bc2d327be22468d32c4c770a3690
           sed -i -e "s|./styles.css\"|./styles.css?v=$version\"|g" -e "s|./script.js\"|./script.js?v=$version\"|g" _site/preview/index.html
           sed -i -e "s|WebGL.loader.js\"|WebGL.loader.js?v=$version\"|g" -e "s|WebGL.data\"|WebGL.data?v=$version\"|g" -e "s|WebGL.framework.js\"|WebGL.framework.js?v=$version\"|g" -e "s|WebGL.wasm\"|WebGL.wasm?v=$version\"|g" _site/preview/script.js
           node --check _site/preview/script.js
           grep -F "script.js?v=$version" _site/preview/index.html
           grep -F "WebGL.wasm?v=$version" _site/preview/script.js
-          printf '%s\n' '{"edition":"exhibition-candidate","commit":"8da15d7be44d8c65d4899fccf5b5ca447806360c","run":53287350816,"artifact":18461177800}' > _site/preview/build.json
-          echo 'Preview source: 8da15d7be44d8c65d4899fccf5b5ca447806360c'
+          printf '%s\n' '{"edition":"exhibition-candidate","commit":"5b26f7ac1b83bc2d327be22468d32c4c770a3690","run":53290002363,"artifact":18463002225}' > _site/preview/build.json
+          echo 'Preview source: 5b26f7ac1b83bc2d327be22468d32c4c770a3690'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

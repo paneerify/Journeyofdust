@@ -15,6 +15,9 @@ public static class JourneyOfDustCiBuild
         {
             JourneyOfDustScene.ValidateExhibitionPlanForCI();
             JourneyOfDustProjectSetup.ValidateSceneGeneration();
+            GameObject validationRoot = GameObject.Find("Journey of Dust validation");
+            if (validationRoot == null) throw new InvalidOperationException("Missing temporary validation scene.");
+            validationRoot.GetComponent<JourneyOfDustScene>().ValidateExhibitionGameplayForCI();
             // The validator creates a temporary scene. Reopen the saved starter scene
             // before building; do not save the generated validation objects into it.
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);

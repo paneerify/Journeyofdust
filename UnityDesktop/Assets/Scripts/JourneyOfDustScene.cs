@@ -1059,6 +1059,14 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     private bool PlantCropAt(Vector3 point, FarmItemType seed, bool consume)
     {
         if (!IsSeedItem(seed)) return false;
+        bool insideWest = Mathf.Abs(point.x - 24f) <= 4.25f && Mathf.Abs(point.z - 99f) <= 4.6f;
+        bool insideEast = Mathf.Abs(point.x - 34f) <= 4.25f && Mathf.Abs(point.z - 99f) <= 4.6f;
+        if (!insideWest && !insideEast) return false;
+        if (consume && (farmer == null || farmer.Root == null
+            || HorizontalDistance(farmer.Root.position, point) > 3f
+            || inventory[selectedInventorySlot] != seed)) return false;
+        foreach (GrowingCrop existing in growingCrops)
+            if (HorizontalDistance(existing.Position, point) < 0.8f) return false;
         point.y = GetTerrainHeight(point.x, point.z) + 0.2f;
         targetCameraZoom = 0.78f;
         FocusObjectiveCamera(point, 1.8f);
@@ -1083,7 +1091,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         {
             SeedType = seed,
             SeedTrait = exhibitionKitUsed && seed == CropChoiceSeeds[selectedCropIndex] ? exhibitionSeedTrait : -1,
-            PlantedAt = Time.time,
+            PlantedAt = Time.realtimeSinceStartup,
             Position = point,
             Root = sprout,
             Soil = soil,
@@ -1495,14 +1503,15 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
 
     private bool HarvestCrop(GrowingCrop crop)
     {
+        if (crop == null || crop.Root == null || !growingCrops.Contains(crop) || crop.Growth < 1f) return false;
         if (exhibitionCompletedEvents < ExhibitionEvents.Length) { ShowNotification("Keep growing until all eight events finish."); return true; }
         int slot = Array.IndexOf(inventory, FarmItemType.None);
         if (slot < 0) { ShowNotification("MAX INVENTORY"); return true; }
         inventory[slot] = GetCropItem(crop.SeedType);
         targetCameraZoom = 0.78f;
         FocusObjectiveCamera(crop.Position, 2.2f);
-        Destroy(crop.Root);
-        Destroy(crop.Soil);
+        DestroyObject(crop.Root);
+        if (crop.Soil != null) DestroyObject(crop.Soil);
         growingCrops.Remove(crop);
         ShowNotification(GetItemDisplayName(inventory[slot]) + " added to your inventory.");
         PlaySfx("harvest");
@@ -1543,7 +1552,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
             && Mathf.Abs(p.y - Screen.height * 0.5f) <= 32f;
         bool overMeters = p.x >= Screen.width - 310f && p.y >= Screen.height - 158f;
         bool overControls = p.x <= 270f && p.y >= Screen.height - 108f;
-        return exhibitionKitOpen || ExhibitionHudContains(p) || overHotbar || overSeedInfo || overMeters || overControls;
+        Vector2 guiPoint = new Vector2(p.x, Screen.height - p.y);
+        return exhibitionKitOpen || ExhibitionHudContains(p) || (activeEvent != WeatherEvent.None && exhibitionEventRegion.Contains(guiPoint)) || overHotbar || overSeedInfo || overMeters || overControls;
     }
 
     private bool IsMobileHudPoint(Vector2 p)
@@ -1874,6 +1884,14 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         }
 
         FarmPickup pickup = farmPickups[pickupIndex];
+        if (vehicleMode != VehicleMode.OnFoot || farmer == null || farmer.Root == null
+            || HorizontalDistance(farmer.Root.position, pickup.Position) > 2.4f) return;
+        // A quick-route kit item already in the bag is not a second copy of this supply.
+        if (!pickup.Taken && HasCollected(pickup.Type))
+        {
+            ShowNotification("Already in your bag: " + pickup.DisplayName);
+            return;
+        }
         bool inBasket = pickup.Taken && Array.IndexOf(inventory, pickup.Type) >= 0;
         if (inBasket)
         {
@@ -2179,7 +2197,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
         pumpRepaired = false;
         if (eventGoat != null)
         {
-            Destroy(eventGoat);
+            DestroyObject(eventGoat);
             eventGoat = null;
         }
         eventGoatTimer = -1f;
@@ -2282,7 +2300,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
 
     private float GetCropGrowthCap(GrowingCrop crop)
     {
-        float age = Time.time - crop.PlantedAt;
+        float age = Time.realtimeSinceStartup - crop.PlantedAt;
         float cap = GetGrowthCap(age);
         if (exhibitionCompletedEvents < 4) cap = Mathf.Min(cap, 0.55f);
         else if (exhibitionCompletedEvents < ExhibitionEvents.Length) cap = Mathf.Min(cap, 0.88f);
@@ -2329,8 +2347,8 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     private void LoseCrop(GrowingCrop crop)
     {
         if (crop == null) return;
-        if (crop.Root != null) Destroy(crop.Root);
-        if (crop.Soil != null) Destroy(crop.Soil);
+        if (crop.Root != null) DestroyObject(crop.Root);
+        if (crop.Soil != null) DestroyObject(crop.Soil);
         growingCrops.Remove(crop);
         exhibitionCropLosses++;
         playerLostCrop = true;
@@ -3681,7 +3699,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
     {
         if (!hasExitedCar) return "Get out of the car";
         if (playerWon) return "Family fed. Nice work!";
-        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return "Go to the Souq and pick seeds";
+        if (growingCrops.Count == 0 && !HasCollectedSeedPacket()) return exhibitionCompletedEvents > 0 || activeEvent != WeatherEvent.None ? "Crop lost — return to farm for recovery" : "Go to the Souq and pick seeds";
         if (!HasCollected(FarmItemType.WateringCan)) return "Collect the watering can";
         if (growingCrops.Count == 0 && !playerWon) return "Back on farm, plant a seed";
         if (!hasWateredAnyCrop && !playerWon) return "Tap water to water crops";
@@ -3876,23 +3894,28 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
 
         if (activeEvent != WeatherEvent.None)
         {
-            float width = Mathf.Min(470f, leftAreaWidth);
-            Rect title = new Rect((leftAreaWidth - width) * 0.5f, 84f, width, 96f);
-            GUI.Box(title, GUIContent.none, panelStyle);
-            string subtitle = IsBadEvent(activeEvent) ? "  -  hold on, farmer" : "  -  the sky helps the farm";
+            float width = Mathf.Max(104f, Mathf.Min(470f, leftAreaWidth));
+            string heading = eventBannerTitle + "  " + activeEventNumber + "/8";
+            string hint = GetEventProtectionHint(activeEvent);
             GUIStyle activeEventStyle = new GUIStyle(eventTitleStyle)
             {
                 fontSize = Mathf.Clamp(Mathf.FloorToInt(width / 19f), 13, 22),
                 wordWrap = true
             };
-            DrawLabelWithShadow(new Rect(title.x + 8f, title.y + 6f, title.width - 16f, 40f), eventBannerTitle + subtitle, activeEventStyle, eventTitleShadowStyle);
             GUIStyle eventHint = new GUIStyle(hintStyle) { fontSize = Mathf.Clamp(Mathf.FloorToInt(width / 24f), 12, 17), wordWrap = true };
-            GUI.Label(new Rect(title.x + 10f, title.y + 46f, title.width - 20f, 48f), GetEventProtectionHint(activeEvent), eventHint);
-
+            float textWidth = width - 20f;
+            float headingHeight = Mathf.Max(26f, activeEventStyle.CalcHeight(new GUIContent(heading), textWidth));
+            float hintHeight = Mathf.Max(36f, eventHint.CalcHeight(new GUIContent(hint), textWidth));
+            Rect title = new Rect(Mathf.Max(4f, (leftAreaWidth - width) * 0.5f), 84f, width, headingHeight + hintHeight + 20f);
+            GUI.Box(title, GUIContent.none, panelStyle);
+            GUI.Label(new Rect(title.x + 10f, title.y + 5f, textWidth, headingHeight), heading, activeEventStyle);
+            GUI.Label(new Rect(title.x + 10f, title.y + headingHeight + 10f, textWidth, hintHeight), hint, eventHint);
+            exhibitionEventRegion = title;
             if (activeEvent == WeatherEvent.PumpBroke && !pumpRepaired)
             {
-                float buttonWidth = Mathf.Min(210f, leftAreaWidth);
-                Rect repair = new Rect((leftAreaWidth - buttonWidth) * 0.5f, 188f, buttonWidth, 60f);
+                float buttonWidth = Mathf.Max(100f, Mathf.Min(210f, leftAreaWidth));
+                Rect repair = new Rect(Mathf.Max(4f, (leftAreaWidth - buttonWidth) * 0.5f), title.yMax + 4f, buttonWidth, 44f);
+                exhibitionEventRegion = Rect.MinMaxRect(Mathf.Min(title.xMin, repair.xMin), title.yMin, Mathf.Max(title.xMax, repair.xMax), repair.yMax);
                 Color oldBackground = GUI.backgroundColor;
                 GUI.backgroundColor = new Color(1f, 0.45f, 0.3f, 1f);
                 if (GUI.Button(repair, "REPAIR PUMP", tutorialButtonStyle))
@@ -3920,7 +3943,7 @@ public sealed partial class JourneyOfDustScene : MonoBehaviour
             GUI.color = oldColor;
         }
 
-        if (chiefVisible && wifeDialogueLine < 0)
+        if (chiefVisible && wifeDialogueLine < 0 && activeEvent == WeatherEvent.None)
         {
             float width = Mathf.Min(620f, Screen.width - 48f);
             float x = (Screen.width - width) * 0.5f;

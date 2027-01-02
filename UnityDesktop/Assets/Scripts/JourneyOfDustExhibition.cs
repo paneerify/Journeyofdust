@@ -50,6 +50,7 @@ public sealed partial class JourneyOfDustScene
     private float nextExhibitionCropVisualAt;
     private float nextExhibitionWaterAt;
     private MaterialPropertyBlock exhibitionTint;
+    private Rect exhibitionEventRegion;
 
     private void ResetExhibitionSession()
     {
@@ -62,6 +63,7 @@ public sealed partial class JourneyOfDustScene
         exhibitionSummaryScroll = Vector2.zero;
         exhibitionResults.Clear();
         nextExhibitionCropVisualAt = nextExhibitionWaterAt = 0f;
+        exhibitionEventRegion = new Rect();
     }
 
     // Wall-clock rather than scaled game time: opening a menu cannot stop the session.
@@ -87,7 +89,8 @@ public sealed partial class JourneyOfDustScene
             else
             {
                 float visibleStep = Mathf.Min(Time.unscaledDeltaTime, 0.5f);
-                exhibitionObservedSeconds += visibleStep;
+                if (!exhibitionKitOpen && !helpOpen && !controlsOpen && !cropInfoOpen && !inventoryOpen && !tailorOpen && wifeDialogueLine < 0)
+                    exhibitionObservedSeconds += visibleStep;
                 UpdateActiveEvent(visibleStep);
                 if (chiefEventPlaced && Time.time >= chiefReturnAt) RestoreChief();
             }
@@ -236,7 +239,9 @@ public sealed partial class JourneyOfDustScene
         enteringHome = insideHome = false;
         farmer.Root.gameObject.SetActive(true);
         farmerController.enabled = false;
-        farmer.Root.position = new Vector3(24f, GetTerrainHeight(24f, 96.7f) + 0.03f, 96.7f);
+        Vector3 approach = growingCrops.Count > 0 ? growingCrops[0].Position + Vector3.back * 2.3f : new Vector3(24f, 0f, 96.7f);
+        approach.y = GetTerrainHeight(approach.x, approach.z) + 0.03f;
+        farmer.Root.position = approach;
         farmer.Root.rotation = Quaternion.identity;
         farmerController.enabled = true;
         foundPlot = true;
@@ -320,6 +325,11 @@ public sealed partial class JourneyOfDustScene
             GUI.Label(new Rect(rect.x + 8f, rect.y + 24f, rect.width - 16f, 22f),
                 activeEvent == WeatherEvent.None ? "Farm and prepare" : GetEventDisplayName(activeEvent), GUI.skin.label);
         GrowingCrop near = ExhibitionNearbyCrop();
+        if (near == null && growingCrops.Count > 0 && farmer != null && farmer.Root != null
+            && HorizontalDistance(farmer.Root.position, growingCrops[0].Position) > 5f)
+        {
+            if (GUI.Button(new Rect(rect.x + 5f, rect.y + 49f, rect.width - 10f, 23f), "RETURN TO FARM")) WalkToExhibitionFarm();
+        }
         if (near != null && HasCollected(FarmItemType.WateringCan))
         {
             string label = near.Growth >= 1f ? "HARVEST" : $"WATER  |  growth {Mathf.RoundToInt(near.Growth * 100f)}%";
@@ -433,4 +443,120 @@ public sealed partial class JourneyOfDustScene
 #endif
         }
     }
+
+#if UNITY_EDITOR
+    // Runs on the temporary, unsaved scene built by ValidateSceneGeneration.
+    // Direct method calls, not a browser playtest. Artificial age/health fixtures
+    // let CI cover the actual event/irrigation/harvest methods without waiting 8 minutes.
+    public void ValidateExhibitionGameplayForCI()
+    {
+        RequireExhibition(exhibitionResults.Count == 0 && growingCrops.Count == 0, "fixture starts clean");
+        selectedCropIndex = 0; // barley
+        selectedSeedIndex = 2; // heat tolerant
+        selectedBiotech[0] = selectedBiotech[1] = selectedBiotech[5] = true;
+        ApplyExhibitionKit();
+        RequireExhibition(exhibitionKitUsed && vehicleMode == VehicleMode.OnFoot && HasCollected(FarmItemType.BarleySeeds)
+            && HasCollected(FarmItemType.WateringCan) && ChoseBiotech(0) && ChoseBiotech(1) && ChoseBiotech(5), "kit gives selected items and positions farmer");
+        int barleyTray = farmPickups.FindIndex(p => p.Type == FarmItemType.BarleySeeds);
+        RequireExhibition(barleyTray >= 0, "barley tray exists");
+        Vector3 savedPosition = farmer.Root.position;
+        // Check the old source of duplicate supplies: a kit plus the actual Souq pickup.
+        MoveExhibitionFixture(farmPickups[barleyTray].Position);
+        int beforeSeedCount = CountExhibitionItem(FarmItemType.BarleySeeds);
+        CollectPickup(barleyTray);
+        RequireExhibition(CountExhibitionItem(FarmItemType.BarleySeeds) == beforeSeedCount, "kit plus tray cannot duplicate seed");
+        MoveExhibitionFixture(new Vector3(SouqCenterX + 10f, 0f, SouqCenterZ - 8f));
+        RequireExhibition(!IsNearSouq(), "outside wall does not count as Souq entry");
+        MoveExhibitionFixture(new Vector3(SouqCenterX + 6.5f, 0f, SouqCenterZ));
+        RequireExhibition(IsNearSouq(), "inside doorway counts as Souq entry");
+        MoveExhibitionFixture(savedPosition);
+        // Normal player planting consumes exactly one selected packet.
+        RequireExhibition(PlantCropAt(new Vector3(24f, 0f, 99f), FarmItemType.BarleySeeds, true), "valid plot plants one seed");
+        RequireExhibition(growingCrops.Count == 1 && !HasCollected(FarmItemType.BarleySeeds), "one planted crop, seed consumed");
+        GrowingCrop crop = growingCrops[0];
+        RequireExhibition(crop.SeedTrait == 2, "selected trait stored on the crop");
+        RequireExhibition(!PlantCropAt(crop.Position, FarmItemType.BarleySeeds, false), "duplicate plot rejected");
+        RequireExhibition(!PlantCropAt(new Vector3(0f, 0f, 0f), FarmItemType.BarleySeeds, false), "outside plot rejected");
+        RequireExhibition(!HarvestCrop(crop), "immature crop cannot be harvested");
+        crop.PlantedAt = Time.realtimeSinceStartup - 100f;
+        float waterBefore = waterLitres;
+        RequireExhibition(TryIrrigateCrop(crop, 0.10f, true) && waterLitres < waterBefore && crop.Growth > 0f, "manual water changes crop and tank");
+        float charged = waterLitres;
+        TryIrrigateCrop(crop, 0.10f, true);
+        RequireExhibition(Mathf.Approximately(waterLitres, charged), "continuous watering does not charge twice in cooldown");
+        float preEventCap = GetCropGrowthCap(crop);
+        RequireExhibition(preEventCap < 1f, "cannot mature before all event windows");
+
+        for (int i = 0; i < ExhibitionEvents.Length; i++)
+        {
+            StartWeatherEvent(ExhibitionEvents[i], i + 1);
+            float before = ExhibitionAverageHealth();
+            if (ExhibitionEvents[i] == WeatherEvent.PumpBroke)
+            {
+                RequireExhibition(!TryIrrigateCrop(crop, 0.10f, true), "broken pump prevents irrigation");
+                RepairPump();
+                RequireExhibition(pumpRepaired && !pumpBroken && activeEvent == WeatherEvent.PumpBroke, "repair restores pump without skipping event");
+            }
+            for (int tick = 0; tick < 48; tick++) { exhibitionObservedSeconds += 0.5f; UpdateActiveEvent(0.5f); }
+            if (ExhibitionEvents[i] == WeatherEvent.Goat) RequireExhibition(eventGoatBitten && Mathf.Approximately(before, ExhibitionAverageHealth()), "fence blocks goat damage");
+            if (ExhibitionEvents[i] == WeatherEvent.Rain || ExhibitionEvents[i] == WeatherEvent.MorningDew)
+                RequireExhibition(ExhibitionAverageHealth() >= before, "positive weather does not harm crop");
+            EndWeatherEvent();
+            RequireExhibition(exhibitionCompletedEvents == i + 1 && exhibitionResults[i].Event == ExhibitionEvents[i] && !exhibitionResults[i].Missed, "each event recorded once");
+            RequireExhibition(growingCrops.Count == 1, "protected fixture survives this event");
+        }
+        GrowCrop(crop, 1f);
+        RequireExhibition(crop.Growth >= 1f && HarvestCrop(crop), "completed events allow mature harvest");
+        RequireExhibition(playerWon && CountExhibitionItem(FarmItemType.BarleyCrop) == 1 && !HarvestCrop(crop), "harvest exactly once");
+        Debug.Log("JOURNEY_GAMEPLAY_CI_PASS: kit, Souq boundary, safe planting, water, eight events, pump repair, goat protection and harvest.");
+
+        // Full world reset exercises the same entry point used by desktop restart.
+        BuildScene();
+        RequireExhibition(exhibitionResults.Count == 0 && exhibitionCompletedEvents == 0 && !playerWon
+            && growingCrops.Count == 0 && !HasCollected(FarmItemType.WateringCan) && activeEvent == WeatherEvent.None, "restart clears prior session");
+        WalkToExhibitionFarm();
+        AddExhibitionItem(FarmItemType.WateringCan);
+        AddExhibitionItem(FarmItemType.TomatoSeeds);
+        selectedInventorySlot = System.Array.IndexOf(inventory, FarmItemType.TomatoSeeds);
+        RequireExhibition(PlantCropAt(new Vector3(24f, 0f, 99f), FarmItemType.TomatoSeeds, true), "second session plant");
+        // Deliberately weakened crop: a deterministic, actual loss fixture, not a forecast.
+        growingCrops[0].Health = 1f;
+        StartWeatherEvent(ExhibitionEvents[0], 1);
+        exhibitionObservedSeconds = 24f;
+        UpdateActiveEvent(0.5f);
+        RequireExhibition(growingCrops.Count == 0 && exhibitionCropLosses == 1 && !gameplayEnded, "loss does not end session");
+        EndWeatherEvent();
+        RequireExhibition(exhibitionResults[0].Losses == 1, "original loss retained");
+        for (int i = 1; i < ExhibitionEvents.Length; i++)
+        {
+            if (growingCrops.Count == 0) PrepareDemonstrationCrop();
+            RequireExhibition(growingCrops.Count > 0, "assisted crop exists for next event");
+            StartWeatherEvent(ExhibitionEvents[i], i + 1);
+            for (int tick = 0; tick < 48; tick++) { exhibitionObservedSeconds += 0.5f; UpdateActiveEvent(0.5f); }
+            EndWeatherEvent();
+        }
+        RequireExhibition(exhibitionAssisted && exhibitionResults.Count == 8 && exhibitionCropLosses >= 1 && !playerWon, "loss path records all eight; does not invent harvest");
+        Debug.Log("JOURNEY_GAMEPLAY_CI_PASS: world reset, loss, assisted recovery, full event sequence and no false success.");
+    }
+
+    private int CountExhibitionItem(FarmItemType item)
+    {
+        int count = 0;
+        foreach (FarmItemType candidate in inventory) if (candidate == item) count++;
+        return count;
+    }
+
+    private void MoveExhibitionFixture(Vector3 position)
+    {
+        farmerController.enabled = false;
+        farmer.Root.position = position;
+        farmerController.enabled = true;
+    }
+
+    private static void RequireExhibition(bool condition, string label)
+    {
+        if (!condition) throw new System.InvalidOperationException("Exhibition gameplay CI failed: " + label);
+    }
+#endif
+
 }

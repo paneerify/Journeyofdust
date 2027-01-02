@@ -18,3 +18,6 @@ The existing village, vehicle, Souq, inventory, click/tap planting and watering 
 7. Profile 30 seconds at market and farm on target hardware. Target stable 30 FPS; compilation alone cannot pass this check. No deployment before passing the agreed target-device checks.
 
 Local: Node startup mocks and a source-bound schedule model. Unity CI additionally checks the schedule invariants and compiles/builds; these are not a substitute for the playtests above.
+
+## Additional editor integration checks
+The Unity CI editor now executes the actual game methods in a temporary generated scene, before WebGL compilation: farm kit and duplicate supply guard; inside/outside Souq coordinates; plot bounds and seed consumption; irrigation cooldown; all eight event outcomes, pump repair, fence protection; mature harvest exactly once; full world reset; forced crop loss, assisted recovery and complete event list. The fixture accelerates time and calls methods directly. It does not test real browser input, rendering, collision movement, device performance, or wall-clock playback.

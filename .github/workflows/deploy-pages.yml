@@ -64,10 +64,9 @@ jobs:
       - name: Retrieve verified Unity playtest preview
         id: preview
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
-          artifact-ids: '18428154176'
-          run-id: '53207687163'
+          artifact-ids: '18461177800'
+          run-id: '53287350816'
           github-token: ${{ github.token }}
           path: _preview_artifact
           merge-multiple: true
@@ -88,17 +87,14 @@ jobs:
           cp -a "$preview_dir/." _site/preview/
           rm -f _site/preview/serve_preview.py _site/preview/START-HERE.txt
           # Bind cached wrapper and Unity binary URLs to one immutable build.
-          version=d02b098412e48b73a1ae77ae5a3979d488c1de59
+          version=8da15d7be44d8c65d4899fccf5b5ca447806360c
           sed -i -e "s|./styles.css\"|./styles.css?v=$version\"|g" -e "s|./script.js\"|./script.js?v=$version\"|g" _site/preview/index.html
           sed -i -e "s|WebGL.loader.js\"|WebGL.loader.js?v=$version\"|g" -e "s|WebGL.data\"|WebGL.data?v=$version\"|g" -e "s|WebGL.framework.js\"|WebGL.framework.js?v=$version\"|g" -e "s|WebGL.wasm\"|WebGL.wasm?v=$version\"|g" _site/preview/script.js
           node --check _site/preview/script.js
           grep -F "script.js?v=$version" _site/preview/index.html
           grep -F "WebGL.wasm?v=$version" _site/preview/script.js
-          echo 'Preview source: d02b098412e48b73a1ae77ae5a3979d488c1de59'
-      - name: Report unavailable preview artifact
-        if: steps.preview.outcome != 'success'
-        run: echo "::warning::The pinned Unity preview artifact could not be retrieved. The existing live game will still deploy."
-
+          printf '%s\n' '{"edition":"exhibition-candidate","commit":"8da15d7be44d8c65d4899fccf5b5ca447806360c","run":53287350816,"artifact":18461177800}' > _site/preview/build.json
+          echo 'Preview source: 8da15d7be44d8c65d4899fccf5b5ca447806360c'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
